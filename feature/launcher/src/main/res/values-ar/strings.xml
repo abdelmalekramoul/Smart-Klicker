@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="activity_scenario_title">السيناريوهات</string>
+    <string name="activity_settings_title">الإعدادات</string>
+    <string name="activity_permissions_title">الأذونات</string>
+    <string name="field_permissions_state_title">حالة الأذونات</string>
+    <string name="field_permissions_state_all_granted">جميعها ممنوحة</string>
+    <plurals name="field_permissions_state_missing">
+        <item quantity="zero">%1$d مفقود</item>
+        <item quantity="one">%1$d مفقود</item>
+        <item quantity="two">%1$d مفقودان</item>
+        <item quantity="few">%1$d مفقودة</item>
+        <item quantity="many">%1$d مفقودًا</item>
+        <item quantity="other">%1$d مفقود</item>
+    </plurals>
+    <string name="field_permission_granted">ممنوح</string>
+    <string name="field_permission_not_granted">غير ممنوح</string>
+    <string name="dialog_title_add_scenario">سيناريو جديد</string>
+    <string name="menu_item_title_search">بحث</string>
+    <string name="menu_item_title_settings">الإعدادات</string>
+    <string name="item_scenario_last_used_never">لم يُستخدم قط</string>
+    <plurals name="item_scenario_last_used_minutes">
+        <item quantity="zero">منذ %1$d دقيقة</item>
+        <item quantity="one">منذ دقيقة واحدة</item>
+        <item quantity="two">منذ دقيقتين</item>
+        <item quantity="few">منذ %1$d دقائق</item>
+        <item quantity="many">منذ %1$d دقيقة</item>
+        <item quantity="other">منذ %1$d دقيقة</item>
+    </plurals>
+    <plurals name="item_scenario_last_used_hours">
+        <item quantity="zero">منذ %1$d ساعة</item>
+        <item quantity="one">منذ ساعة واحدة</item>
+        <item quantity="two">منذ ساعتين</item>
+        <item quantity="few">منذ %1$d ساعات</item>
+        <item quantity="many">منذ %1$d ساعة</item>
+        <item quantity="other">منذ %1$d ساعة</item>
+    </plurals>
+    <plurals name="item_scenario_last_used_days">
+        <item quantity="zero">منذ %1$d يوم</item>
+        <item quantity="one">منذ يوم واحد</item>
+        <item quantity="two">منذ يومين</item>
+        <item quantity="few">منذ %1$d أيام</item>
+        <item quantity="many">منذ %1$d يومًا</item>
+        <item quantity="other">منذ %1$d يوم</item>
+    </plurals>
+    <plurals name="item_scenario_last_used_weeks">
+        <item quantity="zero">منذ %1$d أسبوع</item>
+        <item quantity="one">منذ أسبوع واحد</item>
+        <item quantity="two">منذ أسبوعين</item>
+        <item quantity="few">منذ %1$d أسابيع</item>
+        <item quantity="many">منذ %1$d أسبوعًا</item>
+        <item quantity="other">منذ %1$d أسبوع</item>
+    </plurals>
+    <plurals name="item_scenario_last_used_months">
+        <item quantity="zero">منذ %1$d شهر</item>
+        <item quantity="one">منذ شهر واحد</item>
+        <item quantity="two">منذ شهرين</item>
+        <item quantity="few">منذ %1$d أشهر</item>
+        <item quantity="many">منذ %1$d شهرًا</item>
+        <item quantity="other">منذ %1$d شهر</item>
+    </plurals>
+    <string name="item_scenario_last_used_yesterday">أمس</string>
+    <string name="item_scenario_last_used_last_week">الأسبوع الماضي</string>
+    <string name="item_scenario_last_used_last_month">الشهر الماضي</string>
+    <string name="item_scenario_last_used_over_a_year">منذ أكثر من عام</string>
+    <plurals name="item_scenario_run_count">
+        <item quantity="zero">%1$s مرة تشغيل</item>
+        <item quantity="one">مرة تشغيل واحدة</item>
+        <item quantity="two">مرتا تشغيل</item>
+        <item quantity="few">%1$s مرات تشغيل</item>
+        <item quantity="many">%1$s مرة تشغيل</item>
+        <item quantity="other">%1$s مرة تشغيل</item>
+    </plurals>
+    <plurals name="item_scenario_click_count">
+        <item quantity="zero">%1$s نقرة</item>
+        <item quantity="one">نقرة واحدة</item>
+        <item quantity="two">نقرتان</item>
+        <item quantity="few">%1$s نقرات</item>
+        <item quantity="many">%1$s نقرة</item>
+        <item quantity="other">%1$s نقرة</item>
+    </plurals>
+    <plurals name="item_scenario_swipe_count">
+        <item quantity="zero">%1$s تمريرة</item>
+        <item quantity="one">تمريرة واحدة</item>
+        <item quantity="two">تمريرتان</item>
+        <item quantity="few">%1$s تمريرات</item>
+        <item quantity="many">%1$s تمريرة</item>
+        <item quantity="other">%1$s تمريرة</item>
+    </plurals>
+    <plurals name="item_scenario_pause_count">
+        <item quantity="zero">%1$s فترة انتظار</item>
+        <item quantity="one">فترة انتظار واحدة</item>
+        <item quantity="two">فترتا انتظار</item>
+        <item quantity="few">%1$s فترات انتظار</item>
+        <item quantity="many">%1$s فترة انتظار</item>
+        <item quantity="other">%1$s فترة انتظار</item>
+    </plurals>
+    <string name="item_scenario_duration_minutes">%1$s د</string>
+    <string name="item_scenario_duration_hours">%1$s س</string>
+    <string name="item_scenario_duration_hours_minutes">%1$s س %2$s د</string>
+    <string name="item_desc_dumb_scenario">تجربة النقر التلقائي المعتادة.\nضع النقرات والإيماءات على الشاشة ببساطة.</string>
+    <string name="item_desc_dumb_scenario_max_duration">يتوقف بعد %1$s</string>
+    <string name="item_desc_smart_scenario">استخدم اكتشاف الصور لإنشاء سيناريوهات معقدة.</string>
+    <string name="item_desc_smart_scenario_pro_mode">يتطلب مشاهدة إعلان أو شراء وضع Pro</string>
+    <string name="message_empty_scenario_list">أنشئ أول سيناريو لك وابدأ بأتمتة المهام على هاتفك</string>
+    <string name="message_scenario_smart_empty">ابدأ تشغيله لإنشاء أول حدث لك.</string>
+    <string name="message_scenario_dumb_empty">ابدأ تشغيله لإنشاء أول إجراء لك.</string>
+    <string name="message_delete_scenario">سيتم حذف %1$s. هل أنت متأكد؟</string>
+    <string name="button_text_create_scenario">إنشاء سيناريو</string>
+    <string name="button_scenario_rename">إعادة تسمية</string>
+    <string name="button_scenario_copy">نسخ</string>
+    <string name="button_scenario_tile">مربّع</string>
+    <string name="button_scenario_delete">حذف</string>
+    <string name="content_desc_start_scenario">تشغيل %1$s</string>
+    <string name="content_desc_show_scenario_details">عرض التفاصيل</string>
+    <string name="content_desc_hide_scenario_details">إخفاء التفاصيل</string>
+    <string name="content_desc_add_scenario">إنشاء سيناريو جديد</string>
+    <string name="default_scenario_name">الاسم الافتراضي</string>
+    <string name="field_show_scenario_filters_ui_title">عرض عوامل تصفية السيناريوهات</string>
+    <string name="field_show_scenario_filters_ui_desc">إظهار أو إخفاء عوامل التصفية في شاشة قائمة السيناريوهات.</string>
+    <string name="field_legacy_action_ui_title">واجهة الإجراءات القديمة</string>
+    <string name="field_legacy_action_ui_desc">تغيير عرض الإجراءات إلى قائمة. مفيد للسيناريوهات المعقدة.</string>
+    <string name="field_legacy_notification_ui_title">واجهة الإشعارات القديمة</string>
+    <string name="field_legacy_notification_ui_desc">استخدم أزرار النظام بدلاً من أزرار الأيقونات في الإشعار.</string>
+    <string name="field_force_entire_screen_title">فرض الشاشة بأكملها</string>
+    <string name="field_force_entire_screen_desc">فرض اختيار \"الشاشة بأكملها\" عند التقاط الشاشة. قد لا يعمل على بعض الأجهزة</string>
+    <string name="field_show_on_lock_screen_title">الإظهار على شاشة القفل</string>
+    <string name="field_show_on_lock_screen_desc">إبقاء القائمة العائمة مرئية عندما يكون الجهاز مقفلاً.</string>
+    <string name="field_input_block_workaround_title">إلغاء حظر شاشة اللمس</string>
+    <string name="field_input_block_workaround_desc">على أجهزة Pixel التي تعمل بنظام Android 15، قد يؤدي استخدام النقر التلقائي إلى تعطيل استجابة الشاشة للمس.\nلإعادة تشغيلها، يجب لمس الشاشة بعدة أصابع في نفس الوقت. يحاول هذا الإعداد محاكاة ذلك كل 10 ثوانٍ.</string>
+    <string name="field_privacy">إعدادات الخصوصية</string>
+    <string name="field_troubleshooting">استكشاف الأخطاء وإصلاحها</string>
+    <string name="field_app_version">إصدار التطبيق</string>
+    <string name="list_header_settings_permissions">الأذونات</string>
+    <string name="list_header_settings_ui">الواجهة</string>
+    <string name="list_header_settings_app">التطبيق</string>
+    <string name="dialog_title_backup">نسخ احتياطي</string>
+    <string name="dialog_title_delete_scenario">حذف السيناريو</string>
+    <string name="dialog_title_copy_scenario">نسخ السيناريو</string>
+    <string name="dialog_title_rename_scenario">إعادة تسمية السيناريو</string>
+    <string name="dialog_condition_migration_title">الترحيل</string>
+    <string name="message_condition_migration_desc">تغير تنسيق صور Klick\'r ويحتاج السيناريو الخاص بك إلى تحديث. قد يستغرق هذا بضع دقائق حسب عدد الشروط المراد ترحيلها.</string>
+    <plurals name="message_condition_migration_count">
+        <item quantity="zero">عدد شروط الصور المراد ترحيلها: %1$d.</item>
+        <item quantity="one">عدد شروط الصور المراد ترحيلها: %1$d.</item>
+        <item quantity="two">عدد شروط الصور المراد ترحيلها: %1$d.</item>
+        <item quantity="few">عدد شروط الصور المراد ترحيلها: %1$d.</item>
+        <item quantity="many">عدد شروط الصور المراد ترحيلها: %1$d.</item>
+        <item quantity="other">عدد شروط الصور المراد ترحيلها: %1$d.</item>
+    </plurals>
+    <string name="message_condition_migration_success">تم ترحيل جميع شروط الصور.</string>
+    <string name="message_condition_migration_error">لم يتم ترحيل بعض الشروط. يرجى التحقق من السيناريوهات الخاصة بك.</string>
+    <string name="button_condition_migration_start">ترحيل</string>
+    <string name="button_condition_migration_running">جارٍ الترحيل</string>
+    <string name="button_condition_migration_finished">حسناً</string>
+    <string name="content_desc_tile_slot">مربّع الإعدادات السريعة %1$d</string>
+
+    <!-- Overlay scenario picker -->
+    <string name="search_hint_scenario_picker">البحث في السيناريوهات</string>
+    <string name="content_desc_pick_scenario">تحديد %1$s</string>
+    <string name="content_desc_current_scenario">السيناريو الحالي</string>
+
+</resources>

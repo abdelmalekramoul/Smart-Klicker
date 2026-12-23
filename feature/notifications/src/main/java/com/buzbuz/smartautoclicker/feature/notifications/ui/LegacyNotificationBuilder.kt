@@ -19,7 +19,6 @@ package com.buzbuz.smartautoclicker.feature.notifications.ui
 import android.app.Notification
 import android.content.Context
 
-import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
 import com.buzbuz.smartautoclicker.feature.notifications.R
 import com.buzbuz.smartautoclicker.core.ui.utils.notificationIconResId
 import com.buzbuz.smartautoclicker.feature.notifications.model.ServiceNotificationAction
@@ -30,13 +29,9 @@ internal class LegacyNotificationBuilder(
     context: Context,
     channelId: String,
     initialState: ServiceNotificationState,
-    private val appComponentsProvider: AppComponentsProvider,
 ) : ServiceNotificationBuilder(context, channelId) {
 
     init {
-        setContentTitle(context.getString(R.string.notification_title, initialState.scenarioName))
-        setContentText(context.getString(R.string.notification_message))
-        setContentIntent(ServiceNotificationAction.Config.getPendingIntent(context, appComponentsProvider))
         setSmallIcon(notificationIconResId())
         setCategory(Notification.CATEGORY_SERVICE)
         setOngoing(true)
@@ -46,16 +41,25 @@ internal class LegacyNotificationBuilder(
     }
 
     override fun updateState(context: Context, state: ServiceNotificationState) {
+        setContentTitle(context.getString(R.string.notification_title, state.scenarioName))
+        setContentText(context.getString(R.string.notification_message))
         clearActions()
 
-        addServiceNotificationAction(
-            context,
-            if (state.isScenarioRunning) ServiceNotificationAction.Pause else ServiceNotificationAction.Play,
-        )
-        addServiceNotificationAction(
-            context,
-            if (state.isMenuVisible) ServiceNotificationAction.Hide else ServiceNotificationAction.Show,
-        )
+        setContentIntent(if (state.isScenariosEnabled) ServiceNotificationAction.Scenarios.getPendingIntent(context) else null)
+
+        // Regular notification actions can't be disabled
+        if (state.isPlayPauseEnabled) {
+            addServiceNotificationAction(
+                context,
+                if (state.isScenarioRunning) ServiceNotificationAction.Pause else ServiceNotificationAction.Play,
+            )
+        }
+        if (state.isShowHideEnabled) {
+            addServiceNotificationAction(
+                context,
+                if (state.isMenuVisible) ServiceNotificationAction.Hide else ServiceNotificationAction.Show,
+            )
+        }
         addServiceNotificationAction(context, ServiceNotificationAction.Stop)
     }
 
@@ -66,7 +70,7 @@ internal class LegacyNotificationBuilder(
         addAction(
             action.iconRes,
             context.getString(action.textRes),
-            action.getPendingIntent(context, appComponentsProvider),
+            action.getPendingIntent(context),
         )
 }
 

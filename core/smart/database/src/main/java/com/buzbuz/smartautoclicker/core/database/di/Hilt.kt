@@ -20,6 +20,8 @@ import android.content.Context
 import androidx.room.Room
 
 import com.buzbuz.smartautoclicker.core.database.ClickDatabase
+import com.buzbuz.smartautoclicker.core.database.backup.RoomSmartScenarioBackupCodec
+import com.buzbuz.smartautoclicker.core.database.datasource.RoomScenarioDataSource
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration10to11
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration12to13
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration19to20
@@ -27,13 +29,20 @@ import com.buzbuz.smartautoclicker.core.database.migrations.Migration21to22
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration1to2
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration23to24
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration24to25
+import com.buzbuz.smartautoclicker.core.database.migrations.Migration25to26
+import com.buzbuz.smartautoclicker.core.database.migrations.Migration26to27
+import com.buzbuz.smartautoclicker.core.database.migrations.Migration27to28
+import com.buzbuz.smartautoclicker.core.database.migrations.Migration28to29
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration2to3
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration3to4
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration4to5
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration5to6
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration6to7
 import com.buzbuz.smartautoclicker.core.database.migrations.Migration9to10
+import com.buzbuz.smartautoclicker.core.domain.SmartScenarioBackupCodec
+import com.buzbuz.smartautoclicker.core.domain.ScenarioDataSource
 
+import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -67,6 +76,21 @@ internal object SmartDatabaseModule {
             Migration21to22,
             Migration23to24,
             Migration24to25,
+            Migration25to26(context.applicationContext),
+            Migration26to27,
+            Migration27to28,
+            Migration28to29,
         ).build()
 
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+internal abstract class SmartDataSourceModule {
+
+    @Binds
+    abstract fun bindsScenarioDataSource(dataSource: RoomScenarioDataSource): ScenarioDataSource
+
+    @Binds
+    abstract fun bindsSmartScenarioBackupCodec(codec: RoomSmartScenarioBackupCodec): SmartScenarioBackupCodec
 }

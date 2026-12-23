@@ -22,11 +22,13 @@ import com.buzbuz.gradle.obfuscation.getExtraActualApplicationId
 
 plugins {
     alias(libs.plugins.buzbuz.androidApplication)
+    alias(libs.plugins.buzbuz.androidCompose)
     alias(libs.plugins.buzbuz.androidUnitTest)
     alias(libs.plugins.buzbuz.flavour)
     alias(libs.plugins.buzbuz.obfuscation)
     alias(libs.plugins.buzbuz.buildParameters)
     alias(libs.plugins.buzbuz.hilt)
+    alias(libs.plugins.buzbuz.kotlinSerialization)
 }
 
 obfuscationConfig {
@@ -36,6 +38,10 @@ obfuscationConfig {
     obfuscatedComponents {
         create("com.buzbuz.smartautoclicker.scenarios.ScenarioActivity")
         create("com.buzbuz.smartautoclicker.SmartAutoClickerService")
+        create("com.buzbuz.smartautoclicker.feature.qstile.QSTileSlot1Service") { module = ":feature:quick-settings-tile" }
+        create("com.buzbuz.smartautoclicker.feature.qstile.QSTileSlot2Service") { module = ":feature:quick-settings-tile" }
+        create("com.buzbuz.smartautoclicker.feature.qstile.QSTileSlot3Service") { module = ":feature:quick-settings-tile" }
+        create("com.buzbuz.smartautoclicker.feature.qstile.QSTileSlot4Service") { module = ":feature:quick-settings-tile" }
     }
 
     setup(
@@ -57,8 +63,8 @@ android {
     defaultConfig {
         applicationId = getExtraActualApplicationId()
 
-        versionCode = 101
-        versionName = "4.1.0-beta01"
+        versionCode = 105
+        versionName = "5.0.0-beta01"
     }
 
     if (project.isBuildForVariant(KlickrFlavour.F_DROID, KlickrBuildType.DEBUG)) {
@@ -75,7 +81,12 @@ android {
             abi {
                 isEnable = true
                 reset()
-                include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+                include(
+                    *buildParameters.abiFilters.typedValue
+                        .ifBlank { "armeabi-v7a,arm64-v8a,x86,x86_64" }
+                        .split(',')
+                        .toTypedArray()
+                )
                 isUniversalApk = true
             }
         }
@@ -144,22 +155,25 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.datastore)
-    implementation(libs.androidx.recyclerView)
-    implementation(libs.androidx.fragment.ktx)
 
-    implementation(libs.androidx.lifecycle.extensions)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
-    implementation(libs.androidx.lifecycle.livedata.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.lifecycle.common.java8)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
 
-    implementation(libs.airbnb.lottie)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.compose.animation)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+
+    implementation(libs.airbnb.lottie.compose)
     implementation(libs.google.material)
 
     implementation(project(":core:common:accessibility"))
     implementation(project(":core:common:actions"))
     implementation(project(":core:common:base"))
     implementation(project(":core:common:bitmaps"))
+    implementation(project(":core:common:designsystem"))
     implementation(project(":core:common:revenue"))
     implementation(project(":core:common:review"))
     implementation(project(":core:common:display"))
@@ -167,22 +181,25 @@ dependencies {
     implementation(project(":core:common:overlays"))
     implementation(project(":core:common:permissions"))
     implementation(project(":core:common:quality"))
+    implementation(project(":core:common:quick-settings-tile"))
     implementation(project(":core:common:settings"))
     implementation(project(":core:common:tutorial"))
     implementation(project(":core:common:ui"))
     implementation(project(":core:dumb"))
+    implementation(project(":core:smart:database"))
     implementation(project(":core:smart:debugging"))
     implementation(project(":core:smart:detection"))
     implementation(project(":core:smart:domain"))
     implementation(project(":core:smart:processing"))
 
     implementation(project(":feature:backup"))
+    implementation(project(":feature:launcher"))
     implementation(project(":feature:notifications"))
     implementation(project(":feature:quick-settings-tile"))
     implementation(project(":feature:revenue"))
     implementation(project(":feature:review"))
-    implementation(project(":feature:smart-config"))
-    implementation(project(":feature:smart-debugging"))
-    implementation(project(":feature:dumb-config"))
+    implementation(project(":feature:overlay-config-smart"))
+    implementation(project(":feature:overlay-debugging"))
+    implementation(project(":feature:overlay-config-dumb"))
     implementation(project(":feature:tutorial"))
 }

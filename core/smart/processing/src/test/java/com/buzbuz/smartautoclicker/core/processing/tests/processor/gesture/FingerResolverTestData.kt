@@ -20,9 +20,7 @@ import android.graphics.Point
 import android.graphics.Rect
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
-import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.CoordinatesValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinger
@@ -30,11 +28,12 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinge
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.core.processing.data.processor.ConditionsResults
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.ProcessingState
 import com.buzbuz.smartautoclicker.core.processing.domain.model.ProcessedConditionResult
+import com.buzbuz.smartautoclicker.core.processing.utils.TestThirdPartyRepository
 
 /** Builds the domain objects consumed by the gesture resolver. */
 internal object FingerResolverTestData {
@@ -47,49 +46,48 @@ internal object FingerResolverTestData {
     private val ITEM_ID = Identifier(databaseId = 3L)
 
     fun newProcessingState(): ProcessingState = ProcessingState(
-        screenEvents = emptyList(),
-        triggerEvents = emptyList(),
+        eventGroups = emptyList(),
         counters = listOf(Counter(COUNTER_NAME, COUNTER_VALUE.toDouble(), SCENARIO_ID)),
+        thirdPartyRepository = TestThirdPartyRepository,
         progressListener = null,
     )
 
-    fun newScreenEvent(
-        @ConditionOperator operator: Int = OR,
-        conditions: List<ScreenCondition> = emptyList(),
-    ): ScreenEvent = ScreenEvent(
+    fun newScreenEvent(conditions: List<ScreenCondition> = emptyList()): Event = Event(
         id = EVENT_ID,
-        scenarioId = SCENARIO_ID,
+        groupId = SCENARIO_ID,
         name = "Event",
-        conditionOperator = operator,
         conditions = conditions,
+        actions = emptyList(),
+        enabledOnStart = true,
         priority = 0,
-        keepDetecting = false,
+        executionFlow = EventExecutionFlow.BREAK_FRAME,
         cooldownMs = 0L,
     )
 
-    fun newTriggerEvent(): TriggerEvent =
-        TriggerEvent(id = EVENT_ID, scenarioId = SCENARIO_ID, name = "Event", conditionOperator = OR)
+    fun newTriggerEvent(): Event =
+        newScreenEvent(conditions = emptyList())
 
-    fun newCondition(id: Long): ScreenCondition.Image = ScreenCondition.Image(
+    fun newCondition(id: Long, shouldBeDetected: Boolean = true): ScreenCondition.Image = ScreenCondition.Image(
         id = Identifier(databaseId = id),
         eventId = EVENT_ID,
         name = "Condition",
         threshold = 10,
-        shouldBeDetected = true,
+        shouldBeDetected = shouldBeDetected,
         priority = 0,
         path = "path",
         area = Rect(),
         detectionType = EXACT,
     )
 
+    /** A null position is a condition evaluated but not detected. */
     fun newConditionsResults(vararg results: Pair<ScreenCondition, Point?>): ConditionsResults =
         ConditionsResults().apply {
             results.forEach { (condition, position) ->
                 addResult(
-                    conditionId = condition.id.databaseId,
+                    conditionId = condition.id,
                     result = ProcessedConditionResult.Screen(
-                        isFulfilled = true,
-                        haveBeenDetected = true,
+                        isFulfilled = (position != null) == condition.shouldBeDetected,
+                        haveBeenDetected = position != null,
                         condition = condition,
                         confidenceRate = 100.0,
                         position = position,

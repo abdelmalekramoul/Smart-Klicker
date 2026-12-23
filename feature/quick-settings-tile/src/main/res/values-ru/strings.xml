@@ -16,7 +16,13 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <resources>
-    <string name="tile_label_start_scenario">Запустить Klick\'r</string>
-    <string name="tile_label_stop_scenario">Остановить Klick\'r</string>
-    <string name="tile_subtext_unavailable">Сценарий не был определён</string>
+    <string name="dialog_title_scenario_tile">Плитка быстрых настроек</string>
+    <string name="message_scenario_tile">Запускайте %1$s с плитки быстрых настроек.</string>
+    <string name="message_scenario_tile_add_hint">Затем добавьте её в быстрые настройки: откройте их, нажмите «Изменить» и перетащите плитку с названием сценария.</string>
+    <string name="item_title_tile_slot">Плитка %1$d</string>
+    <string name="item_desc_tile_slot_free">Свободна</string>
+    <string name="field_tile_auto_start_title">Автозапуск</string>
+    <string name="field_tile_auto_start_desc">Запускать сценарий сразу после загрузки.</string>
+    <string name="field_tile_hide_overlay_title">Скрывать наложение</string>
+    <string name="field_tile_hide_overlay_desc">Скрывать плавающее меню после запуска сценария. Нажмите на плитку ещё раз, чтобы остановить его.</string>
 </resources>

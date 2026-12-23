@@ -16,8 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.core.domain.model.action.position
 
-import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-
 /**
  * A position on the screen for a gesture or a click.
  *
@@ -29,11 +27,10 @@ sealed interface Position {
     /**
      * The position where a screen condition of the event has been detected.
      *
-     * @param conditionId the identifier of the condition to use. Only relevant when the event conditions operator is
-     * AND; with OR, the first detected condition is used instead. Null if the user haven't selected it yet.
+     * @param target the condition to use.
      */
     data class Condition(
-        val conditionId: Identifier?,
+        val target: ConditionTarget,
     ) : Position
 
     /**

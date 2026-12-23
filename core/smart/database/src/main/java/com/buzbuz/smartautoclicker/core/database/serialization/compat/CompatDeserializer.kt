@@ -43,9 +43,9 @@ import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationConditio
 import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationValueType
 import com.buzbuz.smartautoclicker.core.database.entity.CountersEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventEntity
+import com.buzbuz.smartautoclicker.core.database.entity.EventExecutionFlowType
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleEntity
 import com.buzbuz.smartautoclicker.core.database.entity.EventToggleType
-import com.buzbuz.smartautoclicker.core.database.entity.EventType
 import com.buzbuz.smartautoclicker.core.database.entity.CoordinatesType
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerEntity
 import com.buzbuz.smartautoclicker.core.database.entity.GestureFingerMotionEntity
@@ -63,7 +63,15 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 
-internal open class CompatDeserializer : Deserializer() {
+/**
+ * Deserializer for all JSON object version below the event groups update.
+ *
+ * Events are deserialized in a flat list, as they were serialized, and are moved into their groups once the whole
+ * scenario is deserialized. See [toCompleteScenario].
+ */
+internal open class CompatDeserializer(
+    private val legacyEventGroupNames: LegacyEventGroupNames,
+) : Deserializer() {
 
     protected companion object {
         /** Scenario detection quality lower bound on compat deserialization. */
@@ -107,7 +115,25 @@ internal open class CompatDeserializer : Deserializer() {
         private const val TAG = "DeserializerCompat"
     }
 
-    override fun deserialize(jsonCompleteScenario: JsonObject): CompleteScenario {
+    /** The condition operator of each deserialized event, by event id. They are converted once the scenario is built. */
+    private val legacyConditionOperators: MutableMap<Long, Int> = mutableMapOf()
+
+    final override fun deserialize(jsonCompleteScenario: JsonObject): CompleteScenario {
+        legacyConditionOperators.clear()
+
+        return deserializeLegacyScenario(jsonCompleteScenario)
+            .toCompleteScenario(legacyEventGroupNames)
+            .withLegacyConditionOperators(legacyConditionOperators.toMap())
+    }
+
+    protected fun setLegacyConditionOperator(eventId: Long, conditionOperator: Int) {
+        legacyConditionOperators[eventId] = conditionOperator
+    }
+
+    private fun getLegacyConditionOperator(eventId: Long): Int =
+        legacyConditionOperators[eventId] ?: OPERATOR_DEFAULT_VALUE
+
+    protected open fun deserializeLegacyScenario(jsonCompleteScenario: JsonObject): LegacyCompleteScenario {
         val scenarioEntity = jsonCompleteScenario.getJsonObject("scenario")?.let(::deserializeScenario)
             ?: throw IllegalArgumentException("Json CompleteScenario doesn't contains a valid Scenario")
 
@@ -120,9 +146,9 @@ internal open class CompatDeserializer : Deserializer() {
             deserializeCounters(jsonCounters)
         } ?: emptyList()
 
-        return CompleteScenario(
+        return LegacyCompleteScenario(
             scenario = scenarioEntity,
-            events =  jsonCompleteEvents,
+            events = jsonCompleteEvents,
             counters = counters,
         )
     }
@@ -163,7 +189,7 @@ internal open class CompatDeserializer : Deserializer() {
                     jsonAction,
                     eventEntityList,
                     conditions,
-                    eventEntity.conditionOperator,
+                    getLegacyConditionOperator(eventEntity.id),
                 )
             }
             if (completeActions.isNullOrEmpty()) {
@@ -239,37 +265,38 @@ internal open class CompatDeserializer : Deserializer() {
 
     open fun deserializeEvent(jsonEvent: JsonObject): EventEntity? {
         val id = jsonEvent.getLong("id", true) ?: return null
-        val scenarioId = jsonEvent.getLong("scenarioId", true) ?: return null
+        jsonEvent.getLong("scenarioId", true) ?: return null
         val type = deserializeEventType(jsonEvent) ?: return null
 
         val conditionOperator = jsonEvent.getInt("conditionOperator")
             ?.coerceIn(OPERATOR_LOWER_BOUND, OPERATOR_UPPER_BOUND)
             ?: OPERATOR_DEFAULT_VALUE
 
-        var keepDetecting: Boolean? = null
+        // Trigger events keep detecting without cooldown, this is set when they are moved into their group
+        var executionFlow = EventExecutionFlowType.BREAK_FRAME
         var cooldownMs: Long? = null
-        if (type == EventType.IMAGE_EVENT) {
-            keepDetecting = jsonEvent.getBoolean("keepDetecting") ?: false
+        if (type == LegacyEventType.IMAGE_EVENT) {
+            executionFlow = getLegacyExecutionFlow(jsonEvent.getBoolean("keepDetecting"))
             cooldownMs = jsonEvent.getLong("detectionCooldownMs") ?: 0L
         }
 
+        setLegacyConditionOperator(id, conditionOperator)
+
         return EventEntity(
             id = id,
-            scenarioId = scenarioId,
+            groupId = type.temporaryGroupId,
             name = jsonEvent.getString("name") ?: "",
-            conditionOperator = conditionOperator,
             priority = jsonEvent.getInt("priority")?.coerceAtLeast(0) ?: 0,
             enabledOnStart = jsonEvent.getBoolean("enabledOnStart") ?: true,
-            type = type,
-            keepDetecting = keepDetecting,
+            executionFlow = executionFlow,
             detectionCooldownMs = cooldownMs,
         )
     }
 
     /** @return the type of event. */
     @VisibleForTesting(otherwise = VisibleForTesting.PROTECTED)
-    open fun deserializeEventType(jsonEvent: JsonObject): EventType? =
-        jsonEvent.getEnum<EventType>("type", shouldLogError = true)
+    open fun deserializeEventType(jsonEvent: JsonObject): LegacyEventType? =
+        jsonEvent.getEnum<LegacyEventType>("type", shouldLogError = true)
 
 
     // ======================= CONDITION
@@ -342,6 +369,7 @@ internal open class CompatDeserializer : Deserializer() {
             name = jsonCondition.getString("name") ?: "",
             priority = 0,
             type = ConditionType.ON_NUMBER_DETECTED,
+            shouldBeDetected = jsonCondition.getBoolean("shouldBeDetected") ?: true,
             detectionAreaLeft = area.left,
             detectionAreaTop = area.top,
             detectionAreaRight = area.right,
@@ -369,6 +397,7 @@ internal open class CompatDeserializer : Deserializer() {
             priority = 0,
             name = jsonCondition.getString("name") ?: "",
             type = ConditionType.ON_BROADCAST_RECEIVED,
+            broadcastSource = getLegacyBroadcastSource(broadcastAction),
             broadcastAction = broadcastAction,
         )
     }
@@ -550,6 +579,8 @@ internal open class CompatDeserializer : Deserializer() {
         val id = jsonIntent.getLong("id", true) ?: return null
         val eventId = jsonIntent.getLong("eventId", true) ?: return null
         val intentAction = jsonIntent.getString("intentAction", true) ?: return null
+        val isBroadcast = jsonIntent.getBoolean("isBroadcast") ?: false
+        val componentName = jsonIntent.getString("componentName")
 
         return ActionEntity(
             id = id,
@@ -557,10 +588,14 @@ internal open class CompatDeserializer : Deserializer() {
             name = jsonIntent.getString("name") ?: "",
             priority = jsonIntent.getInt("priority")?.coerceAtLeast(0) ?: 0,
             type = ActionType.INTENT,
-            isAdvanced = jsonIntent.getBoolean("isAdvanced") ?: false,
-            isBroadcast = jsonIntent.getBoolean("isBroadcast") ?: false,
+            intentTarget = getLegacyIntentTarget(
+                isAdvanced = jsonIntent.getBoolean("isAdvanced"),
+                isBroadcast = isBroadcast,
+                componentName = componentName,
+            ),
+            isBroadcast = isBroadcast,
             intentAction = intentAction,
-            componentName = jsonIntent.getString("componentName"),
+            componentName = componentName,
             flags = jsonIntent.getInt("flags")?.coerceAtLeast(0) ?: 0,
         )
     }
@@ -692,7 +727,7 @@ internal open class CompatDeserializer : Deserializer() {
 
     // ======================= EVENT TOGGLE
 
-    /** @return the deserialized intent extra. */
+    /** @return the deserialized event toggle. Before event groups, a toggle could only target an event. */
     @VisibleForTesting(otherwise = VisibleForTesting.PROTECTED)
     open fun deserializeEventToggle(jsonExtra: JsonObject, scenarioEvents: List<EventEntity>): EventToggleEntity? {
         val id = jsonExtra.getLong("id", true) ?: return null
@@ -705,7 +740,13 @@ internal open class CompatDeserializer : Deserializer() {
             return null
         }
 
-        return EventToggleEntity(id, actionId, type, toggleEventId)
+        return EventToggleEntity(
+            id = id,
+            actionId = actionId,
+            type = type,
+            toggleEventId = toggleEventId,
+            toggleEventGroupId = null,
+        )
     }
 
 

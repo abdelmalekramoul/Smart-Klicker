@@ -214,7 +214,7 @@ fun getInsertV10Intent(id: Long, eventId: Long, name: String, advanced: Boolean,
         VALUES ($id, $eventId, $priority, "$name", "INTENT", ${advanced.toSqlite()}, ${broadcast.toSqlite()}, "$action", "$comp", $flags)
     """.trimIndent()
 
-fun getInsertV10ToggleEvent(id: Long, eventId: Long, name: String, toggleEventId: Long, toggleType: EventToggleType, priority: Int) =
+internal fun getInsertV10ToggleEvent(id: Long, eventId: Long, name: String, toggleEventId: Long, toggleType: EventToggleType, priority: Int) =
     """
         INSERT INTO action_table (id, eventId, priority, name, type, toggle_event_id, toggle_type) 
         VALUES ($id, $eventId, $priority, "$name", "TOGGLE_EVENT", $toggleEventId, "$toggleType")
@@ -308,3 +308,170 @@ fun getInsertV24ChangeCounter(
     """.trimIndent()
 
 fun getV25Actions() = "SELECT * FROM action_table ORDER BY id"
+
+
+// ----- Utils for Database V25 -----
+
+fun getInsertV25Scenario(id: Long, name: String) =
+    """
+        INSERT INTO scenario_table (id, name, detection_quality) 
+        VALUES ($id, "$name", 1200)
+    """.trimIndent()
+
+fun getInsertV25Event(
+    id: Long,
+    scenarioId: Long,
+    name: String,
+    type: String,
+    priority: Int,
+    enabledOnStart: Boolean = true,
+    keepDetecting: Boolean? = null,
+    cooldownMs: Long? = null,
+) =
+    """
+        INSERT INTO event_table (id, scenario_id, name, operator, priority, enabled_on_start, type, keep_detecting, 
+            detecetion_cooldown_ms)
+        VALUES ($id, $scenarioId, "$name", 1, $priority, ${if (enabledOnStart) 1 else 0}, "$type", 
+            ${keepDetecting?.let { if (it) 1 else 0 }.orNull()}, ${cooldownMs.orNull()})
+    """.trimIndent()
+
+fun getInsertV25Condition(id: Long, eventId: Long, name: String, type: String) =
+    """
+        INSERT INTO condition_table (id, eventId, name, type)
+        VALUES ($id, $eventId, "$name", "$type")
+    """.trimIndent()
+
+fun getInsertV25Action(id: Long, eventId: Long, name: String, type: String, priority: Int = 0) =
+    """
+        INSERT INTO action_table (id, eventId, priority, name, type)
+        VALUES ($id, $eventId, $priority, "$name", "$type")
+    """.trimIndent()
+
+fun getInsertV25EventToggle(id: Long, actionId: Long, toggleType: String, toggleEventId: Long) =
+    """
+        INSERT INTO event_toggle_table (id, action_id, toggle_type, toggle_event_id)
+        VALUES ($id, $actionId, "$toggleType", $toggleEventId)
+    """.trimIndent()
+
+
+// ----- Utils for Database V26 -----
+
+fun getV26EventGroups() = "SELECT * FROM event_group_table ORDER BY scenario_id, priority"
+fun getV26EventGroupsForScenario(scenarioId: Long) =
+    "SELECT * FROM event_group_table WHERE scenario_id = $scenarioId ORDER BY priority"
+fun getV26Events() = "SELECT * FROM event_table ORDER BY id"
+fun getV26EventsForGroup(groupId: Long) = "SELECT * FROM event_table WHERE group_id = $groupId ORDER BY priority"
+fun getV26Event(eventId: Long) = "SELECT * FROM event_table WHERE id = $eventId"
+fun getV26Conditions() = "SELECT * FROM condition_table ORDER BY id"
+fun getV26Actions() = "SELECT * FROM action_table ORDER BY id"
+fun getV26EventToggles() = "SELECT * FROM event_toggle_table ORDER BY id"
+fun getForeignKeyViolations() = "PRAGMA foreign_key_check"
+
+fun getInsertV26EventGroup(id: Long, scenarioId: Long, name: String, priority: Int = 0) =
+    """
+        INSERT INTO event_group_table (id, scenario_id, name, enabled_on_start, priority)
+        VALUES ($id, $scenarioId, "$name", 1, $priority)
+    """.trimIndent()
+
+fun getInsertV26Event(id: Long, groupId: Long, name: String, operator: Int, priority: Int = 0) =
+    """
+        INSERT INTO event_table (id, group_id, name, operator, priority, enabled_on_start, keep_detecting,
+            detecetion_cooldown_ms)
+        VALUES ($id, $groupId, "$name", $operator, $priority, 1, 0, 0)
+    """.trimIndent()
+
+fun getInsertV26GestureFinger(id: Long, actionId: Long, index: Int = 0) =
+    """
+        INSERT INTO gesture_finger_table (id, action_id, `index`, start_time_ms)
+        VALUES ($id, $actionId, $index, 0)
+    """.trimIndent()
+
+fun getInsertV26PressOnCondition(id: Long, fingerId: Long, conditionId: Long?, index: Int = 0) =
+    """
+        INSERT INTO gesture_finger_motion_table (id, finger_id, `index`, motion_type, x_coordinate_type,
+            y_coordinate_type, condition_id)
+        VALUES ($id, $fingerId, $index, "PRESS", "CONDITION", "CONDITION", ${conditionId.orNull()})
+    """.trimIndent()
+
+fun getInsertV26PressOnLiteral(id: Long, fingerId: Long, x: Int, y: Int, index: Int = 0) =
+    """
+        INSERT INTO gesture_finger_motion_table (id, finger_id, `index`, motion_type, x_coordinate_type,
+            y_coordinate_type, x_literal, y_literal)
+        VALUES ($id, $fingerId, $index, "PRESS", "LITERAL", "LITERAL", $x, $y)
+    """.trimIndent()
+
+
+// ----- Utils for Database V27 -----
+
+fun getV27Conditions() = "SELECT * FROM condition_table ORDER BY id"
+fun getV27Events() = "SELECT * FROM event_table ORDER BY id"
+fun getV27GestureFingerMotion(motionId: Long) = "SELECT * FROM gesture_finger_motion_table WHERE id = $motionId"
+
+fun getInsertV27Event(id: Long, groupId: Long, name: String, priority: Int = 0) =
+    """
+        INSERT INTO event_table (id, group_id, name, priority, enabled_on_start, keep_detecting, detecetion_cooldown_ms)
+        VALUES ($id, $groupId, "$name", $priority, 1, 0, 0)
+    """.trimIndent()
+
+fun getInsertV27Intent(
+    id: Long,
+    eventId: Long,
+    isAdvanced: Boolean?,
+    isBroadcast: Boolean?,
+    componentName: String?,
+) =
+    """
+        INSERT INTO action_table (id, eventId, priority, name, type, isAdvanced, isBroadcast, intent_action,
+            component_name, flags)
+        VALUES ($id, $eventId, 0, "intent $id", "INTENT", ${isAdvanced.toSqlite()}, ${isBroadcast.toSqlite()},
+            "org.action", ${componentName?.let { "\"$it\"" }.orNull()}, 42)
+    """.trimIndent()
+
+fun getInsertV27IntentExtra(id: Long, actionId: Long, key: String, value: String) =
+    """
+        INSERT INTO intent_extra_table (id, action_id, type, `key`, value)
+        VALUES ($id, $actionId, "STRING", "$key", "$value")
+    """.trimIndent()
+
+fun getInsertV27BroadcastReceived(id: Long, eventId: Long, broadcastAction: String) =
+    """
+        INSERT INTO condition_table (id, eventId, name, type, broadcast_action, operator, opening_parentheses)
+        VALUES ($id, $eventId, "condition $id", "ON_BROADCAST_RECEIVED", "$broadcastAction", 2, 1)
+    """.trimIndent()
+
+
+// ----- Utils for Database V28 -----
+
+fun getV28Actions() = "SELECT * FROM action_table ORDER BY id"
+fun getV28Action(actionId: Long) = "SELECT * FROM action_table WHERE id = $actionId"
+fun getV28Conditions() = "SELECT * FROM condition_table ORDER BY id"
+fun getV28IntentExtras() = "SELECT * FROM intent_extra_table ORDER BY id"
+
+fun getInsertV28Event(id: Long, groupId: Long, name: String, keepDetecting: Boolean?, priority: Int = 0) =
+    """
+        INSERT INTO event_table (id, group_id, name, priority, enabled_on_start, keep_detecting, detecetion_cooldown_ms)
+        VALUES ($id, $groupId, "$name", $priority, 0, ${keepDetecting.toSqlite()}, 1500)
+    """.trimIndent()
+
+fun getInsertV28ChangeCounter(
+    id: Long,
+    eventId: Long,
+    counterOperationValueType: String,
+    counterOperationValue: Double? = null,
+    counterOperationConditionId: Long? = null,
+    counterOperationConditionPositionType: String? = null,
+) =
+    """
+        INSERT INTO action_table (id, eventId, priority, name, type, counter_name, counter_operation,
+            counter_operation_value_type, counter_operation_value, counter_operation_condition_id,
+            counter_operation_condition_position_type)
+        VALUES ($id, $eventId, 0, "action $id", "CHANGE_COUNTER", "counter", "SET", "$counterOperationValueType",
+            $counterOperationValue, $counterOperationConditionId,
+            ${counterOperationConditionPositionType?.let { "\"$it\"" }})
+    """.trimIndent()
+
+
+// ----- Utils for Database V29 -----
+
+fun getV29Event(eventId: Long) = "SELECT * FROM event_table WHERE id = $eventId"
+fun getV29Action(actionId: Long) = "SELECT * FROM action_table WHERE id = $actionId"

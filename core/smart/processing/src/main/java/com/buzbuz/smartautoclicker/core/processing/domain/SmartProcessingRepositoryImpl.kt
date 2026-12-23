@@ -31,10 +31,10 @@ import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.Main
 import com.buzbuz.smartautoclicker.core.base.dumpWithTimeout
 import com.buzbuz.smartautoclicker.core.base.extensions.setCrashKey
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.IRepository
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.action.Action
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.processing.data.DetectorEngine
 import com.buzbuz.smartautoclicker.core.processing.data.DetectorState
@@ -76,7 +76,7 @@ internal class SmartProcessingRepositoryImpl @Inject constructor(
     @ApplicationContext context: Context,
     @Dispatcher(Main) mainDispatcher: CoroutineDispatcher,
     @Dispatcher(IO) ioDispatcher: CoroutineDispatcher,
-    private val scenarioRepository: IRepository,
+    private val scenarioRepository: SmartRepository,
     private val detectorEngine: DetectorEngine,
 ): SmartProcessingRepository {
 
@@ -107,7 +107,7 @@ internal class SmartProcessingRepositoryImpl @Inject constructor(
     private val shouldKeepScreenOn: Flow<Boolean> = _scenarioId
         .combine(detectionState) { id, state ->
             id ?: return@combine false
-            val scenario = scenarioRepository.getScenario(id.databaseId) ?: return@combine false
+            val scenario = scenarioRepository.getScenario(id.validId) ?: return@combine false
 
             state == DetectionState.DETECTING && scenario.keepScreenOn
         }
@@ -115,7 +115,7 @@ internal class SmartProcessingRepositoryImpl @Inject constructor(
 
     override val canStartDetection: Flow<Boolean> = scenarioId
         .filterNotNull()
-        .flatMapLatest { scenarioRepository.getEventsFlow(it.databaseId) }
+        .flatMapLatest { scenarioRepository.getEventsFlow(it.validId) }
         .combine(detectionState) { events, state ->
             if (state == DetectionState.INACTIVE || state == DetectionState.ERROR_NO_NATIVE_LIB)
                 return@combine false
@@ -147,8 +147,6 @@ internal class SmartProcessingRepositoryImpl @Inject constructor(
         projectionErrorHandler = handler
     }
 
-    override fun getScenarioId(): Identifier? = _scenarioId.value
-
     override fun isRunning(): Boolean =
         detectorEngine.state.value == DetectorState.DETECTING
 
@@ -161,15 +159,13 @@ internal class SmartProcessingRepositoryImpl @Inject constructor(
     override suspend fun startDetection(context: Context, liveDebugging: Boolean, generateReport: Boolean, autoStopDuration: Duration?) {
         val id = scenarioId.value?.databaseId ?: return
         val scenario = scenarioRepository.getScenario(id) ?: return
-        val events = scenarioRepository.getScreenEvents(id)
-        val triggerEvents = scenarioRepository.getTriggerEvents(id)
+        val eventGroups = scenarioRepository.getEventGroups(id)
         val counters = scenarioRepository.getCounters(id)
 
         detectorEngine.startDetection(
             context = context,
             scenario = scenario,
-            screenEvents = events,
-            triggerEvents = triggerEvents,
+            eventGroups = eventGroups,
             counters = counters,
             liveDebugging = liveDebugging,
             generateReport = generateReport,
@@ -197,7 +193,7 @@ internal class SmartProcessingRepositoryImpl @Inject constructor(
         _scenarioId.value = null
     }
 
-    override suspend fun tryEvent(context: Context, scenario: Scenario, event: ScreenEvent) {
+    override suspend fun tryEvent(context: Context, scenario: Scenario, event: Event) {
         val counters = scenarioRepository.getCounters(scenario.id.databaseId)
         val triedElement = ImageEventTry(scenario, counters, event)
 
@@ -227,12 +223,11 @@ internal class SmartProcessingRepositoryImpl @Inject constructor(
     }
 
     private fun tryElement(context: Context, elementTry: ScenarioTry) {
-        Log.d(TAG, "Trying element: Scenario=${elementTry.scenario}; ImageEvents=${elementTry.screenEvents}")
+        Log.d(TAG, "Trying element: Scenario=${elementTry.scenario}; Events=${elementTry.eventGroups}")
         detectorEngine.startDetection(
             context = context,
             scenario = elementTry.scenario,
-            screenEvents = elementTry.screenEvents,
-            triggerEvents = elementTry.triggerEvents,
+            eventGroups = elementTry.eventGroups,
             counters = elementTry.counters,
             liveDebugging = true,
             generateReport = false,

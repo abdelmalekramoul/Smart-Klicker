@@ -16,7 +16,13 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <resources>
-    <string name="tile_label_start_scenario">Iniciar Click\'r</string>
-    <string name="tile_label_stop_scenario">Detener Klick\'r</string>
-    <string name="tile_subtext_unavailable">Ningún escenario definido</string>
+    <string name="dialog_title_scenario_tile">Mosaico de ajustes rápidos</string>
+    <string name="message_scenario_tile">Inicia %1$s desde un mosaico de los ajustes rápidos.</string>
+    <string name="message_scenario_tile_add_hint">Después, añádelo en los ajustes rápidos: ábrelos, toca Editar y arrastra el mosaico con el nombre del escenario.</string>
+    <string name="item_title_tile_slot">Mosaico %1$d</string>
+    <string name="item_desc_tile_slot_free">Libre</string>
+    <string name="field_tile_auto_start_title">Inicio automático</string>
+    <string name="field_tile_auto_start_desc">Iniciar el escenario en cuanto se cargue.</string>
+    <string name="field_tile_hide_overlay_title">Ocultar la superposición</string>
+    <string name="field_tile_hide_overlay_desc">Ocultar el menú flotante cuando el escenario esté en ejecución. Toca el mosaico de nuevo para detenerlo.</string>
 </resources>

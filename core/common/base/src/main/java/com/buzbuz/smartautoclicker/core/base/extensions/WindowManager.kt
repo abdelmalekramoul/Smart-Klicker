@@ -36,18 +36,15 @@ fun WindowManager.safeAddView(view: View?, params: WindowManager.LayoutParams?):
     }
 }
 
-fun WindowManager.safeUpdateViewLayout(view: View, params: WindowManager.LayoutParams?): Boolean {
-    return try {
-        updateViewLayout(view, params)
-        true
-    } catch (_: IllegalArgumentException) {
-        false
-    }
-}
-
 fun WindowManager.safeRemoveView(view: View) {
     try {
         removeView(view)
+    } catch (_: IllegalArgumentException) {}
+}
+
+fun WindowManager.safeRemoveViewImmediate(view: View) {
+    try {
+        removeViewImmediate(view)
     } catch (_: IllegalArgumentException) {}
 }
 

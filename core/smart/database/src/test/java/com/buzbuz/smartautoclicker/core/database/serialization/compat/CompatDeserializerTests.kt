@@ -25,6 +25,7 @@ import com.buzbuz.smartautoclicker.core.database.entity.ConditionType
 import com.buzbuz.smartautoclicker.core.database.entity.CounterComparisonOperation
 import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationConditionPositionType
 import com.buzbuz.smartautoclicker.core.database.entity.CounterOperationValueType
+import com.buzbuz.smartautoclicker.core.database.utils.TEST_LEGACY_EVENT_GROUP_NAMES
 
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -41,7 +42,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [Build.VERSION_CODES.Q])
 class CompatDeserializerTests {
 
-    private val deserializer = object : CompatDeserializer() {}
+    private val deserializer = CompatDeserializer(TEST_LEGACY_EVENT_GROUP_NAMES)
 
     private fun createJsonImageCondition(detectionType: Int): JsonObject = JsonObject(
         mapOf(
@@ -129,7 +130,7 @@ class CompatDeserializerTests {
 
     // ===== deserializeConditionNumberDetected – threshold =====
 
-    private fun createJsonNumberCondition(threshold: Int? = null): JsonObject {
+    private fun createJsonNumberCondition(threshold: Int? = null, shouldBeDetected: Boolean? = null): JsonObject {
         val map = mutableMapOf(
             "id" to JsonPrimitive(1L),
             "eventId" to JsonPrimitive(1L),
@@ -143,6 +144,7 @@ class CompatDeserializerTests {
             "numberCounterValue" to JsonPrimitive(0.0),
         )
         if (threshold != null) map["threshold"] = JsonPrimitive(threshold)
+        if (shouldBeDetected != null) map["shouldBeDetected"] = JsonPrimitive(shouldBeDetected)
         return JsonObject(map)
     }
 
@@ -186,6 +188,28 @@ class CompatDeserializerTests {
 
         assertNotNull(result)
         assertEquals(4, result!!.threshold)
+    }
+
+    // ===== deserializeConditionNumberDetected – shouldBeDetected =====
+
+    @Test
+    fun deserializeConditionNumberDetected_shouldBeDetected_false_isPreserved() {
+        val json = createJsonNumberCondition(shouldBeDetected = false)
+
+        val result = deserializer.deserializeConditionNumberDetected(json)
+
+        assertNotNull(result)
+        assertEquals(false, result!!.shouldBeDetected)
+    }
+
+    @Test
+    fun deserializeConditionNumberDetected_shouldBeDetected_missing_defaultsToTrue() {
+        val json = createJsonNumberCondition(shouldBeDetected = null)
+
+        val result = deserializer.deserializeConditionNumberDetected(json)
+
+        assertNotNull(result)
+        assertEquals(true, result!!.shouldBeDetected)
     }
 
     // ===== deserializeActionChangeCounter – operation value =====

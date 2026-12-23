@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <!-- Debug Report root dialog ================================================================================== -->
+
+    <string name="dialog_overlay_title_debug_report">تقرير التصحيح</string>
+    <string name="menu_item_debug_report_overview">ملخص</string>
+    <string name="menu_item_debug_report_timeline">المخطط الزمني</string>
+
+    <!-- Debug Report Overview Tab-->
+    <string name="item_title_report_total_duration">المدة الإجمالية</string>
+    <string name="item_title_report_frame_processed">الإطارات المعالجة</string>
+    <string name="item_title_report_avg_image_processing_duration">متوسط مدة المعالجة</string>
+    <string name="item_title_report_event_fulfilled">الأحداث المتحققة</string>
+
+    <!-- Debug Report Timeline Tab -->
+    <string name="title_event_occurrence_empty">لا توجد أحداث</string>
+    <string name="desc_event_occurrence_empty">لم يتم تنفيذ أي أحداث أثناء جلسة السيناريو الأخيرة.</string>
+    <string name="item_event_occurrence_frame_number">الإطار #%1$d</string>
+    <string name="item_event_occurrence_one_condition_fulfilled">مستوفى: %1$s</string>
+    <string name="item_event_occurrence_one_condition_unfulfilled">غير مستوفى: %1$s</string>
+    <plurals name="item_event_occurrence_several_condition_processed">
+        <item quantity="zero">عدد الشروط المعالجة: %1$d</item>
+        <item quantity="one">عدد الشروط المعالجة: %1$d</item>
+        <item quantity="two">عدد الشروط المعالجة: %1$d</item>
+        <item quantity="few">عدد الشروط المعالجة: %1$d</item>
+        <item quantity="many">عدد الشروط المعالجة: %1$d</item>
+        <item quantity="other">عدد الشروط المعالجة: %1$d</item>
+    </plurals>
+    <string name="item_event_occurrence_held_check">%1$s - %2$s</string>
+    <string name="item_event_occurrence_hold_duration">مدة الإبقاء %1$.1f ث</string>
+    <string name="item_event_occurrence_released">تم الرفع: %1$s</string>
+    <string name="item_event_occurrence_release_reason_unfulfilled">غير مستوفى</string>
+    <string name="item_event_occurrence_release_reason_actions_completed">اكتملت الإجراءات</string>
+    <string name="item_event_occurrence_release_reason_duration_elapsed">انقضت المدة</string>
+    <string name="item_event_occurrence_release_reason_interrupted">تمت المقاطعة</string>
+    <string name="item_event_occurrence_release_reason_event_disabled">الحدث معطل</string>
+    <string name="item_event_occurrence_release_reason_other_event">حدث آخر</string>
+    <string name="item_event_occurrence_release_reason_screen_rotation">تدوير الشاشة</string>
+    <string name="item_event_occurrence_release_reason_scenario_stopped">توقف السيناريو</string>
+
+
+    <!-- Debug Report Timeline filters dialog ====================================================================== -->
+
+    <string name="dialog_overlay_title_timeline_filters">عوامل تصفية المخطط الزمني</string>
+
+    <string name="field_debug_filter_events_title">الأحداث</string>
+    <string name="field_debug_filter_events_show_desc_on">إظهار تكرارات الأحداث في المخطط الزمني</string>
+    <string name="field_debug_filter_events_show_desc_off">إخفاء كافة تكرارات الأحداث في المخطط الزمني</string>
+
+    <string name="field_debug_filter_hold_checks_title">إظهار عمليات التحقق من إبقاء الإيماءة</string>
+    <string name="field_debug_filter_hold_checks_show_desc_on">إظهار عمليات التحقق التي تُبقي الإيماءة مضغوطة في المخطط الزمني</string>
+    <string name="field_debug_filter_hold_checks_show_desc_off">إخفاء عمليات التحقق التي تُبقي الإيماءة مضغوطة في المخطط الزمني</string>
+    <string name="field_debug_filter_releases_title">إظهار رفع الإيماءات</string>
+    <string name="field_debug_filter_releases_show_desc_on">إظهار رفع الإيماءات المضغوطة في المخطط الزمني</string>
+    <string name="field_debug_filter_releases_show_desc_off">إخفاء رفع الإيماءات المضغوطة في المخطط الزمني</string>
+
+    <string name="field_debug_filter_events_show_title">عوامل التصفية</string>
+    <plurals name="field_debug_filter_events_show_select_desc">
+        <item quantity="zero">الأحداث: %1$d</item>
+        <item quantity="one">الأحداث: %1$d</item>
+        <item quantity="two">الأحداث: %1$d</item>
+        <item quantity="few">الأحداث: %1$d</item>
+        <item quantity="many">الأحداث: %1$d</item>
+        <item quantity="other">الأحداث: %1$d</item>
+    </plurals>
+    <string name="field_debug_filter_events_show_select_desc_none">لا توجد أحداث</string>
+
+
+    <!-- Debug Report Event Occurrence dialog ====================================================================== -->
+
+    <string name="menu_item_debug_event_occurrence_conditions">الشروط</string>
+    <string name="menu_item_debug_event_occurrence_counters">العدادات</string>
+    <string name="menu_item_debug_event_occurrence_events_state">الحالات</string>
+
+    <!-- Event groups state -->
+    <plurals name="item_event_group_events_count">
+        <item quantity="zero">%1$d حدث</item>
+        <item quantity="one">%1$d حدث</item>
+        <item quantity="two">%1$d حدثان</item>
+        <item quantity="few">%1$d أحداث</item>
+        <item quantity="many">%1$d حدثًا</item>
+        <item quantity="other">%1$d حدث</item>
+    </plurals>
+    <string name="content_desc_expand_event_group">توسيع المجموعة</string>
+    <string name="content_desc_collapse_event_group">طي المجموعة</string>
+
+    <!-- Debug Report Event Occurrence conditions Tab -->
+    <string name="item_event_occurrence_details_header_expression">تعبير الشروط</string>
+    <string name="item_event_occurrence_details_not_evaluated">لم يتم تقييمه: لم يكن بإمكانه تغيير نتيجة الحدث</string>
+    <string name="item_event_occurrence_details_image_confidence">الثقة: %1$.2f/%2$.2f</string>
+    <string name="item_event_occurrence_details_image_should_be_detected">يجب اكتشافه؟</string>
+    <string name="item_event_occurrence_details_image_fulfilled">مستوفى؟</string>
+    <string name="item_event_occurrence_details_trigger_desc_broadcast">تم استلام البث: %1$s</string>
+    <string name="item_event_occurrence_details_trigger_desc_timer">انتهى المؤقت: %1$s</string>
+    <string name="item_event_occurrence_details_trigger_desc_counter">تم الوصول إلى العداد: %1$s %2$s %3$s</string>
+
+    <!-- Debug Report Event Occurrence counters Tab -->
+    <string name="title_event_occurrence_counters_empty">لا توجد عدادات</string>
+    <string name="desc_event_occurrence_counters_empty">لم يتم تعريف أي عدادات لهذا السيناريو.</string>
+
+    <!-- Debug Report Event Occurrence events state Tab -->
+
+
+    <!-- Overlay texts ============================================================================================ -->
+
+    <string name="overlay_title_results">النتائج</string>
+    <string name="overlay_title_threshold">العتبة</string>
+
+
+</resources>

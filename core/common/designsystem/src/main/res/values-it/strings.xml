@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 Kevin Buzeau
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
+  -->
+<resources>
+    <string name="ds_dropdown_label_time_unit_ms">ms</string>
+    <string name="ds_dropdown_label_time_unit_s">s</string>
+    <string name="ds_dropdown_label_time_unit_min">min</string>
+    <string name="ds_dropdown_label_time_unit_h">h</string>
+    <string name="ds_dropdown_label_time_unit">Unità di tempo</string>
+
+    <string name="ds_content_desc_clear_text">Cancella testo</string>
+    <string name="ds_content_desc_close_dialog">Chiudi</string>
+    <string name="ds_content_desc_navigate_up">Torna indietro</string>
+    <string name="ds_content_desc_search">Cerca</string>
+    <string name="ds_content_desc_close_search">Chiudi ricerca</string>
+
+    <string name="ds_scenario_type_smart">Intelligente</string>
+    <string name="ds_scenario_type_dumb">Semplice</string>
+    <string name="ds_scenario_sort_by_name">Nome</string>
+    <string name="ds_scenario_sort_by_recent">Recente</string>
+    <string name="ds_scenario_sort_by_most_used">Più usati</string>
+    <string name="ds_content_desc_sort_order_default">Ordine predefinito</string>
+    <string name="ds_content_desc_sort_order_reversed">Ordine inverso</string>
+    <plurals name="ds_scenario_event_count">
+        <item quantity="one">%1$s evento</item>
+        <item quantity="many">%1$s di eventi</item>
+        <item quantity="other">%1$s eventi</item>
+    </plurals>
+    <plurals name="ds_scenario_group_count">
+        <item quantity="one">%1$s gruppo</item>
+        <item quantity="many">%1$s di gruppi</item>
+        <item quantity="other">%1$s gruppi</item>
+    </plurals>
+    <plurals name="ds_scenario_action_count">
+        <item quantity="one">%1$s azione</item>
+        <item quantity="many">%1$s di azioni</item>
+        <item quantity="other">%1$s azioni</item>
+    </plurals>
+    <string name="ds_scenario_summary_smart">%1$s in %2$s</string>
+    <string name="ds_scenario_summary_smart_empty">Nessun evento</string>
+    <string name="ds_scenario_summary_dumb">%1$s · %2$s</string>
+    <string name="ds_scenario_summary_dumb_empty">Nessuna azione</string>
+    <string name="ds_scenario_repeat_count">Ripeti ×%1$s</string>
+    <string name="ds_scenario_repeat_infinite">Infinito</string>
+    <string name="ds_scenario_section_today">Oggi</string>
+    <string name="ds_scenario_section_yesterday">Ieri</string>
+    <string name="ds_scenario_section_this_week">Questa settimana</string>
+    <string name="ds_scenario_section_last_week">La settimana scorsa</string>
+    <string name="ds_scenario_section_this_month">Questo mese</string>
+    <string name="ds_scenario_section_last_month">Il mese scorso</string>
+    <string name="ds_scenario_section_older">Meno recenti</string>
+    <string name="ds_scenario_section_never">Mai</string>
+    <string name="ds_scenario_section_never_used">Mai utilizzato</string>
+    <string name="ds_scenario_section_runs_range">%1$s–%2$s</string>
+    <string name="ds_scenario_section_runs_min">%1$s+</string>
+</resources>

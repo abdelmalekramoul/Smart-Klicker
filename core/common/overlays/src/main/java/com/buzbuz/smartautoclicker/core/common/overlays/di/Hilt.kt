@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024 Kevin Buzeau
+ * Copyright (C) 2026 Kevin Buzeau
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -16,17 +16,36 @@
  */
 package com.buzbuz.smartautoclicker.core.common.overlays.di
 
-import com.buzbuz.smartautoclicker.core.common.overlays.manager.OverlayManager
-import com.buzbuz.smartautoclicker.core.common.overlays.menu.implementation.common.OverlayMenuPositionDataSource
+import androidx.lifecycle.ViewModelProvider
 
-import dagger.hilt.EntryPoint
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.overlays.OverlayWindowsController
+import com.buzbuz.smartautoclicker.core.common.overlays.internal.OverlayWindowsControllerImpl
+import com.buzbuz.smartautoclicker.core.common.overlays.internal.backstack.OverlayBackStackImpl
+import com.buzbuz.smartautoclicker.core.common.overlays.internal.viewmodel.OverlayViewModelFactory
+
+import dagger.Binds
+import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
-@EntryPoint
-@InstallIn(SingletonComponent::class)
-interface OverlaysEntryPoint {
+import javax.inject.Qualifier
 
-    fun overlayManager(): OverlayManager
-    fun overlayMenuPositionDataSource(): OverlayMenuPositionDataSource
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class OverlaysComposeModule {
+
+    @Binds
+    internal abstract fun bindsOverlayBackStack(backStack: OverlayBackStackImpl): OverlayBackStack
+
+    @Binds
+    internal abstract fun bindsOverlayWindowsController(windowsController: OverlayWindowsControllerImpl): OverlayWindowsController
+
+    @Binds @OverlayEntryViewModelFactory
+    internal abstract fun bindsOverlayEntryViewModelFactory(factory: OverlayViewModelFactory): ViewModelProvider.Factory
 }
+
+/** The default ViewModel factory of the overlay entries. */
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+internal annotation class OverlayEntryViewModelFactory

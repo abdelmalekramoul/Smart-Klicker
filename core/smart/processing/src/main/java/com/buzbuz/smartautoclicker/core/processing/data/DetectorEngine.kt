@@ -18,6 +18,7 @@ package com.buzbuz.smartautoclicker.core.processing.data
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Point
 import android.media.Image
 import android.media.projection.MediaProjectionManager
 import android.util.Log
@@ -31,17 +32,20 @@ import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
 import com.buzbuz.smartautoclicker.core.common.actions.AndroidActionExecutor
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyRepository
 import com.buzbuz.smartautoclicker.core.display.recorder.DisplayRecorder
 import com.buzbuz.smartautoclicker.core.detection.ImageDetector
 import com.buzbuz.smartautoclicker.core.detection.NativeDetector
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
-import com.buzbuz.smartautoclicker.core.domain.ext.getAllOCRAlphabets
+import com.buzbuz.smartautoclicker.core.domain.extensions.getAllOCRAlphabets
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.processing.data.processor.ScenarioProcessor
 import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScalingManager
+import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScreenConditionScalingInfo
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingListener
 
@@ -63,10 +67,10 @@ import kotlin.system.measureNanoTime
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * Detects [ScreenEvent] conditions on a display and execute its actions.
+ * Detects [Event] conditions on a display and execute its actions.
  *
  * In order to detect, you must start recording the screen to get images to detect on, this can be done by calling
- * [startScreenRecord]. Or, you can start the detection of a list of [ScreenEvent] by using [startDetection].
+ * [startScreenRecord]. Or, you can start the detection of a list of [Event] by using [startDetection].
  * The states of the recording and the detection are available in [state].
  * Once you no longer needs to capture or detect, call [stopDetection] or [stopScreenRecord] to release all processing resources.
  */
@@ -82,6 +86,7 @@ class DetectorEngine @Inject constructor(
     private val appComponentsProvider: AppComponentsProvider,
     private val debuggingListener: SmartProcessingListener,
     private val ocrModelsRepository: OCRModelsRepository,
+    private val thirdPartyRepository: ThirdPartyRepository,
 ) {
 
     /** Process the events conditions to detect them on the screen. */
@@ -184,8 +189,7 @@ class DetectorEngine @Inject constructor(
     internal fun startDetection(
         context: Context,
         scenario: Scenario,
-        screenEvents: List<ScreenEvent>,
-        triggerEvents: List<TriggerEvent>,
+        eventGroups: List<EventGroup>,
         counters: List<Counter>,
         liveDebugging: Boolean,
         generateReport: Boolean,
@@ -212,8 +216,11 @@ class DetectorEngine @Inject constructor(
             imageDetector = detector
             detector.init()
 
+            // Flat event list
+            val allEvents = eventGroups.flatMap { it.events }
+
             // Setup text detection models if needed
-            val requiredAlphabets = screenEvents.getAllOCRAlphabets()
+            val requiredAlphabets = allEvents.getAllOCRAlphabets()
             if (requiredAlphabets.isNotEmpty()) {
                 if (!detector.loadOcrModels(requiredAlphabets)) {
                     _state.value = DetectorState.ERROR_OCR_MODEL_NOT_FOUND
@@ -225,11 +232,13 @@ class DetectorEngine @Inject constructor(
             bitmapRepository.clearCache()
 
             // Set the display projection to the scaled size
-            displayRecorder.resizeDisplay(
-                displaySize = scalingManager.startScaling(
-                    quality = scenario.detectionQuality.toDouble(),
-                    screenEvents = screenEvents,
-                )
+            val scaledScreenSize = scalingManager.startScaling(
+                quality = scenario.detectionQuality.toDouble(),
+                events = allEvents,
+            )
+            displayRecorder.resizeDisplay(displaySize = scaledScreenSize)
+            bitmapRepository.resizeCacheForDetection(
+                requiredBytes = computeDetectionBitmapsBytes(scaledScreenSize, allEvents),
             )
 
             // Compute minimal processing duration
@@ -257,11 +266,11 @@ class DetectorEngine @Inject constructor(
                 imageDetector = detector,
                 scalingManager = scalingManager,
                 randomize = scenario.randomize,
-                screenEvents = screenEvents,
-                triggerEvents = triggerEvents,
+                eventGroups = eventGroups,
                 counters = counters,
                 bitmapSupplier = bitmapRepository::getImageConditionBitmap,
                 androidExecutor = actionExecutor,
+                thirdPartyRepository = thirdPartyRepository,
                 unblockWorkaroundEnabled = settingsRepository.isInputBlockWorkaroundEnabled(),
                 onStopRequested = { stopDetection() },
                 progressListener  = if (liveDebugging || generateReport) debuggingListener else null,
@@ -334,6 +343,10 @@ class DetectorEngine @Inject constructor(
 
             scalingManager.stopScaling()
             displayRecorder.resizeDisplay(displayConfigManager.displayConfig.sizePx)
+
+            // Bitmaps are cached at their scaled detection size, they are useless for the UI.
+            bitmapRepository.clearCache()
+            bitmapRepository.resetCacheSize()
 
             _state.emit(DetectorState.RECORDING)
             processingShutdownJob = null
@@ -423,7 +436,30 @@ class DetectorEngine @Inject constructor(
 
         return loadTextDetectionModels(ocrDetectModelPath, ocrRecoModels)
     }
+
+    /**
+     * Size of the bitmaps accessed on each detection loop: all image conditions at their scaled size, and the screen
+     * capture. The capture is counted twice, as a screen rotation creates a new one with swapped dimensions.
+     */
+    private fun computeDetectionBitmapsBytes(scaledScreenSize: Point, screenEvents: List<Event>): Long {
+        val conditionsBytes = screenEvents
+            .asSequence()
+            .flatMap { event -> event.conditions }
+            .filterIsInstance<ScreenCondition.Image>()
+            .mapNotNull { condition ->
+                val imageArea = (scalingManager.getScreenConditionScalingInfo(condition)
+                        as? ScreenConditionScalingInfo.Image)?.imageArea ?: return@mapNotNull null
+                Triple(condition.path, imageArea.width(), imageArea.height())
+            }
+            .distinct()
+            .sumOf { (_, width, height) -> width.toArgbBytes(height) }
+
+        return conditionsBytes + 2 * scaledScreenSize.x.toArgbBytes(scaledScreenSize.y)
+    }
 }
+
+private fun Int.toArgbBytes(height: Int): Long =
+    toLong() * height * ARGB_8888_BYTES_PER_PIXEL
 
 private fun OCRModel.getOCRModelPath(): String? =
     (state as? OCRModelState.Installed)?.path
@@ -472,6 +508,8 @@ private const val ONE_SECOND_IN_NANO = 1000000000L
 private const val ONE_MILLISECOND_IN_NANO = 1000000L
 /** The default minimal processing duration in nanoseconds. */
 private const val DEFAULT_MIN_PROCESSING_DURATION_NS = ONE_MILLISECOND_IN_NANO
+
+private const val ARGB_8888_BYTES_PER_PIXEL = 4
 
 /** Tag for logs. */
 private const val TAG = "DetectorEngine"

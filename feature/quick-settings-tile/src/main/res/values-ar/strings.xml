@@ -16,7 +16,13 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <resources>
-    <string name="tile_label_start_scenario">ابدأ بالنقر</string>
-    <string name="tile_label_stop_scenario">أوقف النقر</string>
-    <string name="tile_subtext_unavailable">لم يتم تحديد أي سيناريو</string>
+    <string name="dialog_title_scenario_tile">مربّع الإعدادات السريعة</string>
+    <string name="message_scenario_tile">شغّل %1$s من مربّع في الإعدادات السريعة.</string>
+    <string name="message_scenario_tile_add_hint">ثم أضِفه إلى لوحة الإعدادات السريعة: افتحها، وانقر على تعديل، واسحب المربّع الذي يحمل اسم السيناريو.</string>
+    <string name="item_title_tile_slot">المربّع %1$d</string>
+    <string name="item_desc_tile_slot_free">متاح</string>
+    <string name="field_tile_auto_start_title">بدء تلقائي</string>
+    <string name="field_tile_auto_start_desc">بدء تشغيل السيناريو بمجرد تحميله.</string>
+    <string name="field_tile_hide_overlay_title">إخفاء التراكب</string>
+    <string name="field_tile_hide_overlay_desc">إخفاء القائمة العائمة بمجرد تشغيل السيناريو. انقر على المربّع مرة أخرى لإيقافه.</string>
 </resources>

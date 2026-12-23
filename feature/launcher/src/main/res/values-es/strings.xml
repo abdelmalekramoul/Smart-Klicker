@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="activity_scenario_title">Escenarios</string>
+    <string name="activity_settings_title">Ajustes</string>
+    <string name="activity_permissions_title">Permisos</string>
+    <string name="field_permissions_state_title">Estado de los permisos</string>
+    <string name="field_permissions_state_all_granted">Todos concedidos</string>
+    <plurals name="field_permissions_state_missing">
+        <item quantity="one">Falta %1$d</item>
+        <item quantity="many">Faltan %1$d</item>
+        <item quantity="other">Faltan %1$d</item>
+    </plurals>
+    <string name="field_permission_granted">Concedido</string>
+    <string name="field_permission_not_granted">No concedido</string>
+    <string name="dialog_title_add_scenario">Nuevo escenario</string>
+    <string name="menu_item_title_search">Buscar</string>
+    <string name="menu_item_title_settings">Ajustes</string>
+    <string name="item_scenario_last_used_never">Nunca usado</string>
+    <plurals name="item_scenario_last_used_minutes">
+        <item quantity="one">Hace %1$d min</item>
+        <item quantity="many">Hace %1$d min</item>
+        <item quantity="other">Hace %1$d min</item>
+    </plurals>
+    <plurals name="item_scenario_last_used_hours">
+        <item quantity="one">Hace %1$d h</item>
+        <item quantity="many">Hace %1$d h</item>
+        <item quantity="other">Hace %1$d h</item>
+    </plurals>
+    <plurals name="item_scenario_last_used_days">
+        <item quantity="one">Hace %1$d día</item>
+        <item quantity="many">Hace %1$d días</item>
+        <item quantity="other">Hace %1$d días</item>
+    </plurals>
+    <plurals name="item_scenario_last_used_weeks">
+        <item quantity="one">Hace %1$d semana</item>
+        <item quantity="many">Hace %1$d semanas</item>
+        <item quantity="other">Hace %1$d semanas</item>
+    </plurals>
+    <plurals name="item_scenario_last_used_months">
+        <item quantity="one">Hace %1$d mes</item>
+        <item quantity="many">Hace %1$d meses</item>
+        <item quantity="other">Hace %1$d meses</item>
+    </plurals>
+    <string name="item_scenario_last_used_yesterday">Ayer</string>
+    <string name="item_scenario_last_used_last_week">La semana pasada</string>
+    <string name="item_scenario_last_used_last_month">El mes pasado</string>
+    <string name="item_scenario_last_used_over_a_year">Hace más de un año</string>
+    <plurals name="item_scenario_run_count">
+        <item quantity="one">%1$s ejecución</item>
+        <item quantity="many">%1$s de ejecuciones</item>
+        <item quantity="other">%1$s ejecuciones</item>
+    </plurals>
+    <plurals name="item_scenario_click_count">
+        <item quantity="one">%1$s clic</item>
+        <item quantity="many">%1$s de clics</item>
+        <item quantity="other">%1$s clics</item>
+    </plurals>
+    <plurals name="item_scenario_swipe_count">
+        <item quantity="one">%1$s deslizamiento</item>
+        <item quantity="many">%1$s de deslizamientos</item>
+        <item quantity="other">%1$s deslizamientos</item>
+    </plurals>
+    <plurals name="item_scenario_pause_count">
+        <item quantity="one">%1$s espera</item>
+        <item quantity="many">%1$s de esperas</item>
+        <item quantity="other">%1$s esperas</item>
+    </plurals>
+    <string name="item_scenario_duration_minutes">%1$s min</string>
+    <string name="item_scenario_duration_hours">%1$s h</string>
+    <string name="item_scenario_duration_hours_minutes">%1$s h %2$s min</string>
+    <string name="item_desc_dumb_scenario">La experiencia normal de clic automático.\nSimplemente coloca clics y gestos en la pantalla.</string>
+    <string name="item_desc_dumb_scenario_max_duration">Se detiene después de %1$s</string>
+    <string name="item_desc_smart_scenario">Usa la detección de imágenes para crear casos de uso complejos.</string>
+    <string name="item_desc_smart_scenario_pro_mode">Requiere ver un anuncio o comprar el modo Pro</string>
+    <string name="message_empty_scenario_list">Crea tu primer escenario y empieza a automatizar tareas en tu teléfono</string>
+    <string name="message_scenario_smart_empty">Inícialo para crear tu primer evento.</string>
+    <string name="message_scenario_dumb_empty">Inícialo para crear tu primera acción.</string>
+    <string name="message_delete_scenario">Esto eliminará %1$s. ¿Estás seguro?</string>
+    <string name="button_text_create_scenario">Crear un escenario</string>
+    <string name="button_scenario_rename">Renombrar</string>
+    <string name="button_scenario_copy">Copiar</string>
+    <string name="button_scenario_tile">Mosaico</string>
+    <string name="button_scenario_delete">Eliminar</string>
+    <string name="content_desc_start_scenario">Iniciar %1$s</string>
+    <string name="content_desc_show_scenario_details">Mostrar detalles</string>
+    <string name="content_desc_hide_scenario_details">Ocultar detalles</string>
+    <string name="content_desc_add_scenario">Crear un nuevo escenario</string>
+    <string name="default_scenario_name">Nombre predeterminado</string>
+    <string name="field_show_scenario_filters_ui_title">Mostrar filtros de escenarios</string>
+    <string name="field_show_scenario_filters_ui_desc">Muestra u oculta los filtros en la pantalla de lista de escenarios.</string>
+    <string name="field_legacy_action_ui_title">IU de acción heredada</string>
+    <string name="field_legacy_action_ui_desc">Muestra las acciones en forma de lista. Útil para escenarios complejos.</string>
+    <string name="field_legacy_notification_ui_title">IU de notificación heredada</string>
+    <string name="field_legacy_notification_ui_desc">Usa los botones del sistema en lugar de los botones con iconos en la notificación.</string>
+    <string name="field_force_entire_screen_title">Forzar pantalla completa</string>
+    <string name="field_force_entire_screen_desc">Fuerza el selector de captura de pantalla a \"Pantalla completa\". Puede que no funcione según tu dispositivo</string>
+    <string name="field_show_on_lock_screen_title">Mostrar en la pantalla de bloqueo</string>
+    <string name="field_show_on_lock_screen_desc">Mantener el menú flotante visible cuando el dispositivo está bloqueado.</string>
+    <string name="field_input_block_workaround_title">Desbloquear pantalla táctil</string>
+    <string name="field_input_block_workaround_desc">En dispositivos Pixel con Android 15, el uso de un control automático puede bloquear la pantalla táctil.\nPara desbloquearla, debes tocar la pantalla con varios dedos al mismo tiempo. Esta configuración intenta simular esto cada 10 segundos.</string>
+    <string name="field_privacy">Configuración de privacidad</string>
+    <string name="field_troubleshooting">Solución de problemas</string>
+    <string name="field_app_version">Versión de la aplicación</string>
+    <string name="list_header_settings_permissions">Permisos</string>
+    <string name="list_header_settings_ui">Interfaz</string>
+    <string name="list_header_settings_app">Aplicación</string>
+    <string name="dialog_title_backup">Copia de seguridad</string>
+    <string name="dialog_title_delete_scenario">Eliminar escenario</string>
+    <string name="dialog_title_copy_scenario">Copiar escenario</string>
+    <string name="dialog_title_rename_scenario">Renombrar escenario</string>
+    <string name="dialog_condition_migration_title">Migración</string>
+    <string name="message_condition_migration_desc">El formato de las imágenes de Klick\'r ha cambiado y es necesario actualizar tu escenario.         Esto puede tardar unos minutos dependiendo de la cantidad de condiciones para migrar.</string>
+    <plurals name="message_condition_migration_count">
+        <item quantity="one">%1$d condición de imagen por migrar.</item>
+        <item quantity="many">%1$d condiciones de imagen por migrar.</item>
+        <item quantity="other">%1$d condiciones de imagen por migrar.</item>
+    </plurals>
+    <string name="message_condition_migration_success">Todas las condiciones de imagen se han migrado.</string>
+    <string name="message_condition_migration_error">Algunas condiciones no se pudieron migrar. Revisa tus escenarios.</string>
+    <string name="button_condition_migration_start">Migrar</string>
+    <string name="button_condition_migration_running">Migrando</string>
+    <string name="button_condition_migration_finished">Aceptar</string>
+    <string name="content_desc_tile_slot">Mosaico de ajustes rápidos %1$d</string>
+
+    <!-- Overlay scenario picker -->
+    <string name="search_hint_scenario_picker">Buscar escenarios</string>
+    <string name="content_desc_pick_scenario">Seleccionar %1$s</string>
+    <string name="content_desc_current_scenario">Escenario actual</string>
+
+</resources>

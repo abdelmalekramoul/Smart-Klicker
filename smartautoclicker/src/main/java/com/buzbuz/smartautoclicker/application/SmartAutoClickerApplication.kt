@@ -20,6 +20,8 @@ import android.app.Application
 import com.buzbuz.smartautoclicker.ComponentConfig
 import com.buzbuz.smartautoclicker.core.base.data.AppComponentsManager
 import com.buzbuz.smartautoclicker.core.base.lifecycle.ActivityLifecycleTracker
+import com.buzbuz.smartautoclicker.core.common.qstile.QSTileComponentsSync
+import com.buzbuz.smartautoclicker.core.common.quality.domain.ProcessExitReporter
 import com.google.android.material.color.DynamicColors
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
@@ -29,17 +31,29 @@ class SmartAutoClickerApplication : Application() {
 
     @Inject lateinit var appComponentsManager: AppComponentsManager
     @Inject lateinit var activityLifecycleTracker: ActivityLifecycleTracker
+    @Inject lateinit var qsTileComponentsSync: QSTileComponentsSync
+    @Inject lateinit var processExitReporter: ProcessExitReporter
 
     override fun onCreate() {
         super.onCreate()
+        processExitReporter.reportPreviousExits()
         activityLifecycleTracker.register(this)
 
         val componentConfig = ComponentConfig
+        val context = this
         appComponentsManager.apply {
             registerOriginalAppId(componentConfig.ORIGINAL_APP_ID)
-            registerSmartAutoClickerService(componentConfig.smartAutoClickerService)
-            registerScenarioActivity(componentConfig.scenarioActivity)
+            registerSmartAutoClickerService(componentConfig.smartAutoClickerService(context))
+            registerTileServices(
+                listOf(
+                    componentConfig.qSTileSlot1Service(context),
+                    componentConfig.qSTileSlot2Service(context),
+                    componentConfig.qSTileSlot3Service(context),
+                    componentConfig.qSTileSlot4Service(context),
+                )
+            )
         }
+        qsTileComponentsSync.start()
 
         DynamicColors.applyToActivitiesIfAvailable(this)
     }

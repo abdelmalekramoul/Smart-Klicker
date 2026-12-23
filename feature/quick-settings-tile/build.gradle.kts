@@ -16,29 +16,38 @@
  */
 plugins {
     alias(libs.plugins.buzbuz.androidLibrary)
+    alias(libs.plugins.buzbuz.androidCompose)
+    alias(libs.plugins.buzbuz.androidUnitTest)
     alias(libs.plugins.buzbuz.flavour)
     alias(libs.plugins.buzbuz.hilt)
+    alias(libs.plugins.buzbuz.kotlinSerialization)
 }
 
 android {
     namespace = "com.buzbuz.smartautoclicker.feature.qstile"
-    buildFeatures.viewBinding = true
+
+    // The unit test manifest merge can't resolve the obfuscated components placeholders: they are only provided by
+    // the app module.
+    testOptions.unitTests.isIncludeAndroidResources = false
 }
 
 dependencies {
     implementation(libs.kotlinx.coroutines.core)
 
-    implementation(libs.androidx.datastore)
-    implementation(libs.androidx.appCompat)
-    implementation(libs.androidx.fragment.ktx)
-    implementation(libs.google.material)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
+    implementation(project(":core:common:accessibility"))
     implementation(project(":core:common:base"))
+    implementation(project(":core:common:navigation"))
+    implementation(project(":core:common:designsystem"))
     implementation(project(":core:common:display"))
     implementation(project(":core:common:settings"))
     implementation(project(":core:common:ui"))
     implementation(project(":core:dumb"))
     implementation(project(":core:smart:domain"))
-    implementation(project(":core:smart:processing"))
     implementation(project(":core:common:permissions"))
+    implementation(project(":core:common:quick-settings-tile"))
 }

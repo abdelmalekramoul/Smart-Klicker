@@ -19,31 +19,35 @@ package com.buzbuz.smartautoclicker.core.processing.data.scaling
 import android.graphics.Point
 import android.graphics.Rect
 import android.util.Log
+
 import com.buzbuz.smartautoclicker.core.base.extensions.ensureMinSize
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 import com.buzbuz.smartautoclicker.core.domain.model.EXACT
 import com.buzbuz.smartautoclicker.core.domain.model.IN_AREA
 import com.buzbuz.smartautoclicker.core.domain.model.WHOLE_SCREEN
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+
 import javax.inject.Inject
 import kotlin.math.max
+
 
 class ScalingManager @Inject constructor(
     private val displayConfigManager: DisplayConfigManager,
 ) {
 
-    private val conditionScalingInfo: MutableMap<Long, ScreenConditionScalingInfo> = mutableMapOf()
+    private val conditionScalingInfo: MutableMap<Identifier, ScreenConditionScalingInfo> = mutableMapOf()
 
     private var detectionQuality: Double = QUALITY_MAX
     private var scalingRatio: Double = 1.0
 
 
-    internal fun startScaling(quality: Double, screenEvents: List<ScreenEvent>): Point {
+    internal fun startScaling(quality: Double, events: List<Event>): Point {
         detectionQuality = quality
 
         val scaledScreenSize = refreshScalingMetrics()
-        refreshScalingData(scaledScreenSize, screenEvents.toConditionsList())
+        refreshScalingData(scaledScreenSize, events.toConditionsList())
 
         return scaledScreenSize
     }
@@ -63,7 +67,7 @@ class ScalingManager @Inject constructor(
     }
 
     internal fun getScreenConditionScalingInfo(imageCondition: ScreenCondition): ScreenConditionScalingInfo? =
-        conditionScalingInfo[imageCondition.id.databaseId]
+        conditionScalingInfo[imageCondition.id]
 
     internal fun scaleUpDetectionResult(result: Point): Point =
         result.scaleUp()
@@ -89,7 +93,7 @@ class ScalingManager @Inject constructor(
         conditionScalingInfo.clear()
 
         screenConditions.forEach { screenCondition ->
-            conditionScalingInfo[screenCondition.id.databaseId] = when (screenCondition) {
+            conditionScalingInfo[screenCondition.id] = when (screenCondition) {
                 is ScreenCondition.Color -> screenCondition.toColorScalingInfo(scaledScreenSize)
                 is ScreenCondition.Image -> screenCondition.toImageScalingInfo(scaledScreenSize)
                 is ScreenCondition.Number -> screenCondition.toNumberScalingInfo(scaledScreenSize)
@@ -144,8 +148,8 @@ class ScalingManager @Inject constructor(
                 .ensureMinSize()
         )
 
-    private fun List<ScreenEvent>.toConditionsList(): List<ScreenCondition> =
-        fold(listOf()) { acc, event -> acc + event.conditions }
+    private fun List<Event>.toConditionsList(): List<ScreenCondition> =
+        fold(listOf()) { acc, event -> acc + event.conditions.filterIsInstance<ScreenCondition>() }
 
     private fun Point.scaleDown(): Point = scale(scalingRatio)
     private fun Point.scaleUp(): Point = scale(scalingRatio.inverseScalingRatio())

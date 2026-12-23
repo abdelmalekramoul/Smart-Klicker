@@ -16,7 +16,13 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <resources>
-    <string name="tile_label_start_scenario">Démarrer Klick\'r</string>
-    <string name="tile_label_stop_scenario">Stop Klick\'r</string>
-    <string name="tile_subtext_unavailable">Aucun Scenario défini</string>
+    <string name="dialog_title_scenario_tile">Tuile des réglages rapides</string>
+    <string name="message_scenario_tile">Démarrez %1$s depuis une tuile des réglages rapides.</string>
+    <string name="message_scenario_tile_add_hint">Ajoutez-la ensuite dans les réglages rapides : ouvrez-les, appuyez sur Modifier et faites glisser la tuile portant le nom du scénario.</string>
+    <string name="item_title_tile_slot">Tuile %1$d</string>
+    <string name="item_desc_tile_slot_free">Libre</string>
+    <string name="field_tile_auto_start_title">Démarrage automatique</string>
+    <string name="field_tile_auto_start_desc">Démarrer le scénario dès qu\'il est chargé.</string>
+    <string name="field_tile_hide_overlay_title">Masquer la superposition</string>
+    <string name="field_tile_hide_overlay_desc">Masquer le menu flottant une fois le scénario démarré. Appuyez de nouveau sur la tuile pour l\'arrêter.</string>
 </resources>

@@ -76,8 +76,7 @@ class GetDebugOccurrenceAllCounterStateUseCaseTests {
                     duration = 10.seconds,
                     frameCount = 100L,
                     averageFrameProcessingDuration = 0.1.seconds,
-                    imageEventFulfilledCount = 0,
-                    triggerEventFulfilledCount = 0,
+                    eventFulfilledCount = 0,
                     counterNames = counterNames,
                 )
             )
@@ -87,17 +86,18 @@ class GetDebugOccurrenceAllCounterStateUseCaseTests {
         useCase = GetDebugOccurrenceAllCounterStateUseCase(mockDebuggingRepository)
     }
 
-    private fun screenEvent(
+    private fun event(
         id: Long,
         vararg counterChanges: DebugReportActionResult.CounterChange,
-    ): DebugReportEventOccurrence.ScreenEvent =
-        DebugReportEventOccurrence.ScreenEvent(
+    ): DebugReportEventOccurrence.Event =
+        DebugReportEventOccurrence.Event(
             eventId = id,
             relativeTimestampMs = 0L,
             frameNumber = id,
             conditionsResults = emptyList(),
             counterChanges = counterChanges.toList(),
             eventStateChanges = emptyList(),
+            eventGroupStateChanges = emptyList(),
         )
 
     private fun counterChange(name: String, from: Double, to: Double) =
@@ -115,7 +115,7 @@ class GetDebugOccurrenceAllCounterStateUseCaseTests {
         mockWhen(mockDebuggingRepository.getLastReportEventsOccurrences()).thenReturn(flowOf(null))
         useCase = GetDebugOccurrenceAllCounterStateUseCase(mockDebuggingRepository)
 
-        val event = screenEvent(id = 1L)
+        val event = event(id = 1L)
         val result = useCase(event).first()
 
         assertEquals(emptyList<DebugEventOccurrenceCounterState>(), result)
@@ -123,7 +123,7 @@ class GetDebugOccurrenceAllCounterStateUseCaseTests {
 
     @Test
     fun noInitialValues_countersStartAtZero() = runTest {
-        val event = screenEvent(id = 1L)
+        val event = event(id = 1L)
         mockRepository(
             counterNames = setOf("score"),
             initialValues = null,
@@ -137,7 +137,7 @@ class GetDebugOccurrenceAllCounterStateUseCaseTests {
 
     @Test
     fun initialValues_usedAsStartingState() = runTest {
-        val event = screenEvent(id = 1L)
+        val event = event(id = 1L)
         mockRepository(
             counterNames = setOf("score", "lives"),
             initialValues = listOf(
@@ -160,8 +160,8 @@ class GetDebugOccurrenceAllCounterStateUseCaseTests {
 
     @Test
     fun initialValues_counterChangedBefore_stateReflectsChange() = runTest {
-        val eventBefore = screenEvent(id = 1L, counterChange("score", 100.0, 110.0))
-        val targetEvent = screenEvent(id = 2L)
+        val eventBefore = event(id = 1L, counterChange("score", 100.0, 110.0))
+        val targetEvent = event(id = 2L)
         mockRepository(
             counterNames = setOf("score"),
             initialValues = listOf(DebugReportCounterInitialValue("score", 100.0)),
@@ -175,7 +175,7 @@ class GetDebugOccurrenceAllCounterStateUseCaseTests {
 
     @Test
     fun initialValues_counterChangedAtTarget_previousValueShown() = runTest {
-        val targetEvent = screenEvent(id = 1L, counterChange("score", 100.0, 150.0))
+        val targetEvent = event(id = 1L, counterChange("score", 100.0, 150.0))
         mockRepository(
             counterNames = setOf("score"),
             initialValues = listOf(DebugReportCounterInitialValue("score", 100.0)),
@@ -189,7 +189,7 @@ class GetDebugOccurrenceAllCounterStateUseCaseTests {
 
     @Test
     fun initialValues_multipleCounters_orderedByName() = runTest {
-        val event = screenEvent(id = 1L)
+        val event = event(id = 1L)
         mockRepository(
             counterNames = setOf("zeta", "alpha", "mu"),
             initialValues = listOf(
@@ -214,7 +214,7 @@ class GetDebugOccurrenceAllCounterStateUseCaseTests {
 
     @Test
     fun initialValues_counterNotInInitialValues_fallsBackToZero() = runTest {
-        val event = screenEvent(id = 1L)
+        val event = event(id = 1L)
         mockRepository(
             counterNames = setOf("known", "unknown"),
             initialValues = listOf(DebugReportCounterInitialValue("known", 42.0)),
@@ -234,7 +234,7 @@ class GetDebugOccurrenceAllCounterStateUseCaseTests {
 
     @Test
     fun initialValues_multipleChangesOnSameCounterAtTarget_earliestPreviousValueKept() = runTest {
-        val targetEvent = screenEvent(
+        val targetEvent = event(
             id = 1L,
             counterChange("score", 100.0, 110.0),
             counterChange("score", 110.0, 120.0),

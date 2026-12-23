@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 Kevin Buzeau
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
+  -->
+<resources>
+    <string name="ds_dropdown_label_time_unit_ms">毫秒</string>
+    <string name="ds_dropdown_label_time_unit_s">秒</string>
+    <string name="ds_dropdown_label_time_unit_min">分</string>
+    <string name="ds_dropdown_label_time_unit_h">时</string>
+    <string name="ds_dropdown_label_time_unit">时间单位</string>
+
+    <string name="ds_content_desc_clear_text">清除文字</string>
+    <string name="ds_content_desc_close_dialog">关闭</string>
+    <string name="ds_content_desc_navigate_up">向上导航</string>
+    <string name="ds_content_desc_search">搜索</string>
+    <string name="ds_content_desc_close_search">关闭搜索</string>
+
+    <string name="ds_scenario_type_smart">智能</string>
+    <string name="ds_scenario_type_dumb">简单</string>
+    <string name="ds_scenario_sort_by_name">名称</string>
+    <string name="ds_scenario_sort_by_recent">最近使用</string>
+    <string name="ds_scenario_sort_by_most_used">最常用</string>
+    <string name="ds_content_desc_sort_order_default">默认顺序</string>
+    <string name="ds_content_desc_sort_order_reversed">倒序</string>
+    <plurals name="ds_scenario_event_count">
+        <item quantity="other">%1$s 个事件</item>
+    </plurals>
+    <plurals name="ds_scenario_group_count">
+        <item quantity="other">%1$s 个组</item>
+    </plurals>
+    <plurals name="ds_scenario_action_count">
+        <item quantity="other">%1$s 个操作</item>
+    </plurals>
+    <string name="ds_scenario_summary_smart">%2$s，%1$s</string>
+    <string name="ds_scenario_summary_smart_empty">尚无事件</string>
+    <string name="ds_scenario_summary_dumb">%1$s · %2$s</string>
+    <string name="ds_scenario_summary_dumb_empty">尚无操作</string>
+    <string name="ds_scenario_repeat_count">重复 ×%1$s</string>
+    <string name="ds_scenario_repeat_infinite">无限重复</string>
+    <string name="ds_scenario_section_today">今天</string>
+    <string name="ds_scenario_section_yesterday">昨天</string>
+    <string name="ds_scenario_section_this_week">本周</string>
+    <string name="ds_scenario_section_last_week">上周</string>
+    <string name="ds_scenario_section_this_month">本月</string>
+    <string name="ds_scenario_section_last_month">上个月</string>
+    <string name="ds_scenario_section_older">更早</string>
+    <string name="ds_scenario_section_never">从未使用</string>
+    <string name="ds_scenario_section_never_used">从未使用</string>
+    <string name="ds_scenario_section_runs_range">%1$s–%2$s 次</string>
+    <string name="ds_scenario_section_runs_min">%1$s 次以上</string>
+</resources>

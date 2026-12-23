@@ -49,6 +49,16 @@ import kotlinx.serialization.Serializable
  * @param detectionType the type of detection. Can be any of the values defined in
  *                      [com.buzbuz.smartautoclicker.domain.DetectionType].
  * @param shouldBeDetected true if this condition should be detected to be true, false if it should not be found.
+ * @param broadcastSource [ConditionType.ON_BROADCAST_RECEIVED] only: where the broadcast comes from.
+ * @param broadcastAction [ConditionType.ON_BROADCAST_RECEIVED] only: the action of the broadcast.
+ * @param broadcastAppMessage [ConditionType.ON_BROADCAST_RECEIVED] only: the event sent by the third party app. Null if
+ *                            the [broadcastSource] isn't one.
+ * @param broadcastClearWhenVerified [ConditionType.ON_BROADCAST_RECEIVED] only: true to consume the reception once the
+ *                                   condition is verified, false to keep it. True for other types.
+ * @param operator the operator joining the previous condition of the event to this one. Can be any value of
+ *                 [com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator]. Ignored on the first condition.
+ * @param openingParentheses the number of parentheses opened before this condition.
+ * @param closingParentheses the number of parentheses closed after this condition.
  */
 @Entity(
     tableName = CONDITION_TABLE,
@@ -61,7 +71,7 @@ import kotlinx.serialization.Serializable
     )]
 )
 @Serializable
-data class ConditionEntity(
+internal data class ConditionEntity(
     @PrimaryKey(autoGenerate = true) @ColumnInfo(name= "id") override var id: Long,
     @ColumnInfo(name = "eventId") var eventId: Long,
     @ColumnInfo(name = "name") val name: String,
@@ -83,7 +93,10 @@ data class ConditionEntity(
     @ColumnInfo(name = "detection_area_bottom") val detectionAreaBottom: Int? = null,
 
     // ConditionType.ON_BROADCAST_RECEIVED
+    @ColumnInfo(name = "broadcast_source") val broadcastSource: BroadcastSourceType? = null,
     @ColumnInfo(name = "broadcast_action") val broadcastAction: String? = null,
+    @ColumnInfo(name = "broadcast_app_message") val broadcastAppMessage: String? = null,
+    @ColumnInfo(name = "broadcast_clear_when_verified", defaultValue = "1") val broadcastClearWhenVerified: Boolean = true,
 
     // ConditionType.ON_COUNTER_REACHED
     @ColumnInfo(name = "counter_name") val counterName: String? = null,
@@ -109,4 +122,9 @@ data class ConditionEntity(
     // ConditionType.ON_TEXT_DETECTED
     @ColumnInfo(name = "text_to_detect") val textToDetect: String? = null,
     @ColumnInfo(name = "text_alphabet") val textAlphabet: String? = null,
+
+    // Condition expression
+    @ColumnInfo(name = "operator", defaultValue = "1") val operator: Int = 1,
+    @ColumnInfo(name = "opening_parentheses", defaultValue = "0") val openingParentheses: Int = 0,
+    @ColumnInfo(name = "closing_parentheses", defaultValue = "0") val closingParentheses: Int = 0,
 ) : EntityWithId

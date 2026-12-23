@@ -16,32 +16,37 @@
  */
 package com.buzbuz.smartautoclicker.core.processing.data.processor.state
 
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 
 interface ITimersState {
 
-    fun getTimerEndMs(conditionId: Long): Long?
+    fun getTimerEndMs(conditionId: Identifier): Long?
     fun setTimerStartToNow(condition: TriggerCondition.OnTimerReached)
 
-    fun setTimerToDisabled(conditionId: Long)
+    fun setTimerToDisabled(conditionId: Identifier)
 }
 
 internal class TimersState(
-    private val triggerEvents: List<TriggerEvent>,
+    private val eventGroups: List<EventGroup>,
 ): ITimersState {
 
-    private val idToTimerEnd: MutableMap<Long, Long> = mutableMapOf()
+    private val idToTimerEnd: MutableMap<Identifier, Long> = mutableMapOf()
 
     fun onProcessingStarted() {
         val startTimeMs = System.currentTimeMillis()
 
-        triggerEvents.forEach { triggerEvent ->
-            if (!triggerEvent.enabledOnStart) return@forEach
+        eventGroups.forEach { group ->
+            if (!group.enabledOnStart) return@forEach
 
-            triggerEvent.conditions.forEach { triggerCondition ->
-                if (triggerCondition is TriggerCondition.OnTimerReached) {
-                    idToTimerEnd[triggerCondition.getValidId()] = triggerCondition.getEndTimeMs(startTimeMs)
+            group.events.forEach { event ->
+                if (!event.enabledOnStart) return@forEach
+
+                event.conditions.forEach { condition ->
+                    if (condition is TriggerCondition.OnTimerReached) {
+                        idToTimerEnd[condition.id] = condition.getEndTimeMs(startTimeMs)
+                    }
                 }
             }
         }
@@ -51,14 +56,14 @@ internal class TimersState(
         idToTimerEnd.clear()
     }
 
-    override fun getTimerEndMs(conditionId: Long): Long? =
+    override fun getTimerEndMs(conditionId: Identifier): Long? =
         idToTimerEnd[conditionId]
 
     override fun setTimerStartToNow(condition: TriggerCondition.OnTimerReached) {
-        idToTimerEnd[condition.getValidId()] = condition.getEndTimeMs(System.currentTimeMillis())
+        idToTimerEnd[condition.id] = condition.getEndTimeMs(System.currentTimeMillis())
     }
 
-    override fun setTimerToDisabled(conditionId: Long) {
+    override fun setTimerToDisabled(conditionId: Identifier) {
         idToTimerEnd.remove(conditionId)
     }
 

@@ -46,6 +46,19 @@ class ActivityLifecycleTracker @Inject constructor() : Application.ActivityLifec
     fun hasActiveActivity(): Boolean =
         aliveActivities.any { !it.isFinishing }
 
+    /** Finishes every alive activity of the application, except [except]. */
+    fun finishActivities(except: Activity) {
+        aliveActivities.toList().forEach { activity ->
+            if (activity != except && !activity.isFinishing) {
+                onEvent(activity, "finish requested")
+                activity.finish()
+            }
+        }
+    }
+
+    /** Records an activity specific event, not covered by the lifecycle callbacks, in the crash breadcrumbs. */
+    fun onCustomEvent(activity: Activity, event: String): Unit = onEvent(activity, event)
+
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
         aliveActivities.add(activity)
         onEvent(activity, "created")

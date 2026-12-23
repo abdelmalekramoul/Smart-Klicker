@@ -22,24 +22,24 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
 import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
 import com.buzbuz.smartautoclicker.core.domain.model.action.Pause
 import com.buzbuz.smartautoclicker.core.domain.model.action.ToggleEvent
+import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 
-fun assertSameEventListNoIdCheck(expected: List<ScreenEvent>, actual: List<ScreenEvent>) {
+fun assertSameEventListNoIdCheck(expected: List<Event>, actual: List<Event>) {
     forEachExpectedAndActual(expected, actual) { expectedEvent, actualEvent ->
         assertSameEventNoIdCheck(expectedEvent, actualEvent)
     }
 }
 
-private fun assertSameEventNoIdCheck(expected: ScreenEvent, actual: ScreenEvent) {
+private fun assertSameEventNoIdCheck(expected: Event, actual: Event) {
     assertTrue(
         "Events content are not the same",
         expected.name == actual.name
-            && expected.conditionOperator == actual.conditionOperator
             && expected.enabledOnStart == actual.enabledOnStart
             && expected.priority == actual.priority
     )
@@ -57,7 +57,7 @@ private fun assertSameEventNoIdCheck(expected: ScreenEvent, actual: ScreenEvent)
     }
 }
 
-private fun assertSameConditionNoIdCheck(expected: ScreenCondition, actual: ScreenCondition) = assertTrue(
+private fun assertSameConditionNoIdCheck(expected: Condition, actual: Condition) = assertTrue(
     "Conditions are not the same",
     when {
         expected is ScreenCondition.Color && actual is ScreenCondition.Color -> expected.name == actual.name
@@ -108,7 +108,8 @@ private fun assertSamePauseNoIdCheck(expected: Pause, actual: Pause) = assertTru
 private fun assertSameIntentNoIdCheck(expected: Intent, actual: Intent) = assertTrue(
     "Intents are not the same",
     expected.name == actual.name
-            && expected.isAdvanced == actual.isAdvanced
+            && expected.target == actual.target
+            && expected.appMessage == actual.appMessage
             && expected.isBroadcast == actual.isBroadcast
             && expected.intentAction == actual.intentAction
             && expected.componentName == actual.componentName

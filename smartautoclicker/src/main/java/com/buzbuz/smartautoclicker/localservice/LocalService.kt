@@ -22,113 +22,184 @@ import android.content.Intent
 import android.media.projection.MediaProjectionManager
 import android.view.KeyEvent
 
-import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
+import com.buzbuz.smartautoclicker.core.base.ScenarioRef
 import com.buzbuz.smartautoclicker.core.common.accessibility.domain.LocalAccessibilityService
-import com.buzbuz.smartautoclicker.core.common.overlays.manager.OverlayManager
-import com.buzbuz.smartautoclicker.core.common.navigation.getRevenueNavigator
+import com.buzbuz.smartautoclicker.core.common.accessibility.domain.ScenarioStartOptions
+import com.buzbuz.smartautoclicker.core.common.overlays.OverlayWindowsController
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.PermissionPostNotification
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.DumbConfigNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.ScenarioPickerNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.SmartConfigNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.getRevenueNavigator
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserBillingState
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
+import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.state.TutorialState
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
+import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.dumb.engine.DumbEngine
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingRepository
 import com.buzbuz.smartautoclicker.core.processing.domain.model.DetectionState
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
-import com.buzbuz.smartautoclicker.feature.smart.config.ui.mainmenu.MainMenu
-import com.buzbuz.smartautoclicker.feature.dumb.config.ui.DumbMainMenu
 import com.buzbuz.smartautoclicker.feature.notifications.ServiceNotificationController
 import com.buzbuz.smartautoclicker.feature.notifications.ServiceNotificationListener
+import com.buzbuz.smartautoclicker.localservice.projection.MediaProjectionConsentRequester
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
 
 class LocalService(
     private val context: Context,
-    private val overlayManager: OverlayManager,
-    private val appComponentsProvider: AppComponentsProvider,
+    private val overlayWindowsController: OverlayWindowsController,
+    private val overlayBackStack: OverlayBackStack,
+    private val smartConfigNavigator: SmartConfigNavigator,
+    private val dumbConfigNavigator: DumbConfigNavigator,
+    scenarioPickerNavigator: ScenarioPickerNavigator,
     private val settingsRepository: SettingsRepository,
     private val smartProcessingRepository: SmartProcessingRepository,
     private val dumbEngine: DumbEngine,
+    smartRepository: SmartRepository,
+    dumbRepository: IDumbRepository,
+    mediaProjectionConsentRequester: MediaProjectionConsentRequester,
     private val tutorialRepository: TutorialRepository,
     private val revenueRepository: IRevenueRepository,
     private val debuggingRepository: DebuggingRepository,
-    private val onStart: (scenarioId: Long, isSmart: Boolean, foregroundNotification: Notification?) -> Unit,
+    private val onStart: (notification: Notification, isForeground: Boolean) -> Unit,
+    private val onForegroundChanged: (notification: Notification, isForeground: Boolean) -> Unit,
+    private val onCollapseNotificationShade: () -> Unit,
     private val onStop: () -> Unit,
 ) : LocalAccessibilityService {
 
     /** Scope for this LocalService. */
     private val serviceScope: CoroutineScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
-    /** Coroutine job for the delayed start of engine & ui. */
+    /** Coroutine job for the start of engine & ui. */
     private var startJob: Job? = null
-    /** Coroutine job for the paywall result upon start from notification. */
-    private var paywallResultJob: Job? = null
+    /** Coroutine job applying the [ScenarioStartOptions] once the scenario is loaded. */
+    private var startOptionsJob: Job? = null
+    /** Coroutine job waiting for the start to complete before cleaning up the scenario. */
+    private var stopJob: Job? = null
 
     /** Controls the notifications for the foreground service. */
     private val notificationController: ServiceNotificationController by lazy {
         ServiceNotificationController(
             context = context,
-            appComponentsProvider = appComponentsProvider,
             settingsRepository = settingsRepository,
             listener = object : ServiceNotificationListener {
                 override fun onPlay() = play()
                 override fun onPause()= pause()
-                override fun onShow() = showMenu()
-                override fun onHide() = hideMenu()
+                override fun onShow() { if (!tutorialRepository.isTutorialStarted()) showMenu() }
+                override fun onHide() { if (!tutorialRepository.isTutorialStarted()) hideMenu() }
+                override fun onShowScenarios() = showScenarios()
                 override fun onStop() = stopScenario()
             }
         )
     }
 
-    /** State of this LocalService. */
-    private var state: LocalServiceState = LocalServiceState(isStarted = false, isSmartLoaded = false)
+    /** Switches the loaded scenario from the notification, and tells which one is loaded. */
+    private val scenarioSwitcher: ScenarioSwitcher = ScenarioSwitcher(
+        scope = serviceScope,
+        overlayBackStack = overlayBackStack,
+        overlayWindowsController = overlayWindowsController,
+        smartConfigNavigator = smartConfigNavigator,
+        dumbConfigNavigator = dumbConfigNavigator,
+        scenarioPickerNavigator = scenarioPickerNavigator,
+        smartProcessingRepository = smartProcessingRepository,
+        dumbEngine = dumbEngine,
+        smartRepository = smartRepository,
+        dumbRepository = dumbRepository,
+        requestMediaProjectionConsent = { mediaProjectionConsentRequester.request(context) },
+        listener = object : ScenarioSwitcher.Listener {
+            override fun onScenarioSwitched(scenarioName: String, isSmart: Boolean, isTypeChanged: Boolean) {
+                updateSwitchedScenarioNotification(scenarioName, isSmart, isTypeChanged)
+            }
+            override fun onStopClicked() = stopScenario()
+        },
+    )
+
     /** True if the overlay is started, false if not. */
-    internal val isStarted: Boolean
-        get() = state.isStarted
+    internal var isStarted: Boolean = false
+        private set
+
+    private val isSmartLoaded: Boolean
+        get() = scenarioSwitcher.loadedScenario is ScenarioRef.Smart
+
+    /**
+     * True if the loaded scenario has something to play.
+     * Smart and dumb engines are never loaded at the same time, and the dumb one forgets its scenario once released.
+     */
+    private val isPlayable: StateFlow<Boolean> = combine(
+        dumbEngine.dumbScenario,
+        smartProcessingRepository.canStartDetection.onStart { emit(false) },
+    ) { dumbScenario, canStartDetection ->
+        dumbScenario?.isValid() ?: canStartDetection
+    }.stateIn(serviceScope, SharingStarted.Eagerly, false)
 
     init {
-        combine(dumbEngine.isRunning, smartProcessingRepository.detectionState) { dumbIsRunning, smartState ->
+        val isRunning = combine(dumbEngine.isRunning, smartProcessingRepository.detectionState) { dumbIsRunning, smartState ->
             dumbIsRunning || smartState == DetectionState.DETECTING
-        }.onEach { isRunning ->
-            notificationController.updateNotification(context, isRunning, !overlayManager.isOverlayStackHidden())
-        }.launchIn(serviceScope)
+        }
 
-        overlayManager.isStackHidden
-            .onEach { isStackHidden ->
-                notificationController.updateNotification(
-                    context,
-                    dumbEngine.isRunning.value || smartProcessingRepository.isRunning(),
-                    !isStackHidden
-                )
-            }
-            .launchIn(serviceScope)
+        val isTutorialRunning = tutorialRepository.tutorialState.map { it is TutorialState.Started }
+
+        combine(
+            isRunning,
+            overlayWindowsController.isSuspended,
+            isPlayable,
+            isTutorialRunning,
+        ) { running, isSuspended, playable, tutorialRunning ->
+            notificationController.updateNotification(context, running, !isSuspended, playable, tutorialRunning)
+        }.launchIn(serviceScope)
     }
 
-    override fun startDumbScenario(dumbScenario: DumbScenario) {
-        if (state.isStarted) return
-        state = LocalServiceState(isStarted = true, isSmartLoaded = false)
-        onStart(dumbScenario.id.databaseId, false, null)
+    override fun startDumbScenario(dumbScenario: DumbScenario, options: ScenarioStartOptions) {
+        if (isStarted) return
+        isStarted = true
+        scenarioSwitcher.onScenarioLoaded(ScenarioRef.Dumb(dumbScenario.id.databaseId))
+        onStart(
+            notificationController.createNotification(
+                context = context,
+                scenarioName = dumbScenario.name,
+                isRunning = false,
+                isMenuVisible = true,
+                isPlayable = isPlayable.value,
+                isTutorialRunning = tutorialRepository.isTutorialStarted(),
+            ),
+            false,
+        )
 
         startJob = serviceScope.launch {
-            delay(500.milliseconds)
-
+            overlayWindowsController.start(context)
             dumbEngine.init(dumbScenario)
 
-            overlayManager.navigateTo(
-                context = context,
-                newOverlay = DumbMainMenu(dumbScenario.id) { stopScenario() },
-            )
+            dumbConfigNavigator.showMainMenu { stopScenario() }
+
+            if (options.autoStart) {
+                dumbEngine.startDumbScenario()
+                if (options.hideOverlay) hideMenu()
+            }
+        }
+
+        if (options.autoStart && options.hideOverlay) {
+            startOptionsJob = serviceScope.launch {
+                startJob?.join()
+                stopWhenHiddenDumbScenarioEnds()
+            }
         }
     }
 
@@ -145,125 +216,178 @@ class LocalService(
      * @param data the data intent provided by the screen capture intent activity result callback
      * [android.app.Activity.onActivityResult]
      * @param scenario the identifier of the scenario of clicks to be used for detection.
+     * @param options the options applied once the scenario is loaded.
      */
-    override fun startSmartScenario(resultCode: Int, data: Intent, scenario: Scenario) {
+    override fun startSmartScenario(resultCode: Int, data: Intent, scenario: Scenario, options: ScenarioStartOptions) {
         if (isStarted) return
-        state = LocalServiceState(isStarted = true, isSmartLoaded = true)
+        isStarted = true
+        scenarioSwitcher.onScenarioLoaded(ScenarioRef.Smart(scenario.id.databaseId))
 
         onStart(
-            scenario.id.databaseId,
-            true,
             notificationController.createNotification(
                 context = context,
                 scenarioName = scenario.name,
                 isRunning = false,
-                isMenuVisible = true
-            )
+                isMenuVisible = true,
+                isPlayable = isPlayable.value,
+                isTutorialRunning = tutorialRepository.isTutorialStarted(),
+            ),
+            true,
         )
 
         startJob = serviceScope.launch {
-            val mainMenu = MainMenu { stopScenario() }
+            overlayWindowsController.start(context)
 
             smartProcessingRepository.apply {
                 setScenarioId(scenario.id, markAsUsed = true)
-                setProjectionErrorHandler { mainMenu.onMediaProjectionLost() }
+                setProjectionErrorHandler { smartConfigNavigator.onMediaProjectionLost() }
             }
 
-            overlayManager.navigateTo(
-                context = context,
-                newOverlay = mainMenu,
-            )
+            smartConfigNavigator.showMainMenu { stopScenario() }
 
             smartProcessingRepository.startScreenRecord(
                 resultCode = resultCode,
                 data = data,
             )
         }
+
+        if (options.autoStart) {
+            startOptionsJob = serviceScope.launch {
+                startJob?.join()
+                autoStartSmartScenario(options.hideOverlay)
+            }
+        }
     }
 
     override fun stopScenario() {
         if (!isStarted) return
-        state = LocalServiceState(isStarted = false, isSmartLoaded = false)
+        isStarted = false
+        scenarioSwitcher.release()
 
-        serviceScope.launch {
+        startOptionsJob?.cancel()
+        startOptionsJob = null
+
+        stopJob = serviceScope.launch {
             startJob?.join()
-            startJob = null
-
-            dumbEngine.release()
-            overlayManager.closeAll(context)
-            smartProcessingRepository.stopScreenRecord()
-
-            onStop()
-            notificationController.destroyNotification()
+            cleanUpScenario()
         }
     }
 
     override fun release() {
+        stopScenario()
+
+        // Cancelling the scope would drop the pending cleanup, leaking the receivers and the overlay state.
+        if (stopJob?.isActive == true) {
+            stopJob?.cancel()
+            startJob?.cancel()
+            cleanUpScenario()
+        }
+
         serviceScope.cancel()
+    }
+
+    private fun cleanUpScenario() {
+        startJob = null
+        stopJob = null
+
+        dumbEngine.release()
+        overlayBackStack.clear()
+        overlayWindowsController.stop()
+        smartProcessingRepository.stopScreenRecord()
+
+        onStop()
+        notificationController.destroyNotification()
     }
 
     internal fun onKeyEvent(event: KeyEvent?): Boolean {
         event ?: return false
-        return overlayManager.propagateKeyEvent(event)
+        return overlayWindowsController.onKeyEvent(event)
     }
 
     private fun play() {
         serviceScope.launch {
-            if (state.isSmartLoaded && !smartProcessingRepository.isRunning()) {
-                if (shouldStartPaywall()) startPaywall()
-                else startSmartScenario()
-            } else if (!state.isSmartLoaded && !dumbEngine.isRunning.value) {
+            if (isSmartLoaded && !smartProcessingRepository.isRunning()) {
+                startSmartDetection()
+            } else if (!isSmartLoaded && !dumbEngine.isRunning.value) {
                 dumbEngine.startDumbScenario()
             }
         }
     }
 
     private fun pause() {
-        serviceScope.launch {
-            when {
-                dumbEngine.isRunning.value -> dumbEngine.stopDumbScenario()
-                smartProcessingRepository.isRunning() -> smartProcessingRepository.stopDetection()
-            }
-        }
+        scenarioSwitcher.pause()
+    }
+
+    private fun showScenarios() {
+        if (!isStarted) return
+
+        onCollapseNotificationShade()
+        // The tutorial scenario can't be switched
+        if (tutorialRepository.isTutorialStarted()) return
+        // The start options apply to the scenario they were given with
+        startOptionsJob?.cancel()
+        startOptionsJob = null
+
+        scenarioSwitcher.showScenarioPicker()
+    }
+
+    private fun updateSwitchedScenarioNotification(scenarioName: String, isSmart: Boolean, isTypeChanged: Boolean) {
+        val notification = notificationController.updateScenarioName(context, scenarioName) ?: return
+        if (isTypeChanged) onForegroundChanged(notification, isSmart)
     }
 
     private fun shouldStartPaywall(): Boolean =
         revenueRepository.userBillingState.value == UserBillingState.AD_REQUESTED &&
                 !tutorialRepository.isTutorialStarted()
 
-    private fun startPaywall() {
-        context.getRevenueNavigator().startPaywallActivity(context)
-
-        paywallResultJob = revenueRepository.paywallFinished
-            .take(1)
-            .onEach {
-                if (revenueRepository.userBillingState.value != UserBillingState.AD_REQUESTED) startSmartScenario()
-                paywallResultJob = null
-            }
-            .launchIn(serviceScope)
-    }
-
-    private fun startSmartScenario() {
-        serviceScope.launch {
-            smartProcessingRepository.startDetection(
-                context = context,
-                autoStopDuration = revenueRepository.consumeTrial(),
-                liveDebugging = debuggingRepository.isDebugViewEnabled(),
-                generateReport = debuggingRepository.isDebugReportEnabled(),
-            )
+    /** Without the notification, nothing can show a hidden dumb overlay again once its scenario has ended. */
+    private suspend fun stopWhenHiddenDumbScenarioEnds() {
+        dumbEngine.isRunning.first { it }
+        dumbEngine.isRunning.first { !it }
+        if (overlayWindowsController.isSuspended.value && !PermissionPostNotification().checkIfGranted(context)) {
+            stopScenario()
         }
     }
 
+    private suspend fun autoStartSmartScenario(hideOverlay: Boolean) {
+        // The screen record is started asynchronously, and the detection can only be started once it is recording.
+        if (smartProcessingRepository.detectionState.first() != DetectionState.RECORDING) return
+        if (!startSmartDetection()) return
+
+        if (hideOverlay && smartProcessingRepository.detectionState.first() == DetectionState.DETECTING) hideMenu()
+    }
+
+    /** @return false if the detection was not started because the user refused the paywall. */
+    private suspend fun startSmartDetection(): Boolean {
+        if (shouldStartPaywall() && !showPaywall()) return false
+
+        smartProcessingRepository.startDetection(
+            context = context,
+            autoStopDuration = revenueRepository.consumeTrial(),
+            liveDebugging = debuggingRepository.isDebugViewEnabled(),
+            generateReport = debuggingRepository.isDebugReportEnabled(),
+        )
+        return true
+    }
+
+    /** @return true if the detection can be started once the paywall is closed. */
+    private suspend fun showPaywall(): Boolean {
+        val wasSuspended = overlayWindowsController.isSuspended.value
+        // The overlays would be displayed over the paywall
+        overlayWindowsController.setSuspended(true)
+
+        context.getRevenueNavigator().startPaywallActivity(context)
+        revenueRepository.paywallFinished.first()
+
+        overlayWindowsController.setSuspended(wasSuspended)
+        return revenueRepository.userBillingState.value != UserBillingState.AD_REQUESTED
+    }
+
     private fun hideMenu() {
-        overlayManager.hideAll()
+        overlayWindowsController.setSuspended(true)
     }
 
     private fun showMenu() {
-        overlayManager.restoreVisibility()
+        overlayWindowsController.setSuspended(false)
     }
 }
-
-private data class LocalServiceState(
-    val isStarted: Boolean,
-    val isSmartLoaded: Boolean
-)

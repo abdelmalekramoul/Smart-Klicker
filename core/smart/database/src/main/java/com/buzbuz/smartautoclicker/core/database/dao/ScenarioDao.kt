@@ -33,7 +33,7 @@ import kotlinx.coroutines.flow.Flow
 
 /** Allows to access and edit the scenario in the database. */
 @Dao
-interface ScenarioDao {
+internal interface ScenarioDao {
 
     /**
      * Get all events scenario and their events.
@@ -86,6 +86,15 @@ interface ScenarioDao {
      */
     @Update
     suspend fun update(scenarioEntity: ScenarioEntity)
+
+    /**
+     * Update the name of a scenario, without changing its other values nor its content.
+     *
+     * @param scenarioId the identifier of the scenario to be renamed.
+     * @param name the new name of the scenario.
+     */
+    @Query("UPDATE scenario_table SET name=:name WHERE id=:scenarioId")
+    suspend fun updateName(scenarioId: Long, name: String)
 
     /**
      * Delete the provided click scenario from the database.

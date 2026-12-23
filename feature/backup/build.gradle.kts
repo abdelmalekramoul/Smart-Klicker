@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024 Kevin Buzeau
+ * Copyright (C) 2026 Kevin Buzeau
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -17,34 +17,33 @@
 
 plugins {
     alias(libs.plugins.buzbuz.androidLibrary)
+    alias(libs.plugins.buzbuz.androidCompose)
+    alias(libs.plugins.buzbuz.androidUnitTest)
     alias(libs.plugins.buzbuz.flavour)
-    alias(libs.plugins.buzbuz.kotlinSerialization)
     alias(libs.plugins.buzbuz.hilt)
+    alias(libs.plugins.buzbuz.kotlinSerialization)
 }
 
 android {
     namespace = "com.buzbuz.smartautoclicker.feature.backup"
-    buildFeatures.viewBinding = true
 }
 
 dependencies {
     implementation(libs.kotlinx.coroutines.core)
 
-    implementation(libs.androidx.annotation)
-    implementation(libs.androidx.appCompat)
     implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.fragment.ktx)
-    implementation(libs.androidx.lifecycle.viewmodel.ktx)
-    implementation(libs.androidx.room.runtime)
-    implementation(libs.androidx.room.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
-    implementation(libs.google.material)
-
+    implementation(project(":core:common:backup"))
     implementation(project(":core:common:base"))
-    implementation(project(":core:common:bitmaps"))
+    implementation(project(":core:common:designsystem"))
     implementation(project(":core:common:display"))
-    implementation(project(":core:common:ui"))
-    implementation(project(":core:smart:database"))
-    implementation(project(":core:smart:domain"))
+    implementation(project(":core:common:navigation"))
+    implementation(project(":core:common:settings"))
     implementation(project(":core:dumb"))
+    implementation(project(":core:smart:domain"))
 }

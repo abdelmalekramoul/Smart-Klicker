@@ -53,11 +53,13 @@ interface SettingsRepository {
     fun toggleShowOnLockScreenFlow()
 
 
+    /** Time when the user dismissed the reminder of the Pro purchase grace period, in epoch ms. 0 if never. */
+    val proGraceReminderDismissedAtMs: Flow<Long>
+    fun setProGraceReminderDismissedAt(timeMs: Long)
+
     val scenarioSortSettings: Flow<ScenarioSortSettings>
     fun setScenarioSortType(type: ScenarioSortType)
     fun setScenarioSortOrder(invertSortOrder: Boolean)
     fun setScenarioSortShowDumb(show: Boolean)
     fun setScenarioSortShowSmart(show: Boolean)
-
-
 }

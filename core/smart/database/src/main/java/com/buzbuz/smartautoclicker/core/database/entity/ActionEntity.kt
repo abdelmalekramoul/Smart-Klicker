@@ -42,7 +42,8 @@ import kotlinx.serialization.Serializable
  *
  * @param pauseDuration [ActionType.PAUSE] only: the duration of the pause in milliseconds.
  *
- * @param isAdvanced [ActionType.INTENT] only: true if the user have picked advanced intent config, false if simple.
+ * @param intentTarget [ActionType.INTENT] only: what the intent interacts with.
+ * @param intentAppMessage [ActionType.INTENT] only: the message for the third party app. Null if [intentTarget] isn't one.
  * @param isBroadcast [ActionType.INTENT] only: true the this intent should be broadcast, false for a start activity.
  * @param intentAction [ActionType.INTENT] only: action for the intent.
  * @param componentName [ActionType.INTENT] only: the component to send the intent to. Null for if [isBroadcast] is true.
@@ -61,9 +62,12 @@ import kotlinx.serialization.Serializable
  * for the operation on this counter. Null for others [ActionType].
  * @param counterOperationCounterName [ActionType.CHANGE_COUNTER] & [CounterOperationValueType.COUNTER] only: the name
  * of the counter containing the value for the operation on this counter. Null for others [ActionType].
- * @param counterOperationConditionId [ActionType.CHANGE_COUNTER] & [CounterOperationValueType.CONDITION] only: the
- * identifier of the screen condition, in the same event, whose detected position is used for the operation on this
- * counter. Null for others [ActionType].
+ * @param counterOperationConditionTargetType [ActionType.CHANGE_COUNTER] & [CounterOperationValueType.CONDITION] only:
+ * the screen condition, in the same event, whose detected position is used for the operation on this counter. Null for
+ * others [ActionType], or if the user haven't selected it yet. A null value with a [counterOperationConditionId] is
+ * read as [ConditionTargetType.SPECIFIC].
+ * @param counterOperationConditionId [ActionType.CHANGE_COUNTER] & [CounterOperationValueType.CONDITION] &
+ * [ConditionTargetType.SPECIFIC] only: the identifier of the targeted screen condition. Null otherwise.
  * @param counterOperationConditionPositionType [ActionType.CHANGE_COUNTER] & [CounterOperationValueType.CONDITION]
  * only: the coordinate of the detected condition to use for the operation on this counter. Null for others [ActionType].
  *
@@ -89,7 +93,7 @@ import kotlinx.serialization.Serializable
     ]
 )
 @Serializable
-data class ActionEntity(
+internal data class ActionEntity(
     @PrimaryKey(autoGenerate = true) override var id: Long,
     @ColumnInfo(name = "eventId") var eventId: Long,
     @ColumnInfo(name = "priority") var priority: Int = 0,
@@ -103,7 +107,8 @@ data class ActionEntity(
     @ColumnInfo(name = "pauseDuration") val pauseDuration: Long? = null,
 
     // ActionType.INTENT
-    @ColumnInfo(name = "isAdvanced") val isAdvanced: Boolean? = null,
+    @ColumnInfo(name = "intent_target") val intentTarget: IntentTargetType? = null,
+    @ColumnInfo(name = "intent_app_message") val intentAppMessage: String? = null,
     @ColumnInfo(name = "isBroadcast") val isBroadcast: Boolean ? = null,
     @ColumnInfo(name = "intent_action") val intentAction: String? = null,
     @ColumnInfo(name = "component_name") val componentName: String ? = null,
@@ -119,6 +124,7 @@ data class ActionEntity(
     @ColumnInfo(name = "counter_operation_value_type") val counterOperationValueType: CounterOperationValueType? = null,
     @ColumnInfo(name = "counter_operation_value") val counterOperationValue: Double? = null,
     @ColumnInfo(name = "counter_operation_counter_name") val counterOperationCounterName: String? = null,
+    @ColumnInfo(name = "counter_operation_condition_target_type") val counterOperationConditionTargetType: ConditionTargetType? = null,
     @ColumnInfo(name = "counter_operation_condition_id") var counterOperationConditionId: Long? = null,
     @ColumnInfo(name = "counter_operation_condition_position_type") val counterOperationConditionPositionType: CounterOperationConditionPositionType? = null,
 
@@ -140,7 +146,7 @@ data class ActionEntity(
  */
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
-data class CompleteActionEntity(
+internal data class CompleteActionEntity(
     @Embedded val action: ActionEntity,
     @Relation(
         parentColumn = "id",

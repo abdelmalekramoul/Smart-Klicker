@@ -42,7 +42,7 @@
         que el Evento haga clic en el objetivo detectado. \n\nCrea una nueva acción Clic para continuar.</string>
 
     <string name="message_tutorial_events_state_step_6">El objetivo se mueve, así que no podemos definir una posición
-        fija. Establece el campo \"Hacer clic en\" en \"Haga clic en la condición detectada\" y selecciona tu condición de objetivo azul. Así, el clic siempre
+        fija. Establece el campo \"Hacer clic en\" en \"Hacer clic en la condición detectada\" y selecciona tu condición de objetivo azul. Así, el clic siempre
         caerá exactamente donde se encontró el objetivo.\n\nUna vez seleccionada la condición, guarda el clic y vuelve
         al diálogo Evento.</string>
 
@@ -73,22 +73,19 @@
         objetivo azul.</string>
 
     <string name="message_tutorial_events_state_step_13">El objetivo azul es el primero en hacer clic, así que su
-        Evento debe empezar activado; no hay nada que cambiar aquí. \n\nSolo necesitamos añadir una acción \"Alternar
-        evento\" para que cuando se haga clic en el objetivo azul, el Evento del objetivo rojo se active y los demás se
+        Evento debe empezar activado; no hay nada que cambiar aquí. \n\nSolo necesitamos añadir una acción \"Cambiar el estado del evento\" para que cuando se haga clic en el objetivo azul, el Evento del objetivo rojo se active y los demás se
         desactiven. Pulsa en el área Acciones para añadir esta acción.</string>
 
     <string name="message_tutorial_events_state_step_14">Selecciona el tipo de acción \"Cambiar el estado del evento\".</string>
 
-    <string name="message_tutorial_events_state_step_15">Esta acción te permite cambiar el estado de cualquier Evento de
-        tu escenario cuando este Evento se activa. Pulsa el campo \"Sin cambios\" para seleccionar qué Eventos cambiar.</string>
-
-    <string name="message_tutorial_events_state_step_16">Para cada Evento de la lista, puedes establecer uno de tres
-        estados: \n• Activar: el Evento se vuelve activo y se comprobará en cada fotograma \n• Desactivar: el Evento se
-        vuelve inactivo y se omite por completo \n• Invertir: cambia entre activo e inactivo cada vez \n\nComo acaba de
-        hacerse clic en azul, activa el Evento del objetivo rojo y desactiva todos los demás. Pulsa Siguiente cuando
-        hayas terminado.</string>
-    <string name="message_tutorial_events_state_step_16_secondary">Cada fila de Evento muestra tres opciones: Activar,
-        Desactivar y Alternar. Pulsa la que quieras aplicar cuando se ejecute esta acción.</string>
+    <string name="message_tutorial_events_state_step_15">Esta acción cambia el estado de los grupos y Eventos de tu
+        escenario cuando este Evento se activa. Para cada Evento de la lista, puedes elegir uno de tres estados: \n•
+        Activar: el Evento se vuelve activo y se comprueba en cada fotograma \n• Invertir: cambia entre activo e
+        inactivo cada vez \n• Desactivar: el Evento se vuelve inactivo y se omite por completo \n\nComo acaba de hacerse
+        clic en azul, activa el Evento del objetivo rojo y desactiva todos los demás. No cambies el grupo, o todos sus
+        Eventos se verían afectados. Pulsa Siguiente cuando hayas terminado y luego guarda la acción.</string>
+    <string name="message_tutorial_events_state_step_15_secondary">Cada fila muestra tres botones: Activar, Invertir y
+        Desactivar. Pulsa el que quieras aplicar cuando se ejecute esta acción.</string>
 
     <string name="message_tutorial_events_state_step_17">¡Perfecto! Guarda el Evento del objetivo azul.</string>
 
@@ -104,7 +101,7 @@
         Acciones.</string>
 
     <string name="message_tutorial_events_state_step_21">Establece los conmutadores: activa el objetivo verde y
-        desactiva todos los demás. Pulsa Siguiente cuando hayas terminado.</string>
+        desactiva todos los demás. Pulsa Siguiente cuando hayas terminado y luego guarda la acción.</string>
 
     <string name="message_tutorial_events_state_step_22">¡Buen trabajo! Ahora abre el Evento del objetivo verde para
         configurarlo de la misma forma.</string>
@@ -117,7 +114,7 @@
         área Acciones.</string>
 
     <string name="message_tutorial_events_state_step_25">Establece los conmutadores: activa el objetivo amarillo y
-        desactiva todos los demás. Pulsa Siguiente cuando hayas terminado.</string>
+        desactiva todos los demás. Pulsa Siguiente cuando hayas terminado y luego guarda la acción.</string>
 
     <string name="message_tutorial_events_state_step_26">¡Casi listo! Abre el Evento del objetivo amarillo para
         terminar la configuración.</string>
@@ -130,8 +127,8 @@
         desactiva todos los demás. Pulsa el área Acciones.</string>
 
     <string name="message_tutorial_events_state_step_29">Establece los conmutadores: activa el objetivo azul y desactiva
-        todos los demás. De esta forma, la secuencia se repetirá indefinidamente. Pulsa Siguiente cuando hayas
-        terminado.</string>
+        todos los demás. De esta forma, la secuencia se repetirá indefinidamente. Pulsa Siguiente cuando hayas terminado
+        y luego guarda la acción.</string>
 
     <string name="message_tutorial_events_state_step_30">Todos los Eventos están ahora completamente configurados.
         Guarda tu Escenario para aplicar los cambios.</string>
@@ -144,7 +141,7 @@
 
     <string name="message_tutorial_events_state_step_32">¡Ganaste! \n\nAl controlar qué Eventos están activos en cada
         momento, el escenario siempre sabe exactamente qué objetivo buscar a continuación, sin fotogramas desperdiciados
-        comprobando objetivos fuera de secuencia. \n\nAsí es como la acción Alternar evento te permite crear
+        comprobando objetivos fuera de secuencia. \n\nAsí es como la acción Cambiar el estado del evento te permite crear
         automatizaciones secuenciales y basadas en estado.</string>
 
 </resources>

@@ -17,13 +17,12 @@
 package com.buzbuz.smartautoclicker.core.processing.data.processor.actions
 
 import android.graphics.Point
+import android.os.Build
 import android.util.Log
 
 import com.buzbuz.smartautoclicker.core.common.actions.gesture.builder.AndroidGestureBuilder
 import com.buzbuz.smartautoclicker.core.common.actions.model.FIRST_FINGER_INDEX
 import com.buzbuz.smartautoclicker.core.common.actions.model.ResolvedFinger
-import com.buzbuz.smartautoclicker.core.domain.model.AND
-import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
 import com.buzbuz.smartautoclicker.core.domain.model.action.Gesture
 import com.buzbuz.smartautoclicker.core.domain.model.action.gesture.GestureFinger
@@ -32,7 +31,6 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.position.Coordinates
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Position
 import com.buzbuz.smartautoclicker.core.domain.model.action.position.Positionable
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
 import com.buzbuz.smartautoclicker.core.processing.data.processor.ConditionsResults
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.ProcessingState
 
@@ -108,9 +106,12 @@ internal class FingerResolver(
                     fingerBuilder.move(resolvedPosition, motion.durationMs)
                 }
                 is GestureFingerMotion.Wait ->
-                    fingerBuilder.wait(motion.durationMs)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) fingerBuilder.wait(motion.durationMs)
                 is GestureFingerMotion.Release ->
-                    fingerBuilder.release(hold = motion.hold != GestureFingerMotion.Release.Hold.None)
+                    fingerBuilder.release(
+                        hold = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                                motion.hold != GestureFingerMotion.Release.Hold.None
+                    )
             }
         }
 
@@ -200,32 +201,13 @@ internal class FingerResolver(
         results: ConditionsResults?,
         into: Point,
     ): Boolean {
-
-        if (event !is ScreenEvent) {
-            Log.d(TAG, "Cannot resolve position for condition $condition, condition must be a screen event")
+        val result = results?.getTargetedConditionResult(condition.target, event.conditions)
+        if (result == null) {
+            Log.d(TAG, "Cannot resolve position for ${condition.target}, condition not evaluated or not detected")
             return false
         }
 
-        val condId = condition.conditionId
-        val result = when {
-            event.conditionOperator == AND && condId != null -> {
-                val condResult = results?.getScreenConditionResult(condId.databaseId)
-                if (condResult == null) {
-                    Log.d(TAG, "Cannot resolve position for $condId, condition has not been processed")
-                    return false
-                } else condResult
-            }
-
-            event.conditionOperator == OR ->
-                results?.getFirstScreenConditionDetectedResult()
-
-            else -> {
-                Log.d(TAG, "Cannot find a condition to resolve, config is invalid")
-                return false
-            }
-        }
-
-        val position = result?.position ?: return false
+        val position = result.position ?: return false
         into.set(position.x, position.y)
         return true
     }

@@ -17,25 +17,32 @@
 package com.buzbuz.smartautoclicker.core.common.tutorial.domain
 
 import android.graphics.Rect
-import android.view.View
-import android.widget.EditText
+
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.monitoring.MonitoredViewType
-import com.buzbuz.smartautoclicker.core.common.tutorial.impl.monitoring.ViewPositioningType
+
 import kotlinx.coroutines.flow.StateFlow
 
+/**
+ * The composables monitored by the tutorials, reported by Modifier.tutorialMonitored. They can't be clicked by the
+ * tutorials: the tutorial overlay forwards the touches to them, and then calls [notifyClick].
+ */
 interface MonitoredViewsManager {
 
-    fun attach(
-        type: MonitoredViewType,
-        monitoredView: View,
-        positioningType: ViewPositioningType = ViewPositioningType.SCREEN,
-    )
+    /**
+     * Attach or update an element.
+     *
+     * @param screenPosition the position of the element on the screen, cutout included: the coordinates of the Compose
+     * fullscreen overlay.
+     * @return true if the element is monitored, false if no tutorial is running.
+     */
+    fun attach(type: MonitoredViewType, screenPosition: Rect): Boolean
 
     fun detach(type: MonitoredViewType)
 
     fun notifyClick(type: MonitoredViewType)
 
-    fun getViewPosition(type: MonitoredViewType): StateFlow<Rect>?
+    /** Report the text of an attached text field, for the tutorial steps waiting for a specific input. */
+    fun notifyTextChanged(type: MonitoredViewType, text: String)
 
-    fun performClick(type: MonitoredViewType): Boolean
+    fun getViewPosition(type: MonitoredViewType): StateFlow<Rect>?
 }

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="activity_scenario_title">情境</string>
+    <string name="activity_settings_title">設定</string>
+    <string name="activity_permissions_title">權限</string>
+    <string name="field_permissions_state_title">權限狀態</string>
+    <string name="field_permissions_state_all_granted">全部已授予</string>
+    <plurals name="field_permissions_state_missing">
+        <item quantity="other">缺少 %1$d 項</item>
+    </plurals>
+    <string name="field_permission_granted">已授予</string>
+    <string name="field_permission_not_granted">未授予</string>
+    <string name="dialog_title_add_scenario">新增情境</string>
+    <string name="menu_item_title_search">搜尋</string>
+    <string name="menu_item_title_settings">設定</string>
+    <string name="item_scenario_last_used_never">從未使用</string>
+    <plurals name="item_scenario_last_used_minutes">
+        <item quantity="other">%1$d 分鐘前</item>
+    </plurals>
+    <plurals name="item_scenario_last_used_hours">
+        <item quantity="other">%1$d 小時前</item>
+    </plurals>
+    <plurals name="item_scenario_last_used_days">
+        <item quantity="other">%1$d 天前</item>
+    </plurals>
+    <plurals name="item_scenario_last_used_weeks">
+        <item quantity="other">%1$d 週前</item>
+    </plurals>
+    <plurals name="item_scenario_last_used_months">
+        <item quantity="other">%1$d 個月前</item>
+    </plurals>
+    <string name="item_scenario_last_used_yesterday">昨天</string>
+    <string name="item_scenario_last_used_last_week">上週</string>
+    <string name="item_scenario_last_used_last_month">上個月</string>
+    <string name="item_scenario_last_used_over_a_year">一年多以前</string>
+    <plurals name="item_scenario_run_count">
+        <item quantity="other">執行 %1$s 次</item>
+    </plurals>
+    <plurals name="item_scenario_click_count">
+        <item quantity="other">%1$s 次點擊</item>
+    </plurals>
+    <plurals name="item_scenario_swipe_count">
+        <item quantity="other">%1$s 次滑動</item>
+    </plurals>
+    <plurals name="item_scenario_pause_count">
+        <item quantity="other">%1$s 次等待</item>
+    </plurals>
+    <string name="item_scenario_duration_minutes">%1$s 分鐘</string>
+    <string name="item_scenario_duration_hours">%1$s 小時</string>
+    <string name="item_scenario_duration_hours_minutes">%1$s 小時 %2$s 分鐘</string>
+    <string name="item_desc_dumb_scenario">一般自動點擊體驗。\n於螢幕上設定點擊與手勢即可。</string>
+    <string name="item_desc_dumb_scenario_max_duration">%1$s後停止</string>
+    <string name="item_desc_smart_scenario">運用圖像辨識建立複雜使用情境。</string>
+    <string name="item_desc_smart_scenario_pro_mode">須觀看廣告或購買專業版</string>
+    <string name="message_empty_scenario_list">請建立第一個情境，開始於手機上自動化工作</string>
+    <string name="message_scenario_smart_empty">啟動它以建立您的第一個事件。</string>
+    <string name="message_scenario_dumb_empty">啟動它以建立您的第一個動作。</string>
+    <string name="message_delete_scenario">將刪除「%1$s」。是否確認？</string>
+    <string name="button_text_create_scenario">建立情境</string>
+    <string name="button_scenario_rename">重新命名</string>
+    <string name="button_scenario_copy">複製</string>
+    <string name="button_scenario_tile">方塊</string>
+    <string name="button_scenario_delete">刪除</string>
+    <string name="content_desc_start_scenario">啟動 %1$s</string>
+    <string name="content_desc_show_scenario_details">顯示詳細資料</string>
+    <string name="content_desc_hide_scenario_details">隱藏詳細資料</string>
+    <string name="content_desc_add_scenario">建立新情境</string>
+    <string name="default_scenario_name">預設名稱</string>
+    <string name="field_show_scenario_filters_ui_title">顯示情境篩選</string>
+    <string name="field_show_scenario_filters_ui_desc">於情境清單畫面顯示或隱藏篩選器。</string>
+    <string name="field_legacy_action_ui_title">經典動作介面</string>
+    <string name="field_legacy_action_ui_desc">以清單方式顯示動作，適用於複雜情境。</string>
+    <string name="field_legacy_notification_ui_title">經典通知介面</string>
+    <string name="field_legacy_notification_ui_desc">於通知中使用系統按鈕，而非圖示按鈕。</string>
+    <string name="field_force_entire_screen_title">強制全螢幕</string>
+    <string name="field_force_entire_screen_desc">將螢幕擷取選擇器固定為「整個螢幕」。視裝置而定，可能無法生效。</string>
+    <string name="field_show_on_lock_screen_title">在鎖定畫面上顯示</string>
+    <string name="field_show_on_lock_screen_desc">裝置鎖定時保持懸浮選單可見。</string>
+    <string name="field_input_block_workaround_title">解除觸控阻塞</string>
+    <string name="field_input_block_workaround_desc">於部分搭載 Android 15 的 Pixel 裝置上，使用自動點擊器可能導致觸控暫時無回應。\n可同時以多指觸碰螢幕以恢復。本設定將嘗試每 10 秒模擬該操作。</string>
+    <string name="field_privacy">隱私權設定</string>
+    <string name="field_troubleshooting">疑難排解</string>
+    <string name="field_app_version">應用程式版本</string>
+    <string name="list_header_settings_permissions">權限</string>
+    <string name="list_header_settings_ui">介面</string>
+    <string name="list_header_settings_app">應用程式</string>
+    <string name="dialog_title_backup">備份</string>
+    <string name="dialog_title_delete_scenario">刪除情境</string>
+    <string name="dialog_title_copy_scenario">複製情境</string>
+    <string name="dialog_title_rename_scenario">重新命名情境</string>
+    <string name="dialog_condition_migration_title">移轉</string>
+    <string name="message_condition_migration_desc">Klick\'r 的圖像格式已變更，您的情境須予更新。所需時間視待移轉條件數量而定，可能需數分鐘。</string>
+    <plurals name="message_condition_migration_count">
+        <item quantity="other">待移轉圖像條件：%1$d 項</item>
+    </plurals>
+    <string name="message_condition_migration_success">全部圖像條件已移轉完成。</string>
+    <string name="message_condition_migration_error">部分條件未能移轉，請檢查您的情境。</string>
+    <string name="button_condition_migration_start">開始移轉</string>
+    <string name="button_condition_migration_running">正在移轉</string>
+    <string name="button_condition_migration_finished">確定</string>
+    <string name="content_desc_tile_slot">快速設定方塊 %1$d</string>
+
+    <!-- Overlay scenario picker -->
+    <string name="search_hint_scenario_picker">搜尋情境</string>
+    <string name="content_desc_pick_scenario">選擇 %1$s</string>
+    <string name="content_desc_current_scenario">目前情境</string>
+
+</resources>

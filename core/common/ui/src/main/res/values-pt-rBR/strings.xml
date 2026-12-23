@@ -16,8 +16,6 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <resources>
-    <string name="yes">Sim</string>
-    <string name="no">Não</string>
 
     <!--
       - Titles for the dialogs displayed as overlay.
@@ -33,7 +31,6 @@
       -  * Desc can have more space to describe the title
       -  * Error have the same space as desc
       -->
-    <string name="field_click_position_title">Posição do clique</string>
     <string name="item_title_try_element">Teste seu %1$s</string>
     <string name="item_error_action_invalid_generic">Esta ação é inválida</string>
 
@@ -54,9 +51,7 @@
     <string name="message_error_screen_capture_permission_dialog_not_found">Seu dispositivo não fornece o padrão
         diálogo de permissão de captura de tela do Android. O Klick\'r não conseguirá rodar nele.</string>
 
-
     <string name="button_understood">Entendido</string>
-
 
     <!--
       - Text input fields labels and error messages.
@@ -67,8 +62,6 @@
     <string name="input_field_label_name">Nome</string>
     <string name="input_field_label_pause_duration">Duração da pausa</string>
     <string name="input_field_label_scenario_name">Nome do cenário</string>
-    <string name="input_field_error_required">Obrigatório</string>
-
 
     <!--
       - Dropdown input fields texts.
@@ -79,16 +72,11 @@
       -     * a helper text (if needed), displayed bellow the field and changed with the selected item. Max 2 lines.
       -->
     <!-- Dropdown field for selecting anti bot state -->
-    <string name="dropdown_item_title_anti_detection_enabled">Ativado</string>
-    <string name="dropdown_item_title_anti_detection_disabled">Desativado</string>
     <string name="dropdown_helper_text_anti_detection_enabled">Randomizar as posições e durações dos cliques, gestos e pausas por um pequeno desvio aleatório</string>
     <string name="dropdown_helper_text_anti_detection_disabled">Executar todas as ações conforme declaradas</string>
 
     <string name="dropdown_label_time_unit_ms">ms</string>
     <string name="dropdown_label_time_unit_s">s</string>
-    <string name="dropdown_label_time_unit_min">min</string>
-    <string name="dropdown_label_time_unit_h">h</string>
-    <string name="dropdown_label_time_unit">Unidade de Tempo</string>
 
     <!--
       - Toast messages.
@@ -109,7 +97,6 @@
     <string name="item_desc_gesture_wait">Aguardar %1$d ms</string>
     <string name="item_title_gesture_release">Soltar</string>
     <string name="item_desc_gesture_release">Tirar o dedo da tela</string>
-    <string name="item_title_gesture_add">Adicionar</string>
     <string name="field_title_position_x">X</string>
     <string name="field_title_position_y">Y</string>
     <string name="field_title_duration_ms">Duração (ms)</string>
@@ -128,4 +115,14 @@
     <string name="content_desc_stop_clicker">Parar Klick\'r</string>
     <string name="content_desc_confirm">Confirmar</string>
     <string name="content_desc_go_back">Voltar para o diálogo</string>
+    <string name="content_desc_toggle_overlay_visibility">Mostrar ou ocultar a sobreposição</string>
+    <string name="content_desc_help">Ajuda</string>
+    <string name="content_desc_record_gesture">Gravar um gesto</string>
+
+    <string name="dialog_move_to_title">Mover para</string>
+    <string name="dialog_move_to_position_label">Índice</string>
+    <string name="overlay_instructions_gesture_record">Registrando o gesto…</string>
+
+    <string name="default_event_group_name">Grupo padrão</string>
+
 </resources>

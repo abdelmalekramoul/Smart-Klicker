@@ -16,7 +16,13 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <resources>
-    <string name="tile_label_start_scenario">Avviare Klick\'r</string>
-    <string name="tile_label_stop_scenario">Fermare Klick\'r</string>
-    <string name="tile_subtext_unavailable">Nessuno scenario definito</string>
+    <string name="dialog_title_scenario_tile">Riquadro delle impostazioni rapide</string>
+    <string name="message_scenario_tile">Avvia %1$s da un riquadro delle impostazioni rapide.</string>
+    <string name="message_scenario_tile_add_hint">Poi aggiungilo nelle impostazioni rapide: aprile, tocca Modifica e trascina il riquadro con il nome dello scenario.</string>
+    <string name="item_title_tile_slot">Riquadro %1$d</string>
+    <string name="item_desc_tile_slot_free">Libero</string>
+    <string name="field_tile_auto_start_title">Avvio automatico</string>
+    <string name="field_tile_auto_start_desc">Avvia lo scenario non appena viene caricato.</string>
+    <string name="field_tile_hide_overlay_title">Nascondi la sovrapposizione</string>
+    <string name="field_tile_hide_overlay_desc">Nascondi il menù fluttuante quando lo scenario è in esecuzione. Tocca di nuovo il riquadro per fermarlo.</string>
 </resources>

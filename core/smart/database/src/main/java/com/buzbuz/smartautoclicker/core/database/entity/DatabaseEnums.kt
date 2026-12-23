@@ -16,25 +16,21 @@
  */
 package com.buzbuz.smartautoclicker.core.database.entity
 
+import com.buzbuz.smartautoclicker.core.database.serialization.BroadcastSourceTypeSerializer
+import com.buzbuz.smartautoclicker.core.database.serialization.IntentTargetTypeSerializer
+
+import kotlinx.serialization.Serializable
+
 // /!\
 // Enums used in the database. Do not rename without a proper migration, as values names are used in Db.
 // /!\
-
-
-/** Type of [EventEntity]. */
-enum class EventType {
-    /** The conditions of the event are screen conditions. */
-    IMAGE_EVENT,
-    /** The conditions of the event are triggers. */
-    TRIGGER_EVENT,
-}
 
 /**
  * Type of [ActionEntity].
  * For each type there is a set of values that will be available in the database, all others will always be null. Refers
  * to the [ActionEntity] documentation for values/type association.
  */
-enum class ActionType {
+internal enum class ActionType {
     /** A single tap on the screen. */
     CLICK,
     /** A complex gesture to execute on the screen. */
@@ -56,7 +52,7 @@ enum class ActionType {
 }
 
 
-enum class GestureFingerMotionType {
+internal enum class GestureFingerMotionType {
     MOVE,
     PRESS,
     RELEASE,
@@ -64,7 +60,7 @@ enum class GestureFingerMotionType {
 }
 
 /** How long the finger of a [GestureFingerMotionType.RELEASE] stays pressed once its gesture is over. */
-enum class GestureReleaseHoldType {
+internal enum class GestureReleaseHoldType {
     /** Until the conditions of the event are no longer fulfilled. */
     UNTIL_UNFULFILLED,
     /** Until all the actions of the event have been executed. */
@@ -76,10 +72,21 @@ enum class GestureReleaseHoldType {
     FOR_DURATION,
 }
 
-enum class CoordinatesType {
+internal enum class CoordinatesType {
     CONDITION,
     COUNTER,
     LITERAL,
+}
+
+/**
+ * The condition used by a motion with [CoordinatesType.CONDITION] coordinates, or by a change counter action with a
+ * [CounterOperationValueType.CONDITION] operand.
+ */
+internal enum class ConditionTargetType {
+    /** The first screen condition of the event, in list order, evaluated and detected. */
+    FIRST_DETECTED,
+    /** The condition referenced by the motion, or change counter action, condition id. */
+    SPECIFIC,
 }
 
 /**
@@ -87,7 +94,7 @@ enum class CoordinatesType {
  * For each type there is a set of values that will be available in the database, all others will always be null. Refers
  * to the [ConditionEntity] documentation for values/type association.
  */
-enum class ConditionType {
+internal enum class ConditionType {
     /** Condition fulfilled upon broadcast reception. */
     ON_BROADCAST_RECEIVED,
     /** Condition fulfilled upon color detected. */
@@ -106,7 +113,7 @@ enum class ConditionType {
 
 
 /** Types of counter change of a [ActionType.CHANGE_COUNTER].  */
-enum class ChangeCounterOperationType {
+internal enum class ChangeCounterOperationType {
     /** Add to the current counter value. */
     ADD,
     /** Remove from the current counter value. */
@@ -121,7 +128,7 @@ enum class ChangeCounterOperationType {
  * For each type there is a set of values that will be available in the database, all others will always be null. Refers
  * to the [CounterComparisonOperation] documentation for values/type association.
  */
-enum class CounterComparisonOperation {
+internal enum class CounterComparisonOperation {
     /** The counter value is strictly equals to the value. */
     EQUALS,
     /** The counter value is strictly lower than the value. */
@@ -138,7 +145,7 @@ enum class CounterComparisonOperation {
  * Type of counter value to apply to the [CounterComparisonOperation] or [ChangeCounterOperationType].
  * This allows to perform either an operation or a comparison with a numeral value or the value contained in another counter.
  */
-enum class CounterOperationValueType {
+internal enum class CounterOperationValueType {
     /** The operand is a numeral value. */
     NUMBER,
     /** The operand is a value reference by another counter. */
@@ -154,7 +161,7 @@ enum class CounterOperationValueType {
  * The coordinate of a detected screen condition to use as operand when the [CounterOperationValueType] is
  * [CounterOperationValueType.CONDITION]. All values are in pixels, relative to the screen.
  */
-enum class CounterOperationConditionPositionType {
+internal enum class CounterOperationConditionPositionType {
     /** The bottom edge of the detected condition area. */
     CONDITION_BOTTOM,
     /** The horizontal center of the detected condition area. */
@@ -171,7 +178,7 @@ enum class CounterOperationConditionPositionType {
 
 
 /** The type of manipulation to apply to an event with a [EventToggleEntity]. */
-enum class EventToggleType {
+internal enum class EventToggleType {
     /** Enable the event. Has no effect if the event is already enabled. */
     ENABLE,
     /** Disable the event. Has no effect if the event is already disabled. */
@@ -181,8 +188,46 @@ enum class EventToggleType {
 }
 
 
+/** What the processor does once an [EventEntity] is fulfilled and its actions are executed. */
+internal enum class EventExecutionFlowType {
+    /** Stop processing this frame. The next frame restarts from the first event of the list. */
+    BREAK_FRAME,
+    /** Skip the remaining events of this event's group, and continue with the next group on the same frame. */
+    BREAK_GROUP,
+    /** Continue with the next event of the list, on the same frame. */
+    CONTINUE,
+}
+
+
+/** What an [ActionType.INTENT] interacts with. */
+@Serializable(with = IntentTargetTypeSerializer::class)
+internal enum class IntentTargetType {
+    /** Start an application selected by the user. */
+    START_APP,
+    /** Send a message to Tasker. */
+    TASKER,
+    /** Send a message to MacroDroid. */
+    MACRODROID,
+    /** Send the intent fully defined by the user. */
+    RAW,
+}
+
+/** Where the broadcast of a [ConditionType.ON_BROADCAST_RECEIVED] comes from. */
+@Serializable(with = BroadcastSourceTypeSerializer::class)
+internal enum class BroadcastSourceType {
+    /** A broadcast sent by the Android system. */
+    SYSTEM,
+    /** A message sent by Tasker. */
+    TASKER,
+    /** A message sent by MacroDroid. */
+    MACRODROID,
+    /** The broadcast with the action typed by the user. */
+    RAW,
+}
+
+
 /** The list of supported types for the value of an [IntentExtraEntity]. */
-enum class IntentExtraType {
+internal enum class IntentExtraType {
     BOOLEAN,
     BYTE,
     CHAR,
@@ -194,7 +239,7 @@ enum class IntentExtraType {
 }
 
 /** The list of supported system actions. */
-enum class SystemActionType {
+internal enum class SystemActionType {
     /** Execute the Android back action. */
     BACK,
     /** Return to home launcher. */
@@ -205,7 +250,7 @@ enum class SystemActionType {
 
 
 /** Format used to parse a number detected via OCR. */
-enum class NumberFormatType {
+internal enum class NumberFormatType {
     /** Automatically detect the format from the number structure. */
     AUTO,
     /** Dot is the decimal separator, comma is the thousands separator (e.g. 1,234.56). */
@@ -216,7 +261,7 @@ enum class NumberFormatType {
 
 
 /** DELETED but kept because referenced in migrations/deserialization. */
-enum class NotificationMessageType {
+internal enum class NotificationMessageType {
     TEXT,
     COUNTER_VALUE;
 }
@@ -225,7 +270,7 @@ enum class NotificationMessageType {
  * DELETED but kept because referenced in migrations/deserialization.
  * The position of a [ActionType.CLICK] is now defined by its press [GestureFingerMotionEntity].
  */
-enum class ClickPositionType {
+internal enum class ClickPositionType {
     /** The user must manually select a position to be clicked. */
     USER_SELECTED,
     /**

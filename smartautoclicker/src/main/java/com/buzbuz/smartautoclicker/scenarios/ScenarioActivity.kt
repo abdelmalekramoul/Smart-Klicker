@@ -20,22 +20,32 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
+import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 
 import com.buzbuz.smartautoclicker.R
-import com.buzbuz.smartautoclicker.scenarios.list.ScenarioListFragment
-import com.buzbuz.smartautoclicker.scenarios.list.model.ScenarioListUiState
 import com.buzbuz.smartautoclicker.core.base.extensions.delayDrawUntil
+import com.buzbuz.smartautoclicker.core.base.interfaces.Identifiable
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.navigation.ScreenEntries
+import com.buzbuz.smartautoclicker.core.common.permissions.ui.PermissionDialogHost
+import com.buzbuz.smartautoclicker.core.common.quality.ui.AccessibilityTroubleshootingDialogHost
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserConsentState
 import com.buzbuz.smartautoclicker.core.display.recorder.MediaProjectionRequest
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
-import com.buzbuz.smartautoclicker.core.ui.errors.createNoMediaProjectionDialog
+import com.buzbuz.smartautoclicker.core.ui.errors.NoMediaProjectionDialog
+import com.buzbuz.smartautoclicker.feature.launcher.navigation.ScenarioNavHost
 import com.buzbuz.smartautoclicker.scenarios.viewmodel.ScenarioViewModel
 
 import dagger.hilt.android.AndroidEntryPoint
+
+import javax.inject.Inject
 
 /**
  * Entry point activity for the application.
@@ -43,7 +53,10 @@ import dagger.hilt.android.AndroidEntryPoint
  * available scenarios, if any.
  */
 @AndroidEntryPoint
-class ScenarioActivity : AppCompatActivity(), ScenarioListFragment.Listener {
+class ScenarioActivity : AppCompatActivity() {
+
+    /** The screens contributed to the [ScenarioNavHost] by the feature modules. */
+    @Inject lateinit var screenEntries: Set<@JvmSuppressWildcards ScreenEntries>
 
     /** ViewModel providing the click scenarios data to the UI. */
     private val scenarioViewModel: ScenarioViewModel by viewModels()
@@ -52,14 +65,26 @@ class ScenarioActivity : AppCompatActivity(), ScenarioListFragment.Listener {
     private val mediaProjectionRequest: MediaProjectionRequest = MediaProjectionRequest()
 
     /** Scenario clicked by the user. */
-    private var requestedItem: ScenarioListUiState.Item.ScenarioItem? = null
+    private var requestedItem: Identifiable? = null
+
+    private var isUnsupportedDeviceDialogVisible by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_scenario)
 
-        scenarioViewModel.stopScenario()
+        setContent {
+            KlickrTheme {
+                ScenarioNavHost(
+                    onStartScenario = ::startScenario,
+                    screenEntries = screenEntries,
+                )
+                PermissionDialogHost()
+                AccessibilityTroubleshootingDialogHost()
+                if (isUnsupportedDeviceDialogVisible) NoMediaProjectionDialog(onDismissed = ::finish)
+            }
+        }
+
         scenarioViewModel.requestUserConsentIfNeeded(this)
 
         mediaProjectionRequest.registerForActivityResult(this)
@@ -70,12 +95,19 @@ class ScenarioActivity : AppCompatActivity(), ScenarioListFragment.Listener {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+
+        // Not in onResume: it is also called once the Quick Settings tile has started a scenario over this activity
+        scenarioViewModel.stopScenario()
+    }
+
     override fun onResume() {
         super.onResume()
         scenarioViewModel.refreshPurchaseState()
     }
 
-    override fun startScenario(item: ScenarioListUiState.Item.ScenarioItem) {
+    private fun startScenario(item: Identifiable) {
         requestedItem = item
 
         scenarioViewModel.startPermissionFlowIfNeeded(
@@ -86,10 +118,9 @@ class ScenarioActivity : AppCompatActivity(), ScenarioListFragment.Listener {
 
     private fun onMandatoryPermissionsGranted() {
         scenarioViewModel.startTroubleshootingFlowIfNeeded(this) {
-            when (val scenario = requestedItem?.scenario) {
+            when (val scenario = requestedItem) {
                 is DumbScenario -> startDumbScenario(scenario)
                 is Scenario -> mediaProjectionRequest.showMediaProjectionWarning(
-                    context = this,
                     forceEntireScreen = scenarioViewModel.isEntireScreenCaptureForced(),
                     onSuccess = { resultCode, data -> startSmartScenario(resultCode, data, scenario) },
                     onFailure = { showProjectionDeniedToast() },
@@ -104,23 +135,15 @@ class ScenarioActivity : AppCompatActivity(), ScenarioListFragment.Listener {
      * Display a dialog in those cases and stop the application.
      */
     private fun showUnsupportedDeviceDialog() {
-        createNoMediaProjectionDialog { finish() }.show()
+        isUnsupportedDeviceDialogVisible = true
     }
 
     private fun startDumbScenario(scenario: DumbScenario) {
-        handleScenarioStartResult(scenarioViewModel.loadDumbScenario(
-            context = this,
-            scenario = scenario,
-        ))
+        handleScenarioStartResult(scenarioViewModel.loadDumbScenario(scenario))
     }
 
     private fun startSmartScenario(resultCode: Int, data: Intent, scenario: Scenario) {
-        handleScenarioStartResult(scenarioViewModel.loadSmartScenario(
-            context = this,
-            resultCode = resultCode,
-            data = data,
-            scenario = scenario,
-        ))
+        handleScenarioStartResult(scenarioViewModel.loadSmartScenario(resultCode, data, scenario))
     }
 
     private fun handleScenarioStartResult(result: Boolean) {

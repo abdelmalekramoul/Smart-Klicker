@@ -40,5 +40,6 @@ object SettingsHiltModule {
         @Dispatcher(IO) ioDispatcher: CoroutineDispatcher,
         dataSource: SettingsDataSource,
         scenarioSortSettingsDatasource: ScenarioSortSettingsDataSource,
-    ): SettingsRepository = SettingsRepositoryImpl(ioDispatcher, dataSource, scenarioSortSettingsDatasource)
+    ): SettingsRepository =
+        SettingsRepositoryImpl(ioDispatcher, dataSource, scenarioSortSettingsDatasource)
 }

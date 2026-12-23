@@ -17,38 +17,50 @@
 package com.buzbuz.smartautoclicker
 
 import android.accessibilityservice.AccessibilityService
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.content.Intent
+import android.os.Build
 import android.util.Log
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 
+import androidx.core.app.NotificationManagerCompat
+
 import com.buzbuz.smartautoclicker.core.base.Dumpable
-import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
 import com.buzbuz.smartautoclicker.core.base.extensions.requestFilterKeyEvents
 import com.buzbuz.smartautoclicker.core.base.extensions.startForegroundMediaProjectionServiceCompat
 import com.buzbuz.smartautoclicker.core.base.lifecycle.ActivityLifecycleTracker
 import com.buzbuz.smartautoclicker.core.base.notifications.NotificationIds
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
 import com.buzbuz.smartautoclicker.core.common.accessibility.domain.LocalAccessibilityServiceConnection
+import com.buzbuz.smartautoclicker.core.common.accessibility.domain.ScenarioStartOptions
 import com.buzbuz.smartautoclicker.core.common.actions.AndroidActionExecutor
-import com.buzbuz.smartautoclicker.core.common.overlays.manager.OverlayManager
+import com.buzbuz.smartautoclicker.core.common.overlays.OverlayWindowsController
+import com.buzbuz.smartautoclicker.core.common.overlays.navigation.OverlayBackStack
+import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.PermissionPostNotification
 import com.buzbuz.smartautoclicker.core.common.quality.domain.QualityMetricsMonitor
 import com.buzbuz.smartautoclicker.core.common.quality.domain.QualityRepository
-import com.buzbuz.smartautoclicker.core.common.navigation.getReviewNavigator
+import com.buzbuz.smartautoclicker.core.common.qstile.domain.QSTileActionHandler
+import com.buzbuz.smartautoclicker.core.common.qstile.domain.QSTileRepository
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.DumbConfigNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.ScenarioPickerNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.SmartConfigNavigator
+import com.buzbuz.smartautoclicker.core.common.navigation.navigator.getReviewNavigator
 import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
 import com.buzbuz.smartautoclicker.core.common.review.ReviewRepository
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
+import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.dumb.engine.DumbEngine
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingRepository
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.core.smart.debugging.domain.DebuggingRepository
-import com.buzbuz.smartautoclicker.feature.qstile.domain.QSTileActionHandler
-import com.buzbuz.smartautoclicker.feature.qstile.domain.QSTileRepository
 import com.buzbuz.smartautoclicker.localservice.LocalService
+import com.buzbuz.smartautoclicker.localservice.projection.MediaProjectionConsentRequester
 
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.FileDescriptor
@@ -74,10 +86,17 @@ import javax.inject.Inject
 class SmartAutoClickerService : AccessibilityService() {
 
     @Inject lateinit var localServiceConnection: LocalAccessibilityServiceConnection
-    @Inject lateinit var overlayManager: OverlayManager
+    @Inject lateinit var overlayWindowsController: OverlayWindowsController
+    @Inject lateinit var overlayBackStack: OverlayBackStack
+    @Inject lateinit var smartConfigNavigator: SmartConfigNavigator
+    @Inject lateinit var dumbConfigNavigator: DumbConfigNavigator
+    @Inject lateinit var scenarioPickerNavigator: ScenarioPickerNavigator
     @Inject lateinit var displayConfigManager: DisplayConfigManager
     @Inject lateinit var smartProcessingRepository: SmartProcessingRepository
     @Inject lateinit var dumbEngine: DumbEngine
+    @Inject lateinit var smartRepository: SmartRepository
+    @Inject lateinit var dumbRepository: IDumbRepository
+    @Inject lateinit var mediaProjectionConsentRequester: MediaProjectionConsentRequester
     @Inject lateinit var bitmapManager: BitmapRepository
     @Inject lateinit var qualityRepository: QualityRepository
     @Inject lateinit var qualityMetricsMonitor: QualityMetricsMonitor
@@ -85,14 +104,16 @@ class SmartAutoClickerService : AccessibilityService() {
     @Inject lateinit var revenueRepository: IRevenueRepository
     @Inject lateinit var tileRepository: QSTileRepository
     @Inject lateinit var reviewRepository: ReviewRepository
-    @Inject lateinit var appComponentsProvider: AppComponentsProvider
     @Inject lateinit var actionExecutor: AndroidActionExecutor
     @Inject lateinit var debuggingRepository: DebuggingRepository
     @Inject lateinit var tutorialRepository: TutorialRepository
     @Inject lateinit var activityLifecycleTracker: ActivityLifecycleTracker
 
+    private var isUnbinding: Boolean = false
+
     override fun onServiceConnected() {
         super.onServiceConnected()
+        isUnbinding = false
 
         qualityMetricsMonitor.onServiceConnected()
         actionExecutor.init(this)
@@ -100,11 +121,16 @@ class SmartAutoClickerService : AccessibilityService() {
         tileRepository.setTileActionHandler(
             object : QSTileActionHandler {
                 override fun isRunning(): Boolean = localServiceConnection.isServiceStarted()
-                override fun startDumbScenario(dumbScenario: DumbScenario) {
-                    localServiceConnection.getLocalService()?.startDumbScenario(dumbScenario)
+                override fun startDumbScenario(dumbScenario: DumbScenario, options: ScenarioStartOptions) {
+                    localServiceConnection.getLocalService()?.startDumbScenario(dumbScenario, options)
                 }
-                override fun startSmartScenario(resultCode: Int, data: Intent, scenario: Scenario) {
-                    localServiceConnection.getLocalService()?.startSmartScenario(resultCode, data, scenario)
+                override fun startSmartScenario(
+                    resultCode: Int,
+                    data: Intent,
+                    scenario: Scenario,
+                    options: ScenarioStartOptions,
+                ) {
+                    localServiceConnection.getLocalService()?.startSmartScenario(resultCode, data, scenario, options)
                 }
                 override fun stop() {
                     localServiceConnection.getLocalService()?.stopScenario()
@@ -115,21 +141,30 @@ class SmartAutoClickerService : AccessibilityService() {
         localServiceConnection.onAccessibilityServiceStarted(
             LocalService(
                 context = this,
-                overlayManager = overlayManager,
-                appComponentsProvider = appComponentsProvider,
+                overlayWindowsController = overlayWindowsController,
+                overlayBackStack = overlayBackStack,
+                smartConfigNavigator = smartConfigNavigator,
+                dumbConfigNavigator = dumbConfigNavigator,
+                scenarioPickerNavigator = scenarioPickerNavigator,
                 smartProcessingRepository = smartProcessingRepository,
                 dumbEngine = dumbEngine,
+                smartRepository = smartRepository,
+                dumbRepository = dumbRepository,
+                mediaProjectionConsentRequester = mediaProjectionConsentRequester,
                 revenueRepository = revenueRepository,
                 settingsRepository = settingsRepository,
                 debuggingRepository = debuggingRepository,
                 tutorialRepository = tutorialRepository,
                 onStart = ::onLocalServiceStarted,
+                onForegroundChanged = ::onLocalServiceForegroundChanged,
+                onCollapseNotificationShade = ::collapseNotificationShade,
                 onStop = ::onLocalServiceStopped,
             )
         )
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
+        isUnbinding = true
         localServiceConnection.getLocalService()?.apply {
             stopScenario()
             release()
@@ -141,17 +176,14 @@ class SmartAutoClickerService : AccessibilityService() {
         return super.onUnbind(intent)
     }
 
-    private fun onLocalServiceStarted(scenarioId: Long, isSmart: Boolean, serviceNotification: Notification?) {
+    private fun onLocalServiceStarted(serviceNotification: Notification, isForeground: Boolean) {
         reviewRepository.onUserSessionStarted()
         qualityMetricsMonitor.onServiceForegroundStart()
 
-        serviceNotification?.let {
-            startForegroundMediaProjectionServiceCompat(NotificationIds.FOREGROUND_SERVICE_NOTIFICATION_ID, it)
-        }
+        startServiceNotification(serviceNotification, isForeground)
         requestFilterKeyEvents(true)
 
         displayConfigManager.startMonitoring(this)
-        tileRepository.setTileScenario(scenarioId = scenarioId, isSmart = isSmart)
     }
 
     private fun onLocalServiceStopped() {
@@ -160,17 +192,70 @@ class SmartAutoClickerService : AccessibilityService() {
         actionExecutor.resetState()
 
         // Starting the review task over one of our activities (e.g. ScenarioActivity stopping the scenario in its
-        // onCreate) can desync the activity lifecycle with the system, leading to a crash.
-        if (reviewRepository.isUserCandidateForReview() && !activityLifecycleTracker.hasActiveActivity()) {
+        // onStart) can desync the activity lifecycle with the system, leading to a crash.
+        // A review prompt would show up right after the accessibility permission was removed.
+        if (!isUnbinding && reviewRepository.isUserCandidateForReview() && !activityLifecycleTracker.hasActiveActivity()) {
             Log.i(TAG, "User is candidate for review")
             getReviewNavigator().startReviewActivity(this)
         }
 
         requestFilterKeyEvents(false)
         stopForeground(STOP_FOREGROUND_REMOVE)
+        NotificationManagerCompat.from(this).cancel(NotificationIds.FOREGROUND_SERVICE_NOTIFICATION_ID)
 
         displayConfigManager.stopMonitoring()
         bitmapManager.clearCache()
+    }
+
+    /** The loaded scenario type has changed: only a smart scenario has a projection to justify the foreground. */
+    private fun onLocalServiceForegroundChanged(serviceNotification: Notification, isForeground: Boolean) {
+        if (!isForeground) stopForeground(STOP_FOREGROUND_DETACH)
+        startServiceNotification(serviceNotification, isForeground)
+    }
+
+    private fun startServiceNotification(serviceNotification: Notification, isForeground: Boolean) {
+        if (isForeground) {
+            startForegroundMediaProjectionServiceCompat(NotificationIds.FOREGROUND_SERVICE_NOTIFICATION_ID, serviceNotification)
+        } else {
+            postServiceNotification(serviceNotification)
+        }
+    }
+
+    /** Below Android S, closing the system dialogs doesn't require BROADCAST_CLOSE_SYSTEM_DIALOGS. */
+    @SuppressLint("MissingPermission")
+    @Suppress("DEPRECATION")
+    private fun collapseNotificationShade() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
+        } else {
+            sendBroadcast(Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS))
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun postServiceNotification(notification: Notification) {
+        if (!PermissionPostNotification().checkIfGranted(this)) return
+        NotificationManagerCompat.from(this).notify(NotificationIds.FOREGROUND_SERVICE_NOTIFICATION_ID, notification)
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+
+        when (level) {
+            // UI_HIDDEN is sent each time the scenario activity closes, which isn't memory pressure.
+            TRIM_MEMORY_UI_HIDDEN,
+            TRIM_MEMORY_RUNNING_MODERATE -> Unit
+
+            TRIM_MEMORY_RUNNING_LOW,
+            TRIM_MEMORY_RUNNING_CRITICAL,
+            TRIM_MEMORY_BACKGROUND,
+            TRIM_MEMORY_MODERATE,
+            TRIM_MEMORY_COMPLETE -> {
+                Log.i(TAG, "Trimming memory, level=$level")
+                bitmapManager.clearCache()
+            }
+        }
     }
 
     override fun onKeyEvent(event: KeyEvent?): Boolean =
@@ -190,7 +275,7 @@ class SmartAutoClickerService : AccessibilityService() {
 
         displayConfigManager.dump(writer)
         bitmapManager.dump(writer)
-        overlayManager.dump(writer)
+        overlayWindowsController.dump(writer)
         smartProcessingRepository.dump(writer)
         dumbEngine.dump(writer)
         actionExecutor.dump(writer)

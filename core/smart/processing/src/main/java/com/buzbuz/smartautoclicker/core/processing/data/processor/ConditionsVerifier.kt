@@ -21,13 +21,12 @@ import android.graphics.Bitmap
 import com.buzbuz.smartautoclicker.core.detection.ImageDetector
 import com.buzbuz.smartautoclicker.core.detection.NumberFormatType as DetectionNumberFormatType
 import com.buzbuz.smartautoclicker.core.domain.model.condition.NumberFormatType as DomainNumberFormatType
-import com.buzbuz.smartautoclicker.core.domain.model.AND
-import com.buzbuz.smartautoclicker.core.domain.model.ConditionOperator
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
-import com.buzbuz.smartautoclicker.core.domain.model.OR
 import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.ConditionExpression
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ScreenCondition
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
+import com.buzbuz.smartautoclicker.core.domain.model.condition.toConditionExpression
 import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.ProcessingState
 import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScalingManager
@@ -36,10 +35,9 @@ import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingListene
 import com.buzbuz.smartautoclicker.core.processing.domain.model.ProcessedConditionResult
 
 import kotlinx.coroutines.yield
-
+import java.util.IdentityHashMap
 import kotlin.math.abs
 
-private const val DOUBLE_EQUALS_EPSILON = 1e-9
 
 internal class ConditionsVerifier(
     private val state: ProcessingState,
@@ -58,28 +56,37 @@ internal class ConditionsVerifier(
      */
     private var currentVerificationTsMs: Long? = null
 
-    suspend fun verifyConditions(@ConditionOperator operator: Int, conditions: List<Condition>): ConditionsResults {
+    /**
+     * The expression of each event, keyed by the instance of its conditions list. Conditions can't change during
+     * the detection, so they are parsed once instead of on every loop. An invalid expression is stored as null.
+     */
+    private val eventsExpressions: Map<List<Condition>, ConditionExpression?> =
+        IdentityHashMap<List<Condition>, ConditionExpression?>().apply {
+            state.getEvents().forEach { event -> put(event.conditions, event.conditions.toConditionExpression()) }
+        }
+
+    /**
+     * Verify the expression formed by [conditions], from left to right.
+     *
+     * A condition that can't change the expression result anymore is not verified, and has no result. An invalid
+     * expression is never fulfilled.
+     */
+    suspend fun verifyConditions(conditions: List<Condition>): ConditionsResults {
         verificationResults.reset()
         currentVerificationTsMs = System.currentTimeMillis()
 
-        var verificationResult: ProcessedConditionResult
-        for (condition in conditions) {
-            verificationResult = verifyCondition(condition)
-            verificationResults.addResult(condition.getValidId(), verificationResult)
-
-            if (operator == OR && verificationResult.isFulfilled) {
-                verificationResults.setFulfilledState(true)
-                return verificationResults
-            }
-            if (operator == AND && !verificationResult.isFulfilled) {
-                verificationResults.setFulfilledState(false)
-                return verificationResults
-            }
-
+        val expression =
+            if (eventsExpressions.containsKey(conditions)) eventsExpressions[conditions]
+            else conditions.toConditionExpression()
+        val fulfilled = expression?.evaluate { condition ->
+            val verificationResult = verifyCondition(condition)
+            verificationResults.addResult(condition.id, verificationResult)
             yield()
-        }
 
-        verificationResults.setFulfilledState(operator == AND)
+            verificationResult.isFulfilled
+        } ?: false
+
+        verificationResults.setFulfilledState(fulfilled)
         return verificationResults
     }
 
@@ -89,47 +96,59 @@ internal class ConditionsVerifier(
             is ScreenCondition.Image -> verifyImageCondition(condition)
             is ScreenCondition.Text -> verifyTextCondition(condition)
             is ScreenCondition.Number -> verifyNumberCondition(condition)
-            is TriggerCondition -> condition.toConditionResult(verifyTriggerCondition(condition))
-        }
-
-    private fun verifyTriggerCondition(condition: TriggerCondition): Boolean =
-        when (condition) {
             is TriggerCondition.OnBroadcastReceived -> verifyOnBroadcastReceived(condition)
             is TriggerCondition.OnCounterCountReached -> verifyOnCounterReached(condition)
             is TriggerCondition.OnTimerReached -> verifyOnTimerReached(condition)
         }
 
-    private fun verifyOnBroadcastReceived(condition: TriggerCondition.OnBroadcastReceived): Boolean =
-        state.isBroadcastReceived(condition)
+    private fun verifyOnBroadcastReceived(condition: TriggerCondition.OnBroadcastReceived): ProcessedConditionResult.Trigger =
+        ProcessedConditionResult.Trigger(
+            isFulfilled =
+                if (condition.clearWhenVerified) state.consumeReceivedBroadcast(condition.id)
+                else state.isBroadcastReceived(condition.id),
+            condition = condition,
+        )
 
-    private fun verifyOnCounterReached(condition: TriggerCondition.OnCounterCountReached): Boolean =
-        state.getCounterValue(condition.counterName)?.let { counterValue ->
+    private fun verifyOnCounterReached(condition: TriggerCondition.OnCounterCountReached): ProcessedConditionResult.Trigger =
+        ProcessedConditionResult.Trigger(
+            isFulfilled = state.getCounterValue(condition.counterName)?.let { counterValue ->
+                val operandValue = when (val operationValue = condition.counterValue) {
+                    is CounterOperationValue.Counter -> state.getCounterValue(operationValue.counterName) ?: 0.0
+                    is CounterOperationValue.Number -> operationValue.value
+                    // Only supported by the ChangeCounter action
+                    is CounterOperationValue.Condition -> return@let false
+                }
 
-            val operandValue = when (val operationValue = condition.counterValue) {
-                is CounterOperationValue.Counter -> state.getCounterValue(operationValue.counterName) ?: 0.0
-                is CounterOperationValue.Number -> operationValue.value
-                // Only supported by the ChangeCounter action
-                is CounterOperationValue.Condition -> return@let false
+                when (condition.comparisonOperation) {
+                    ComparisonOperation.GREATER -> counterValue > operandValue
+                    ComparisonOperation.GREATER_OR_EQUALS -> counterValue >= operandValue
+                    ComparisonOperation.EQUALS -> abs(counterValue - operandValue) < DOUBLE_EQUALS_EPSILON
+                    ComparisonOperation.LOWER_OR_EQUALS -> counterValue <= operandValue
+                    ComparisonOperation.LOWER -> counterValue < operandValue
+                }
+            } ?: false,
+            condition = condition,
+        )
+
+    private fun verifyOnTimerReached(condition: TriggerCondition.OnTimerReached): ProcessedConditionResult.Trigger {
+        val currentTsMs = currentVerificationTsMs
+        val timerEndMs = state.getTimerEndMs(condition.id)
+
+        val isFulfilled = when {
+            currentTsMs == null || timerEndMs == null -> false
+            currentTsMs > timerEndMs -> {
+                if (condition.restartWhenReached) state.setTimerStartToNow(condition)
+                else state.setTimerToDisabled(condition.id)
+
+                true
             }
+            else -> false
+        }
 
-            when (condition.comparisonOperation) {
-                ComparisonOperation.GREATER -> counterValue > operandValue
-                ComparisonOperation.GREATER_OR_EQUALS -> counterValue >= operandValue
-                ComparisonOperation.EQUALS -> abs(counterValue - operandValue) < DOUBLE_EQUALS_EPSILON
-                ComparisonOperation.LOWER_OR_EQUALS -> counterValue <= operandValue
-                ComparisonOperation.LOWER -> counterValue < operandValue
-            }
-        } ?: false
-
-    private fun verifyOnTimerReached(condition: TriggerCondition.OnTimerReached): Boolean {
-        val currentTsMs = currentVerificationTsMs ?: return false
-        val timerEndMs = state.getTimerEndMs(condition.getValidId()) ?: return false
-
-        return if (currentTsMs > timerEndMs) {
-            if (condition.restartWhenReached) state.setTimerStartToNow(condition)
-            else state.setTimerToDisabled(condition.getValidId())
-            true
-        } else false
+        return ProcessedConditionResult.Trigger(
+            isFulfilled = isFulfilled,
+            condition = condition,
+        )
     }
 
     private fun verifyColorCondition(condition: ScreenCondition.Color): ProcessedConditionResult.Screen {
@@ -201,27 +220,30 @@ internal class ConditionsVerifier(
             .getScreenConditionScalingInfo(condition) as? ScreenConditionScalingInfo.Number
             ?: return condition.toInvalidConditionResult()
 
+        // Evaluated before the detection: with shouldBeDetected false, an invalid operand must not be fulfilled
+        // when no number is displayed.
+        val operandValue = when (val operationValue = condition.counterValue) {
+            is CounterOperationValue.Counter -> state.getCounterValue(operationValue.counterName) ?: 0.0
+            is CounterOperationValue.Number -> operationValue.value
+            // Only supported by the ChangeCounter action
+            is CounterOperationValue.Condition -> {
+                val invalidResult = condition.toInvalidConditionResult()
+                progressListener?.onScreenConditionProcessingCompleted(invalidResult)
+                return invalidResult
+            }
+        }
+
         val detectionResult = imageDetector.detectNumber(
             detectionArea = conditionScalingInfo.detectionArea,
             threshold = condition.threshold,
             numberFormatType = condition.numberFormatType.toDetectionNumberFormatType(),
         )
 
-        val numberDetected: Double? = detectionResult.numberDetected
+        val numberDetected: Double? = detectionResult.numberDetected?.takeIf { detectionResult.isDetected }
         val result =
-            if (!detectionResult.isDetected || numberDetected == null) condition.toInvalidConditionResult()
+            if (numberDetected == null) condition.toInvalidConditionResult()
+                .copy(isFulfilled = !condition.shouldBeDetected)
             else {
-                val operandValue = when (val operationValue = condition.counterValue) {
-                    is CounterOperationValue.Counter -> state.getCounterValue(operationValue.counterName) ?: 0.0
-                    is CounterOperationValue.Number -> operationValue.value
-                    // Only supported by the ChangeCounter action
-                    is CounterOperationValue.Condition -> {
-                        val invalidResult = condition.toInvalidConditionResult()
-                        progressListener?.onScreenConditionProcessingCompleted(invalidResult)
-                        return invalidResult
-                    }
-                }
-
                 val comparisonResult = when (condition.comparisonOperation) {
                     ComparisonOperation.GREATER -> numberDetected > operandValue
                     ComparisonOperation.GREATER_OR_EQUALS -> numberDetected >= operandValue
@@ -231,7 +253,7 @@ internal class ConditionsVerifier(
                 }
 
                 ProcessedConditionResult.Screen(
-                    isFulfilled = comparisonResult,
+                    isFulfilled = comparisonResult == condition.shouldBeDetected,
                     haveBeenDetected = true,
                     condition = condition,
                     position = scalingManager.scaleUpDetectionResult(detectionResult.position),
@@ -280,12 +302,6 @@ internal class ConditionsVerifier(
             position = null,
             size = null,
         )
-
-    private fun TriggerCondition.toConditionResult(positive: Boolean): ProcessedConditionResult.Trigger =
-        ProcessedConditionResult.Trigger(
-            isFulfilled = positive,
-            condition = this,
-        )
 }
 
 private fun DomainNumberFormatType.toDetectionNumberFormatType(): DetectionNumberFormatType =
@@ -294,3 +310,5 @@ private fun DomainNumberFormatType.toDetectionNumberFormatType(): DetectionNumbe
         DomainNumberFormatType.DOT_DECIMAL -> DetectionNumberFormatType.DOT_DECIMAL
         DomainNumberFormatType.COMMA_DECIMAL -> DetectionNumberFormatType.COMMA_DECIMAL
     }
+
+private const val DOUBLE_EQUALS_EPSILON = 1e-9

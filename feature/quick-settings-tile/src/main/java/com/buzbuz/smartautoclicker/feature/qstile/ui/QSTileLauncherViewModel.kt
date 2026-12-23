@@ -16,71 +16,132 @@
  */
 package com.buzbuz.smartautoclicker.feature.qstile.ui
 
+import android.app.Activity
 import android.content.Intent
-import androidx.appcompat.app.AppCompatActivity
+import android.util.Log
+import androidx.activity.ComponentActivity
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
-import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
-import com.buzbuz.smartautoclicker.core.domain.IRepository
-import com.buzbuz.smartautoclicker.core.dumb.domain.DumbRepository
-import com.buzbuz.smartautoclicker.core.common.permissions.PermissionsController
-import com.buzbuz.smartautoclicker.core.common.permissions.model.PermissionAccessibilityService
-import com.buzbuz.smartautoclicker.core.common.permissions.model.PermissionOverlay
-import com.buzbuz.smartautoclicker.core.common.permissions.model.PermissionPostNotification
+import com.buzbuz.smartautoclicker.core.common.accessibility.domain.ScenarioStartOptions
+import com.buzbuz.smartautoclicker.core.domain.SmartRepository
+import com.buzbuz.smartautoclicker.core.dumb.domain.IDumbRepository
+import com.buzbuz.smartautoclicker.core.common.permissions.domain.usecase.RequestServicePermissionsUseCase
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
-import com.buzbuz.smartautoclicker.feature.qstile.domain.QSTileRepository
+import com.buzbuz.smartautoclicker.core.common.qstile.domain.QSTileRepository
+import com.buzbuz.smartautoclicker.core.common.qstile.domain.model.TileBinding
 
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 
 @HiltViewModel
-class QSTileLauncherViewModel @Inject constructor(
+internal class QSTileLauncherViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
     @param:Dispatcher(IO) private val ioDispatcher: CoroutineDispatcher,
     private val qsTileRepository: QSTileRepository,
-    private val permissionController: PermissionsController,
-    private val smartRepository: IRepository,
-    private val dumbRepository: DumbRepository,
+    private val requestServicePermissions: RequestServicePermissionsUseCase,
+    private val smartRepository: SmartRepository,
+    private val dumbRepository: IDumbRepository,
     private val settingsRepository: SettingsRepository,
-    private val appComponentsProvider: AppComponentsProvider,
 ) : ViewModel() {
 
+    private val slot: Int? = savedStateHandle.get<Int>(EXTRA_TILE_SLOT)?.takeIf { it > 0 }
 
-    fun startPermissionFlowIfNeeded(activity: AppCompatActivity, onAllGranted: () -> Unit, onMandatoryDenied: () -> Unit) {
-        permissionController.startPermissionsUiFlow(
+    private val _uiState: MutableStateFlow<QSTileLauncherUiState> = MutableStateFlow(
+        if (slot == null) {
+            Log.e(TAG, "Invalid start parameter, finish activity")
+            QSTileLauncherUiState.Finished
+        } else {
+            Log.i(TAG, "Start scenario from tile $slot...")
+            QSTileLauncherUiState.RequestPermissions
+        }
+    )
+    val uiState: StateFlow<QSTileLauncherUiState> = _uiState.asStateFlow()
+
+    fun startPermissionFlow(activity: ComponentActivity) {
+        requestServicePermissions(
             activity = activity,
-            permissions = listOf(
-                PermissionOverlay(),
-                PermissionAccessibilityService(
-                    componentName = appComponentsProvider.klickrServiceComponentName,
-                    isServiceRunning = { qsTileRepository.isAccessibilityServiceStarted() },
-                ),
-                PermissionPostNotification(optional = true),
-            ),
-            onAllGranted = onAllGranted,
-            onMandatoryDenied = onMandatoryDenied,
+            isServiceRunning = { qsTileRepository.isAccessibilityServiceStarted() },
+            onAllGranted = ::onAllPermissionsGranted,
+            onMandatoryDenied = { _uiState.value = QSTileLauncherUiState.Finished },
         )
     }
 
-    fun startSmartScenario(resultCode: Int, data: Intent, scenarioId: Long) {
-        viewModelScope.launch(ioDispatcher) {
-            val scenario = smartRepository.getScenario(scenarioId) ?: return@launch
-            qsTileRepository.startSmartScenario(resultCode, data, scenario)
+    fun onMediaProjectionRequested() {
+        _uiState.value = QSTileLauncherUiState.WaitingMediaProjection
+    }
+
+    fun onMediaProjectionUnavailable() {
+        _uiState.value = QSTileLauncherUiState.UnsupportedDevice
+    }
+
+    fun onMediaProjectionResult(resultCode: Int, data: Intent?) {
+        if (resultCode != Activity.RESULT_OK || data == null) {
+            _uiState.value = QSTileLauncherUiState.MediaProjectionDenied
+            return
+        }
+
+        viewModelScope.launch {
+            val isStarted = withContext(ioDispatcher) {
+                val binding = getTileBinding()?.takeIf { it.isSmart } ?: return@withContext false
+                val scenario = smartRepository.getScenario(binding.scenarioId) ?: return@withContext false
+                qsTileRepository.startSmartScenario(resultCode, data, scenario, binding.toStartOptions())
+                true
+            }
+            _uiState.value = if (isStarted) QSTileLauncherUiState.ScenarioStarted else QSTileLauncherUiState.Finished
         }
     }
 
-    fun startDumbScenario(scenarioId: Long) {
-        viewModelScope.launch(ioDispatcher) {
-            val scenario = dumbRepository.getDumbScenario(scenarioId) ?: return@launch
-            qsTileRepository.startDumbScenario(scenario)
+    fun onUnsupportedDeviceDialogDismissed() {
+        _uiState.value = QSTileLauncherUiState.Finished
+    }
+
+    private fun onAllPermissionsGranted() {
+        viewModelScope.launch {
+            val binding = withContext(ioDispatcher) { getTileBinding() }
+            if (binding == null) {
+                Log.e(TAG, "Tile $slot is not bound, finish activity")
+                _uiState.value = QSTileLauncherUiState.Finished
+                return@launch
+            }
+
+            if (binding.isSmart) {
+                Log.i(TAG, "All permissions are granted, request media projection")
+                _uiState.value = QSTileLauncherUiState.RequestMediaProjection(
+                    forceEntireScreen = settingsRepository.isEntireScreenCaptureForced(),
+                )
+                return@launch
+            }
+
+            Log.i(TAG, "All permissions are granted, start scenario")
+            val isStarted = withContext(ioDispatcher) {
+                val scenario = dumbRepository.getDumbScenario(binding.scenarioId) ?: return@withContext false
+                qsTileRepository.startDumbScenario(scenario, binding.toStartOptions())
+                true
+            }
+            _uiState.value = if (isStarted) QSTileLauncherUiState.ScenarioStarted else QSTileLauncherUiState.Finished
         }
     }
 
-    fun isEntireScreenCaptureForced(): Boolean =
-        settingsRepository.isEntireScreenCaptureForced()
+    /** Read on each step: the binding may have changed since the tile was clicked. */
+    private suspend fun getTileBinding(): TileBinding? =
+        slot?.let { qsTileRepository.getTileBinding(it) }
+
+    private fun TileBinding.toStartOptions(): ScenarioStartOptions =
+        ScenarioStartOptions(autoStart = autoStart, hideOverlay = autoStart && hideOverlay)
 }
+
+internal const val EXTRA_TILE_SLOT =
+    "com.buzbuz.smartautoclicker.feature.qstile.ui.EXTRA_TILE_SLOT"
+
+private const val TAG = "QSTileLauncherViewModel"

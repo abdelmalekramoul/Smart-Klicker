@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+
+    <string name="activity_scenario_title">Сценарії</string>
+    <string name="activity_settings_title">Налаштування</string>
+    <string name="activity_permissions_title">Дозволи</string>
+    <string name="field_permissions_state_title">Стан дозволів</string>
+    <string name="field_permissions_state_all_granted">Усі надано</string>
+    <plurals name="field_permissions_state_missing">
+        <item quantity="one">Бракує %1$d</item>
+        <item quantity="few">Бракує %1$d</item>
+        <item quantity="many">Бракує %1$d</item>
+        <item quantity="other">Бракує %1$d</item>
+    </plurals>
+    <string name="field_permission_granted">Надано</string>
+    <string name="field_permission_not_granted">Не надано</string>
+    <string name="dialog_title_add_scenario">Новий сценарій</string>
+    <string name="menu_item_title_search">Пошук</string>
+    <string name="menu_item_title_settings">Налаштування</string>
+    <string name="item_scenario_last_used_never">Ніколи не використовувався</string>
+    <plurals name="item_scenario_last_used_minutes">
+        <item quantity="one">%1$d хв тому</item>
+        <item quantity="few">%1$d хв тому</item>
+        <item quantity="many">%1$d хв тому</item>
+        <item quantity="other">%1$d хв тому</item>
+    </plurals>
+    <plurals name="item_scenario_last_used_hours">
+        <item quantity="one">%1$d год тому</item>
+        <item quantity="few">%1$d год тому</item>
+        <item quantity="many">%1$d год тому</item>
+        <item quantity="other">%1$d год тому</item>
+    </plurals>
+    <plurals name="item_scenario_last_used_days">
+        <item quantity="one">%1$d день тому</item>
+        <item quantity="few">%1$d дні тому</item>
+        <item quantity="many">%1$d днів тому</item>
+        <item quantity="other">%1$d дня тому</item>
+    </plurals>
+    <plurals name="item_scenario_last_used_weeks">
+        <item quantity="one">%1$d тиждень тому</item>
+        <item quantity="few">%1$d тижні тому</item>
+        <item quantity="many">%1$d тижнів тому</item>
+        <item quantity="other">%1$d тижня тому</item>
+    </plurals>
+    <plurals name="item_scenario_last_used_months">
+        <item quantity="one">%1$d місяць тому</item>
+        <item quantity="few">%1$d місяці тому</item>
+        <item quantity="many">%1$d місяців тому</item>
+        <item quantity="other">%1$d місяця тому</item>
+    </plurals>
+    <string name="item_scenario_last_used_yesterday">Вчора</string>
+    <string name="item_scenario_last_used_last_week">Минулого тижня</string>
+    <string name="item_scenario_last_used_last_month">Минулого місяця</string>
+    <string name="item_scenario_last_used_over_a_year">Понад рік тому</string>
+    <plurals name="item_scenario_run_count">
+        <item quantity="one">%1$s запуск</item>
+        <item quantity="few">%1$s запуски</item>
+        <item quantity="many">%1$s запусків</item>
+        <item quantity="other">%1$s запуску</item>
+    </plurals>
+    <plurals name="item_scenario_click_count">
+        <item quantity="one">%1$s клік</item>
+        <item quantity="few">%1$s кліки</item>
+        <item quantity="many">%1$s кліків</item>
+        <item quantity="other">%1$s кліка</item>
+    </plurals>
+    <plurals name="item_scenario_swipe_count">
+        <item quantity="one">%1$s свайп</item>
+        <item quantity="few">%1$s свайпи</item>
+        <item quantity="many">%1$s свайпів</item>
+        <item quantity="other">%1$s свайпу</item>
+    </plurals>
+    <plurals name="item_scenario_pause_count">
+        <item quantity="one">%1$s пауза</item>
+        <item quantity="few">%1$s паузи</item>
+        <item quantity="many">%1$s пауз</item>
+        <item quantity="other">%1$s паузи</item>
+    </plurals>
+    <string name="item_scenario_duration_minutes">%1$s хв</string>
+    <string name="item_scenario_duration_hours">%1$s год</string>
+    <string name="item_scenario_duration_hours_minutes">%1$s год %2$s хв</string>
+    <string name="item_desc_dumb_scenario">Звичайний досвід автоклікера.\nПросто розміщуйте натискання та жести на екрані.</string>
+    <string name="item_desc_dumb_scenario_max_duration">Зупинка через %1$s</string>
+    <string name="item_desc_smart_scenario">Використовуйте виявлення зображень для створення складних випадків використання.</string>
+    <string name="item_desc_smart_scenario_pro_mode">Потрібно переглянути рекламу або купити про-режим</string>
+    <string name="message_empty_scenario_list">Створіть свій перший сценарій і почніть автоматизувати завдання на своєму телефоні</string>
+    <string name="message_scenario_smart_empty">Запустіть його, щоб створити першу подію.</string>
+    <string name="message_scenario_dumb_empty">Запустіть його, щоб створити першу дію.</string>
+    <string name="message_delete_scenario">Це видалить %1$s. Ви впевнені?</string>
+    <string name="button_text_create_scenario">Створити сценарій</string>
+    <string name="button_scenario_rename">Нова назва</string>
+    <string name="button_scenario_copy">Копіювати</string>
+    <string name="button_scenario_tile">Плитка</string>
+    <string name="button_scenario_delete">Видалити</string>
+    <string name="content_desc_start_scenario">Запустити %1$s</string>
+    <string name="content_desc_show_scenario_details">Показати деталі</string>
+    <string name="content_desc_hide_scenario_details">Сховати деталі</string>
+    <string name="content_desc_add_scenario">Створити новий сценарій</string>
+    <string name="default_scenario_name">Назва за замовчуванням</string>
+    <string name="field_show_scenario_filters_ui_title">Показувати фільтри сценаріїв</string>
+    <string name="field_show_scenario_filters_ui_desc">Відображати або приховувати фільтри на екрані списку сценаріїв.</string>
+    <string name="field_legacy_action_ui_title">Застарілий інтерфейс дій</string>
+    <string name="field_legacy_action_ui_desc">Змінити відображення дії списком. Корисно для складних сценаріїв.</string>
+    <string name="field_legacy_notification_ui_title">Застарілий інтерфейс сповіщень</string>
+    <string name="field_legacy_notification_ui_desc">Використовувати системні кнопки замість іконних кнопок у сповіщенні.</string>
+    <string name="field_force_entire_screen_title">Примусово весь екран</string>
+    <string name="field_force_entire_screen_desc">Примусити селектор захоплення екрана до \"Весь екран\". Може не працювати в залежності від вашого пристрою</string>
+    <string name="field_show_on_lock_screen_title">Показувати на екрані блокування</string>
+    <string name="field_show_on_lock_screen_desc">Залишати плаваюче меню видимим, коли пристрій заблоковано.</string>
+    <string name="field_input_block_workaround_title">Розблокувати сенсорний екран</string>
+    <string name="field_input_block_workaround_desc">На пристроях Pixel з Android 15 використання автоклікера може заблокувати сенсорний екран.\nЩоб розблокувати його, потрібно доторкнутися до екрана кількома пальцями одночасно. Це налаштування намагається імітувати це кожні 10 секунд.</string>
+    <string name="field_privacy">Налаштування приватності</string>
+    <string name="field_troubleshooting">Усунення несправностей</string>
+    <string name="field_app_version">Версія застосунку</string>
+    <string name="list_header_settings_permissions">Дозволи</string>
+    <string name="list_header_settings_ui">Інтерфейс</string>
+    <string name="list_header_settings_app">Застосунок</string>
+    <string name="dialog_title_backup">Резервна копія</string>
+    <string name="dialog_title_delete_scenario">Видалити сценарій</string>
+    <string name="dialog_title_copy_scenario">Копіювати сценарій</string>
+    <string name="dialog_title_rename_scenario">Перейменувати сценарій</string>
+    <string name="dialog_condition_migration_title">Міграція</string>
+    <string name="message_condition_migration_desc">Формат зображень Klick\'r змінився, і ваш сценарій потрібно оновити. Це може зайняти кілька хвилин, залежно від кількості умов, які потрібно перенести.</string>
+    <plurals name="message_condition_migration_count">
+        <item quantity="one">%1$d Умови зображення для міграції.</item>
+        <item quantity="few">%1$d Умови зображення для міграції.</item>
+        <item quantity="many">%1$d Умови зображення для міграції.</item>
+        <item quantity="other">%1$d Умови зображення для міграції.</item>
+    </plurals>
+    <string name="message_condition_migration_success">Всі умови зображення перенесені.</string>
+    <string name="message_condition_migration_error">Деякі умови не вдалося перенести. Перевірте свої сценарії.</string>
+    <string name="button_condition_migration_start">Мігрувати</string>
+    <string name="button_condition_migration_running">Міграція</string>
+    <string name="button_condition_migration_finished">Добре</string>
+    <string name="content_desc_tile_slot">Плитка швидких налаштувань %1$d</string>
+
+    <!-- Overlay scenario picker -->
+    <string name="search_hint_scenario_picker">Пошук сценаріїв</string>
+    <string name="content_desc_pick_scenario">Вибрати %1$s</string>
+    <string name="content_desc_current_scenario">Поточний сценарій</string>
+
+</resources>

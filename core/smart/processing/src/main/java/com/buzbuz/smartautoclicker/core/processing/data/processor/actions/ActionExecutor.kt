@@ -18,6 +18,8 @@ package com.buzbuz.smartautoclicker.core.processing.data.processor.actions
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent as AndroidIntent
+import android.os.Build
+import android.util.Log
 
 import com.buzbuz.smartautoclicker.core.common.actions.AndroidActionExecutor
 import com.buzbuz.smartautoclicker.core.common.actions.gesture.builder.AndroidGestureBuilder
@@ -26,6 +28,8 @@ import com.buzbuz.smartautoclicker.core.common.actions.model.ActionNotificationR
 import com.buzbuz.smartautoclicker.core.common.actions.text.findCounterReferences
 import com.buzbuz.smartautoclicker.core.common.actions.text.replaceCounterReferences
 import com.buzbuz.smartautoclicker.core.common.actions.utils.getPauseDurationMs
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyApp
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyRepository
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.action.Intent
 import com.buzbuz.smartautoclicker.core.domain.model.action.Click
@@ -39,6 +43,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.action.Notification
 import com.buzbuz.smartautoclicker.core.domain.model.action.SetText
 import com.buzbuz.smartautoclicker.core.domain.model.action.SystemAction
 import com.buzbuz.smartautoclicker.core.domain.model.action.intent.putDomainExtra
+import com.buzbuz.smartautoclicker.core.domain.model.action.toggleevent.ToggleTarget
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
 import com.buzbuz.smartautoclicker.core.processing.data.processor.ConditionsResults
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.ProcessingState
@@ -54,12 +59,14 @@ import kotlin.time.Duration.Companion.milliseconds
  *
  * @param androidExecutor the executor for the actions requiring an interaction with Android.
  * @param processingState the state of the current processing (counters, enabled events...).
+ * @param thirdPartyRepository provides the access to the third party apps.
  * @param randomize true to randomize the actions values a bit (positions, timers...), false to be precise.
  * @param currentTimeMs provides the current time in milliseconds, used to time the [Hold.ForDuration].
  */
 internal class ActionExecutor(
     private val androidExecutor: AndroidActionExecutor,
     private val processingState: ProcessingState,
+    private val thirdPartyRepository: ThirdPartyRepository,
     randomize: Boolean,
     private val unblockWorkaroundEnabled: Boolean = false,
     private val currentTimeMs: () -> Long = System::currentTimeMillis,
@@ -70,7 +77,7 @@ internal class ActionExecutor(
     private val random: Random? =
         if (randomize) Random(System.currentTimeMillis()) else null
 
-    private val gestureBuilder: AndroidGestureBuilder = AndroidGestureBuilder.createNewBuilder(random)
+    private val gestureBuilder: AndroidGestureBuilder = AndroidGestureBuilder(random)
     private val fingerResolver: FingerResolver = FingerResolver(processingState, gestureBuilder)
 
 
@@ -109,7 +116,7 @@ internal class ActionExecutor(
                 is Pause -> executePause(action, onHoldDurationElapsed)
                 is Intent -> executeIntent(action)
                 is ToggleEvent -> executeToggleEvent(action)
-                is ChangeCounter -> executeChangeCounter(action, results)
+                is ChangeCounter -> executeChangeCounter(event, action, results)
                 is Notification -> executeNotification(event, action)
                 is SystemAction -> executeSystemAction(action)
                 is SetText -> executeSetText(action)
@@ -173,8 +180,10 @@ internal class ActionExecutor(
 
     private suspend fun executeGesture(event: Event, gesture: Gesture, results: ConditionsResults?) {
         // Only the first finger of a gesture can be held
-        val hold = (gesture.fingers.firstOrNull()?.motions?.lastOrNull() as? GestureFingerMotion.Release)?.hold
-            ?: Hold.None
+        val hold =
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) Hold.None
+            else (gesture.fingers.firstOrNull()?.motions?.lastOrNull() as? GestureFingerMotion.Release)?.hold
+                ?: Hold.None
 
         dispatchResolvedFingers(
             fingers = fingerResolver.resolve(gesture, event, results),
@@ -239,18 +248,12 @@ internal class ActionExecutor(
      * @param intent the intent to be executed.
      */
     private suspend fun executeIntent(intent: Intent) {
-        val androidIntent = AndroidIntent().apply {
-            action = intent.intentAction!!
-            flags = intent.flags!!
+        val app = intent.target.app
+        val androidIntent =
+            if (app != null) createThirdPartyAppIntent(intent, app) ?: return
+            else createAndroidIntent(intent)
 
-            intent.componentName?.let {
-                component = intent.componentName
-            }
-
-            intent.extras?.forEach { putDomainExtra(it) }
-        }
-
-        if (intent.isBroadcast) {
+        if (intent.isBroadcast || app != null) {
             withContext(Dispatchers.Main) {
                 androidExecutor.sendBroadcast(androidIntent)
             }
@@ -263,11 +266,45 @@ internal class ActionExecutor(
         }
     }
 
+    private fun createAndroidIntent(intent: Intent): AndroidIntent =
+        AndroidIntent().apply {
+            action = intent.intentAction!!
+            flags = intent.flags!!
+
+            intent.componentName?.let {
+                component = intent.componentName
+            }
+
+            intent.extras?.forEach { putDomainExtra(it) }
+        }
+
+    /** @return the intent sending the message to the third party app, null if this message can't be sent. */
+    private fun createThirdPartyAppIntent(intent: Intent, app: ThirdPartyApp): AndroidIntent? {
+        val connector = thirdPartyRepository.getConnector(app)
+
+        val message = intent.appMessage?.takeIf(connector::isValidForSending)
+        if (message == null) {
+            Log.w(TAG, "Invalid message, ignoring intent ${intent.id}")
+            return null
+        }
+
+        val extras = buildMap<String, Any> {
+            intent.extras?.forEach { extra ->
+                val key = extra.key ?: return@forEach
+                val value = extra.value ?: return@forEach
+                put(key, value)
+            }
+        }
+
+        return connector.createIntent(message, extras)
+    }
+
     /**
      * Execute the provided toggle event.
      * @param toggleEvent the toggleEvent to be executed.
      */
     private fun executeToggleEvent(toggleEvent: ToggleEvent) {
+        // Toggle All
         if (toggleEvent.toggleAll) {
             when (toggleEvent.toggleAllType) {
                 ToggleEvent.ToggleType.ENABLE -> processingState.enableAll()
@@ -280,10 +317,20 @@ internal class ActionExecutor(
         }
 
         toggleEvent.eventToggles.forEach { eventToggle ->
-            when (eventToggle.toggleType) {
-                ToggleEvent.ToggleType.ENABLE -> processingState.enableEvent(eventToggle.targetEventId!!.databaseId)
-                ToggleEvent.ToggleType.DISABLE -> processingState.disableEvent(eventToggle.targetEventId!!.databaseId)
-                ToggleEvent.ToggleType.TOGGLE -> processingState.toggleEvent(eventToggle.targetEventId!!.databaseId)
+            val targetId = eventToggle.toggleTargetId ?: return@forEach
+
+            when (eventToggle.toggleTarget) {
+                ToggleTarget.EVENT -> when (eventToggle.toggleType) {
+                    ToggleEvent.ToggleType.ENABLE -> processingState.enableEvent(targetId)
+                    ToggleEvent.ToggleType.DISABLE -> processingState.disableEvent(targetId)
+                    ToggleEvent.ToggleType.TOGGLE -> processingState.toggleEvent(targetId)
+                }
+
+                ToggleTarget.EVENT_GROUP -> when (eventToggle.toggleType) {
+                    ToggleEvent.ToggleType.ENABLE -> processingState.enableGroup(targetId)
+                    ToggleEvent.ToggleType.DISABLE -> processingState.disableGroup(targetId)
+                    ToggleEvent.ToggleType.TOGGLE -> processingState.toggleGroup(targetId)
+                }
             }
         }
     }
@@ -291,19 +338,21 @@ internal class ActionExecutor(
     /**
      * Execute the provided change counter.
      *
-     * A [CounterOperationValue.Condition] referencing a condition that has not been detected (possible with the OR
-     * operator) leaves the counter untouched.
+     * A [CounterOperationValue.Condition] targeting a condition that has not been evaluated or not detected (or, for
+     * the first detected condition, with no targetable condition of the [event] detected) leaves the counter
+     * untouched.
      *
+     * @param event the event owning the action, providing the conditions targeted by a condition operand.
      * @param changeCounter the changeCounter action to be executed.
      * @param results the results of the conditions detection for this event, if any.
      */
-    private fun executeChangeCounter(changeCounter: ChangeCounter, results: ConditionsResults?) {
+    private fun executeChangeCounter(event: Event, changeCounter: ChangeCounter, results: ConditionsResults?) {
         val oldValue = processingState.getCounterValue(changeCounter.counterName) ?: return
 
         val operandValue = when (val operationValue = changeCounter.operationValue) {
             is CounterOperationValue.Counter -> processingState.getCounterValue(operationValue.counterName) ?: 0.0
             is CounterOperationValue.Number -> operationValue.value
-            is CounterOperationValue.Condition -> results?.getDetectedConditionCoordinate(operationValue) ?: return
+            is CounterOperationValue.Condition -> results?.getDetectedConditionCoordinate(operationValue, event.conditions) ?: return
         }
 
         processingState.setCounterValue(
@@ -327,10 +376,10 @@ internal class ActionExecutor(
 
         androidExecutor.postNotification(
             ActionNotificationRequest(
-                actionId = notification.id.databaseId,
+                actionId = notification.id.validId,
                 title = notification.name ?: "Klick'r",
                 message = notification.messageText.replaceCounterReferences(counters),
-                eventId = event.id.databaseId,
+                eventId = event.id.validId,
                 groupName = event.name,
                 importance = notification.channelImportance,
             )
@@ -367,6 +416,8 @@ internal class ActionExecutor(
     }
 }
 
+/** Tag for logs. */
+private const val TAG = "ActionExecutor"
 /** Waiting delay after a start activity to avoid overflowing the system. */
 private const val INTENT_START_ACTIVITY_DELAY = 1000L
 /** Waiting delay after a broadcast to avoid overflowing the system. */

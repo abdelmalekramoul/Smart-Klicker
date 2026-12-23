@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright (C) 2026 Kevin Buzeau
+*
+* This program is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* This program is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<resources>
+    <!-- View counterpart of DarkColorScheme in ColorSchemes.kt, which is the source of truth. -->
+    <color name="ds_primary">#75D1FF</color>
+    <color name="ds_on_primary">#003548</color>
+    <color name="ds_on_primary_container">#C2E8FF</color>
+    <color name="ds_secondary_container">#364954</color>
+    <color name="ds_on_secondary_container">#D1E5F3</color>
+    <color name="ds_error_container">#93000A</color>
+    <color name="ds_on_error_container">#FFDAD6</color>
+    <color name="ds_background">#191C1E</color>
+    <color name="ds_on_surface">#E1E2E5</color>
+    <color name="ds_on_surface_variant">#C0C7CD</color>
+    <color name="ds_outline">#8A9297</color>
+</resources>

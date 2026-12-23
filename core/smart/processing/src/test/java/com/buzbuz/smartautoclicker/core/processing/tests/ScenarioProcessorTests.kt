@@ -16,10 +16,14 @@
  */
 package com.buzbuz.smartautoclicker.core.processing.tests
 
+import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Rect
 import android.os.Build
+import android.os.Looper
 
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
 import com.buzbuz.smartautoclicker.core.detection.DetectionResult
@@ -46,8 +50,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.counter.ComparisonOperation
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.core.processing.data.processor.ScenarioProcessor
 import com.buzbuz.smartautoclicker.core.processing.data.processor.actions.GestureHold
 import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScreenConditionScalingInfo
@@ -58,9 +61,12 @@ import com.buzbuz.smartautoclicker.core.processing.shadows.ShadowBitmapCreator
 import com.buzbuz.smartautoclicker.core.processing.tests.processor.gesture.FingerResolverTestData.newFinger
 import com.buzbuz.smartautoclicker.core.processing.tests.processor.gesture.FingerResolverTestData.newGesture
 import com.buzbuz.smartautoclicker.core.processing.tests.processor.gesture.FingerResolverTestData.press
+import com.buzbuz.smartautoclicker.core.processing.utils.ProcessingData.newBroadcastCondition
 import com.buzbuz.smartautoclicker.core.processing.utils.ProcessingData.newCondition
 import com.buzbuz.smartautoclicker.core.processing.utils.ProcessingData.newEvent
 import com.buzbuz.smartautoclicker.core.processing.utils.anyNotNull
+import com.buzbuz.smartautoclicker.core.processing.utils.toTestEventGroups
+import com.buzbuz.smartautoclicker.core.processing.utils.TestThirdPartyRepository
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -87,10 +93,12 @@ import org.mockito.Mockito.verify
 import org.mockito.Mockito.verifyNoInteractions
 import org.mockito.Mockito.verifyNoMoreInteractions
 import org.mockito.MockitoAnnotations
+import org.mockito.kotlin.argThat
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.inOrder
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.mockito.Mockito.`when` as mockWhen
 
@@ -118,6 +126,7 @@ class ScenarioProcessorTests {
         private val TEST_DETECTION_KO = DetectionResult(false)
 
         private const val TEST_COOLDOWN_MS = 60_000L
+        private const val TEST_BROADCAST_ACTION = "com.test.ACTION"
 
         private fun newDefaultClickAction(duration: Long = 1) =
             Click(
@@ -169,7 +178,8 @@ class ScenarioProcessorTests {
 
         val pass = if (isDetected) TEST_DETECTION_OK else TEST_DETECTION_KO
         mockWhen(mockImageDetector.detectImage(eq(conditionBitmap), anyInt(),anyInt(), anyNotNull(), anyInt())).thenReturn(pass)
-        mockWhen(mockScalingManager.getScreenConditionScalingInfo(condition))
+        // Matched by path: the event built from this condition can change its link, and thus its equality
+        mockWhen(mockScalingManager.getScreenConditionScalingInfo(argThat { (this as? ScreenCondition.Image)?.path == path }))
             .thenReturn(ScreenConditionScalingInfo.Image(condition, area, area))
 
         condition
@@ -195,8 +205,8 @@ class ScenarioProcessorTests {
 
     /** @return a new SceanarioProcessor with all necessary mocks. */
     private fun createNewScenarioProcessor(
-        events: List<ScreenEvent>,
-        triggerEvent: List<TriggerEvent>,
+        events: List<Event>,
+        triggerEvent: List<Event>,
         counters: List<Counter> = emptyList(),
     ) : ScenarioProcessor {
         val processor = ScenarioProcessor(
@@ -204,11 +214,11 @@ class ScenarioProcessorTests {
             imageDetector = mockImageDetector,
             scalingManager = mockScalingManager,
             randomize = false,
-            screenEvents = events,
-            triggerEvents = triggerEvent,
+            eventGroups = (triggerEvent + events).toTestEventGroups(),
             counters = counters,
             bitmapSupplier = mockBitmapSupplier::getBitmap,
             androidExecutor = mockAndroidExecutor,
+            thirdPartyRepository = TestThirdPartyRepository,
             currentTimeMs = { currentTimeMs() },
             onStopRequested = mockEndListener::onStopRequested,
             progressListener = mockProgressListener,
@@ -1370,11 +1380,14 @@ class ScenarioProcessorTests {
     @Test
     fun heldTriggerEvent_pointerLiftedByUser_isUnderInterruptionCooldown() = runTest {
         val counterName = "counter"
-        val triggerEvent = TriggerEvent(
+        val triggerEvent = Event(
             id = Identifier(databaseId = 10L),
-            scenarioId = Identifier(databaseId = 1L),
+            groupId = Identifier(databaseId = 1L),
             name = "Trigger",
-            conditionOperator = AND,
+            enabledOnStart = true,
+            executionFlow = EventExecutionFlow.BREAK_FRAME,
+            cooldownMs = 0L,
+            priority = 0,
             actions = listOf(newHoldGestureAction()),
             conditions = listOf(
                 TriggerCondition.OnCounterCountReached(
@@ -1384,6 +1397,7 @@ class ScenarioProcessorTests {
                     counterName = counterName,
                     comparisonOperation = ComparisonOperation.EQUALS,
                     counterValue = CounterOperationValue.Number(1.0),
+                    priority = 0,
                 )
             ),
         )
@@ -1456,7 +1470,7 @@ class ScenarioProcessorTests {
         scenarioProcessor.process(mockScreenBitmap)
         Assert.assertEquals("Event1 should hold the pointer", event1, heldEvent())
 
-        scenarioProcessor.processingState.disableEvent(event1.id.databaseId)
+        scenarioProcessor.processingState.disableEvent(event1.id)
         scenarioProcessor.process(mockScreenBitmap)
 
         // Only checked right before the release, the disabled event is not verified as a still held one
@@ -1541,13 +1555,41 @@ class ScenarioProcessorTests {
     }
 
     @Test
+    fun heldEvent_breakGroup_skipsItsGroupOnlyWhenExecuted() = runTest {
+        val condition = createHeldTestCondition(isDetected = true)
+        val event1 = newEvent(id = 1L, conditions = listOf(condition), actions = listOf(newHoldGestureAction()))
+            .copy(executionFlow = EventExecutionFlow.BREAK_GROUP)
+        val event2 = newEvent(id = 2L, conditions = listOf(condition), actions = listOf(newDefaultClickAction()))
+        val event3 = newEvent(id = 3L, conditions = listOf(condition), actions = listOf(newDefaultClickAction()))
+            .copy(groupId = Identifier(databaseId = 2L))
+
+        scenarioProcessor = createNewScenarioProcessor(listOf(event1, event2, event3), emptyList())
+
+        // Event1 holds and skips the rest of its group, event3 in the next group is executed
+        scenarioProcessor.process(mockScreenBitmap)
+        assertEventExecuted(event1, 1)
+        assertEventExecuted(event2, 0)
+        assertEventExecuted(event3, 1)
+
+        // Event1 is held and thus not executed: it doesn't skip its group, and event2 breaks the frame
+        scenarioProcessor.process(mockScreenBitmap)
+        assertEventExecuted(event1, 1)
+        assertEventExecuted(event2, 1)
+        assertEventExecuted(event3, 1)
+        Assert.assertEquals("Event1 should still hold the pointer", event1, heldEvent())
+    }
+
+    @Test
     fun heldTriggerEvent_releasedWhenConditionsUnfulfilled() = runTest {
         val counterName = "counter"
-        val triggerEvent = TriggerEvent(
+        val triggerEvent = Event(
             id = Identifier(databaseId = 10L),
-            scenarioId = Identifier(databaseId = 1L),
+            groupId = Identifier(databaseId = 1L),
             name = "Trigger",
-            conditionOperator = AND,
+            enabledOnStart = true,
+            executionFlow = EventExecutionFlow.BREAK_FRAME,
+            cooldownMs = 0L,
+            priority = 0,
             actions = listOf(newHoldGestureAction()),
             conditions = listOf(
                 TriggerCondition.OnCounterCountReached(
@@ -1557,6 +1599,7 @@ class ScenarioProcessorTests {
                     counterName = counterName,
                     comparisonOperation = ComparisonOperation.EQUALS,
                     counterValue = CounterOperationValue.Number(1.0),
+                    priority = 0,
                 )
             ),
         )
@@ -1680,11 +1723,14 @@ class ScenarioProcessorTests {
     @Test
     fun heldTriggerEvent_conditionsUnfulfilled_notifiesReleasedCheck() = runTest {
         val counterName = "counter"
-        val triggerEvent = TriggerEvent(
+        val triggerEvent = Event(
             id = Identifier(databaseId = 10L),
-            scenarioId = Identifier(databaseId = 1L),
+            groupId = Identifier(databaseId = 1L),
             name = "Trigger",
-            conditionOperator = AND,
+            enabledOnStart = true,
+            executionFlow = EventExecutionFlow.BREAK_FRAME,
+            cooldownMs = 0L,
+            priority = 0,
             actions = listOf(newHoldGestureAction()),
             conditions = listOf(
                 TriggerCondition.OnCounterCountReached(
@@ -1694,6 +1740,7 @@ class ScenarioProcessorTests {
                     counterName = counterName,
                     comparisonOperation = ComparisonOperation.EQUALS,
                     counterValue = CounterOperationValue.Number(1.0),
+                    priority = 0,
                 )
             ),
         )
@@ -1745,7 +1792,7 @@ class ScenarioProcessorTests {
 
         scenarioProcessor = createNewScenarioProcessor(listOf(event1, event2), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
-        scenarioProcessor.processingState.disableEvent(event1.id.databaseId)
+        scenarioProcessor.processingState.disableEvent(event1.id)
         scenarioProcessor.process(mockScreenBitmap)
 
         verify(mockProgressListener).onHeldEventReleased(event1, HoldReleaseReason.EventDisabled)
@@ -1987,5 +2034,217 @@ class ScenarioProcessorTests {
         }
         Assert.assertNull("The click should not carry the released pointer", gestureCaptor.lastValue.heldPointer)
         verify(mockProgressListener).onHeldEventReleased(event, HoldReleaseReason.DurationElapsed)
+    }
+
+    private val context: Context = ApplicationProvider.getApplicationContext()
+
+    private fun startBroadcastScenario(vararg events: Event) {
+        scenarioProcessor = createNewScenarioProcessor(events.toList(), emptyList())
+        scenarioProcessor.onScenarioStart(context)
+    }
+
+    private fun sendTestBroadcast() {
+        context.sendBroadcast(Intent(TEST_BROADCAST_ACTION))
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    private fun assertEventExecuted(event: Event, count: Int) {
+        verify(mockProgressListener, times(count)).onEventActionsExecuted(eq(event), anyNotNull())
+    }
+
+    @Test
+    fun broadcast_receivedBetweenTwoFrames_executedOnce() = runTest {
+        val event = newEvent().copy(conditions = listOf(newBroadcastCondition(11L, TEST_BROADCAST_ACTION)))
+        startBroadcastScenario(event)
+        scenarioProcessor.process(mockScreenBitmap)
+        assertEventExecuted(event, 0)
+
+        sendTestBroadcast()
+        scenarioProcessor.process(mockScreenBitmap)
+        assertEventExecuted(event, 1)
+
+        scenarioProcessor.process(mockScreenBitmap)
+        assertEventExecuted(event, 1)
+
+        sendTestBroadcast()
+        scenarioProcessor.process(mockScreenBitmap)
+        assertEventExecuted(event, 2)
+    }
+
+    @Test
+    fun broadcast_notCleared_executedUntilEventDisabled() = runTest {
+        val event = newEvent(id = 1L).copy(
+            conditions = listOf(newBroadcastCondition(11L, TEST_BROADCAST_ACTION, clearWhenVerified = false)),
+        )
+        val otherEvent = newEvent(id = 2L).copy(
+            conditions = listOf(newBroadcastCondition(21L, "other")),
+        )
+        startBroadcastScenario(event, otherEvent)
+
+        sendTestBroadcast()
+        scenarioProcessor.process(mockScreenBitmap)
+        scenarioProcessor.process(mockScreenBitmap)
+        assertEventExecuted(event, 2)
+
+        scenarioProcessor.processingState.disableEvent(event.id)
+        scenarioProcessor.processingState.enableEvent(event.id)
+        scenarioProcessor.process(mockScreenBitmap)
+        assertEventExecuted(event, 2)
+    }
+
+    @Test
+    fun broadcast_severalEventsOnSameAction_allExecuted() = runTest {
+        // Event1 stops the frame, event2 is only verified on the next one
+        val event1 = newEvent(id = 1L).copy(conditions = listOf(newBroadcastCondition(11L, TEST_BROADCAST_ACTION)))
+        val event2 = newEvent(id = 2L).copy(conditions = listOf(newBroadcastCondition(21L, TEST_BROADCAST_ACTION)))
+        startBroadcastScenario(event1, event2)
+
+        sendTestBroadcast()
+        scenarioProcessor.process(mockScreenBitmap)
+        assertEventExecuted(event1, 1)
+        assertEventExecuted(event2, 0)
+
+        scenarioProcessor.process(mockScreenBitmap)
+        assertEventExecuted(event1, 1)
+        assertEventExecuted(event2, 1)
+    }
+
+    @Test
+    fun broadcast_afterUndetectedImage_staysPending() = runTest {
+        val event = newEvent().copy(
+            conditions = listOf(
+                createHeldTestCondition(isDetected = false),
+                newBroadcastCondition(11L, TEST_BROADCAST_ACTION),
+            ),
+        )
+        startBroadcastScenario(event)
+
+        sendTestBroadcast()
+        scenarioProcessor.process(mockScreenBitmap)
+        assertEventExecuted(event, 0)
+
+        mockImageDetection(isDetected = true)
+        scenarioProcessor.process(mockScreenBitmap)
+        assertEventExecuted(event, 1)
+    }
+
+    @Test
+    fun broadcast_beforeUndetectedImage_isConsumed() = runTest {
+        val event = newEvent().copy(
+            conditions = listOf(
+                newBroadcastCondition(11L, TEST_BROADCAST_ACTION),
+                createHeldTestCondition(isDetected = false),
+            ),
+        )
+        startBroadcastScenario(event)
+
+        sendTestBroadcast()
+        scenarioProcessor.process(mockScreenBitmap)
+        mockImageDetection(isDetected = true)
+        scenarioProcessor.process(mockScreenBitmap)
+
+        assertEventExecuted(event, 0)
+    }
+
+    @Test
+    fun broadcast_notCleared_beforeUndetectedImage_waitsForTheImage() = runTest {
+        val event = newEvent().copy(
+            conditions = listOf(
+                newBroadcastCondition(11L, TEST_BROADCAST_ACTION, clearWhenVerified = false),
+                createHeldTestCondition(isDetected = false),
+            ),
+        )
+        startBroadcastScenario(event)
+
+        sendTestBroadcast()
+        scenarioProcessor.process(mockScreenBitmap)
+        assertEventExecuted(event, 0)
+
+        mockImageDetection(isDetected = true)
+        scenarioProcessor.process(mockScreenBitmap)
+        assertEventExecuted(event, 1)
+    }
+
+    @Test
+    fun broadcast_receivedDuringCooldown_executedAfterIt() = runTest {
+        val event = newEvent().copy(conditions = listOf(newBroadcastCondition(11L, TEST_BROADCAST_ACTION)))
+        startBroadcastScenario(event)
+        scenarioProcessor.processingState.startCooldownIfNeeded(event, System.currentTimeMillis(), TEST_COOLDOWN_MS)
+
+        sendTestBroadcast()
+        scenarioProcessor.process(mockScreenBitmap)
+        assertEventExecuted(event, 0)
+
+        scenarioProcessor.processingState.removeCooldown(event)
+        scenarioProcessor.process(mockScreenBitmap)
+        assertEventExecuted(event, 1)
+    }
+
+    @Test
+    fun broadcast_receivedWhileEventDisabled_notExecuted() = runTest {
+        val event = newEvent(id = 1L, enableOnStart = false).copy(
+            conditions = listOf(newBroadcastCondition(11L, TEST_BROADCAST_ACTION)),
+        )
+        val otherEvent = newEvent(id = 2L).copy(
+            conditions = listOf(newBroadcastCondition(21L, "other")),
+        )
+        startBroadcastScenario(event, otherEvent)
+
+        sendTestBroadcast()
+        scenarioProcessor.process(mockScreenBitmap)
+        scenarioProcessor.processingState.enableEvent(event.id)
+        scenarioProcessor.process(mockScreenBitmap)
+
+        assertEventExecuted(event, 0)
+    }
+
+    @Test
+    fun broadcast_heldUntilUnfulfilled_releasedOnNextFrame() = runTest {
+        val event = newEvent(actions = listOf(newHoldGestureAction())).copy(
+            conditions = listOf(newBroadcastCondition(11L, TEST_BROADCAST_ACTION)),
+        )
+        startBroadcastScenario(event)
+
+        sendTestBroadcast()
+        scenarioProcessor.process(mockScreenBitmap)
+        Assert.assertEquals("The event should hold the pointer", event, heldEvent())
+
+        scenarioProcessor.process(mockScreenBitmap)
+        verify(mockProgressListener).onHeldEventReleased(event, HoldReleaseReason.Unfulfilled)
+        Assert.assertNull("The pointer should have been released", heldPointer)
+        assertEventExecuted(event, 1)
+    }
+
+    @Test
+    fun broadcast_notCleared_heldUntilUnfulfilled_staysHeld() = runTest {
+        val event = newEvent(actions = listOf(newHoldGestureAction())).copy(
+            conditions = listOf(newBroadcastCondition(11L, TEST_BROADCAST_ACTION, clearWhenVerified = false)),
+        )
+        startBroadcastScenario(event)
+
+        sendTestBroadcast()
+        scenarioProcessor.process(mockScreenBitmap)
+        scenarioProcessor.process(mockScreenBitmap)
+
+        verify(mockAndroidExecutor, never()).releaseHeldPointer()
+        Assert.assertEquals("The event should still hold the pointer", event, heldEvent())
+    }
+
+    @Test
+    fun broadcast_scenarioEnded_notReceivedAnymore() = runTest {
+        val condition = newBroadcastCondition(11L, TEST_BROADCAST_ACTION)
+        startBroadcastScenario(newEvent().copy(conditions = listOf(condition)))
+        sendTestBroadcast()
+
+        scenarioProcessor.onScenarioEnd()
+        Assert.assertFalse(scenarioProcessor.processingState.isBroadcastReceived(condition.id))
+
+        sendTestBroadcast()
+        Assert.assertFalse(scenarioProcessor.processingState.isBroadcastReceived(condition.id))
+    }
+
+    private fun mockImageDetection(isDetected: Boolean) {
+        mockWhen(mockImageDetector.detectImage(anyNotNull(), anyInt(), anyInt(), anyNotNull(), anyInt()))
+            .thenReturn(if (isDetected) TEST_DETECTION_OK else TEST_DETECTION_KO)
     }
 }

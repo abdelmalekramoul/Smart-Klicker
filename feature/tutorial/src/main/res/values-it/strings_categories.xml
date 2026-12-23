@@ -24,18 +24,11 @@
 
     <string name="tutorial_category_basics_name">Le basi di uno Scenario</string>
     <string name="tutorial_category_basics_desc_short">Impara a usare ogni elemento di uno Scenario</string>
-    <string name="tutorial_category_basics_desc_long">Uno Scenario è l\'elemento radice del tuo script di automazione.
-        Contiene un elenco di Eventi dello schermo e un elenco di Eventi di attivazione. Un Evento è un elenco di
-        Condizioni da soddisfare per eseguire un elenco di Azioni.\n\n Impara qui a usare ogni elemento di uno
-        Scenario.</string>
+    <string name="tutorial_category_basics_desc_long">Uno Scenario è l\'elemento radice del tuo script di automazione. Contiene un elenco di Eventi eseguiti in ciclo a ogni fotogramma visualizzato dallo schermo del tuo dispositivo.\nUn Evento è un elenco di Condizioni (se) da soddisfare per eseguire un elenco di Azioni (allora).\n\n Impara qui a usare ogni elemento di uno Scenario.</string>
 
-    <string name="tutorial_category_screen_condition_name">Condizioni dello schermo</string>
-    <string name="tutorial_category_screen_condition_desc_short">Verifica cosa è visualizzato sullo schermo</string>
-    <string name="tutorial_category_screen_condition_desc_long">Una Condizione dello schermo è la parte «quando» del tuo
-        Evento dello schermo: quando le Condizioni dello schermo di un Evento sono soddisfatte, le sue Azioni vengono
-        eseguite. Perché una Condizione dello schermo sia soddisfatta, il contenuto dello schermo deve corrispondere a
-        un colore, un\'immagine, un testo o un numero.\n\n Impara qui a usarle con casi d\'uso interattivi
-        semplici.</string>
+    <string name="tutorial_category_screen_condition_name">Condizioni</string>
+    <string name="tutorial_category_screen_condition_desc_short">Cosa deve essere soddisfatto per eseguire un\'Azione.</string>
+    <string name="tutorial_category_screen_condition_desc_long">Una Condizione è la parte «se» del tuo Evento: quando le Condizioni di un Evento sono soddisfatte, le sue Azioni vengono eseguite.\nUna Condizione può basarsi sul contenuto dello schermo (immagine, colore, testo…) o su elementi non visivi come un timer o una variabile.\n\n Impara qui a usarle con casi d\'uso interattivi semplici.</string>
 
     <string name="tutorial_category_color_condition_name">Condizioni di colore</string>
     <string name="tutorial_category_color_condition_desc_short">Verifica se un colore specifico è visualizzato</string>
@@ -72,10 +65,11 @@
 
     <string name="tutorial_category_combine_conditions_name">Combinare le condizioni</string>
     <string name="tutorial_category_combine_conditions_desc_short">Attiva eventi usando più condizioni insieme</string>
-    <string name="tutorial_category_combine_conditions_desc_long">Ogni Evento ha un operatore di condizione: E
-        richiede che tutte le condizioni siano soddisfatte, mentre O ne richiede almeno una. Combinare tipi di
-        condizioni e operatori ti permette di gestire scenari complessi.\n\n Impara qui a combinare le condizioni in
-        modo efficace.</string>
+    <string name="tutorial_category_combine_conditions_desc_long">Tra ogni condizione è disponibile un operatore
+        booleano che descrive come deve essere interpretata la lista delle condizioni. Questo operatore può assumere due
+        valori: AND richiede che entrambe le condizioni siano soddisfatte, mentre OR ne richiede almeno una. Combinare
+        tipi di condizioni e operatori ti permette di gestire scenari complessi.\n\n Impara qui a combinare le
+        condizioni in modo efficace.</string>
 
     <string name="tutorial_category_combine_event_name">Combinare gli Eventi</string>
     <string name="tutorial_category_combine_event_desc_short">Coordina più Eventi per un controllo avanzato</string>
@@ -93,18 +87,11 @@
         Scenario.</string>
 
     <string name="tutorial_category_events_state_name">Stato degli Eventi</string>
-    <string name="tutorial_category_events_state_desc_short">Attiva o disattiva gli Eventi dinamicamente</string>
-    <string name="tutorial_category_events_state_desc_long">Gli Eventi possono essere attivati o disattivati in fase di
+    <string name="tutorial_category_events_state_desc_short">Abilita o disabilita gli Eventi dinamicamente</string>
+    <string name="tutorial_category_events_state_desc_long">Gli Eventi possono essere abilitati o disabilitati in fase di
         esecuzione tramite l\'Azione Cambia stato evento. Questo ti permette di creare flussi di automazione a più fasi in cui
         certi eventi sono attivi solo in condizioni specifiche.\n\n Impara qui a controllare lo stato degli Eventi per
         creare Scenari avanzati.</string>
-
-    <string name="tutorial_category_trigger_condition_name">Condizioni di attivazione</string>
-    <string name="tutorial_category_trigger_condition_desc_short">Verifica lo stato dello Scenario</string>
-    <string name="tutorial_category_trigger_condition_desc_long">Una Condizione di attivazione è la parte «quando» di
-        un Evento di attivazione: si attiva in base a segnali non visivi come la scadenza di un timer, un Contatore che
-        raggiunge un valore, o la ricezione di un broadcast Android.\n\n Impara qui a usarle per creare flussi di
-        automazione basati sul tempo o sullo stato.</string>
 
     <string name="tutorial_category_action_name">Azioni</string>
     <string name="tutorial_category_action_desc_short">Esegui qualcosa quando le condizioni sono soddisfatte</string>
@@ -142,9 +129,8 @@
         letti da Condizioni o altre Azioni.\n\n Impara qui a usarla per gestire lo stato del tuo Scenario.</string>
 
     <string name="tutorial_category_change_event_state_action_name">Cambia stato evento</string>
-    <string name="tutorial_category_change_event_state_action_desc_short">Attiva, disattiva o alterna uno o più Eventi</string>
-    <string name="tutorial_category_change_event_state_action_desc_long">Un\'Azione Cambia Stato Evento attiva,
-        disattiva o alterna uno o più Eventi in fase di esecuzione. Questo consente di creare flussi a più passi dove
+    <string name="tutorial_category_change_event_state_action_desc_short">Abilita, disabilita o inverti uno o più Eventi</string>
+    <string name="tutorial_category_change_event_state_action_desc_long">Un\'Azione Cambia stato evento abilita, disabilita o inverte uno o più Eventi in fase di esecuzione. Questo consente di creare flussi a più passi dove
         i passi precedenti condizionano quelli successivi.\n\n Impara qui a usarla per controllare il flusso del tuo
         Scenario.</string>
 

@@ -16,34 +16,66 @@
  */
 package com.buzbuz.smartautoclicker.core.processing.data.processor
 
+import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.ConditionTarget
+import com.buzbuz.smartautoclicker.core.domain.model.action.position.canBeTargeted
+import com.buzbuz.smartautoclicker.core.domain.model.condition.Condition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.CounterOperationValue
 import com.buzbuz.smartautoclicker.core.processing.domain.model.ProcessedConditionResult
 
 
 internal class ConditionsResults {
 
-    private val _results: MutableMap<Long, ProcessedConditionResult> = mutableMapOf()
+    private val _results: MutableMap<Identifier, ProcessedConditionResult> = mutableMapOf()
 
     var fulfilled: Boolean? = null
         private set
 
-    fun getScreenConditionResult(conditionId: Long): ProcessedConditionResult.Screen? =
+    fun getAllConditionsResults(): List<ProcessedConditionResult> =
+        _results.values.toList()
+
+    fun getScreenConditionResult(conditionId: Identifier): ProcessedConditionResult.Screen? =
         _results[conditionId]?.let { result -> result as? ProcessedConditionResult.Screen }
 
-    fun getFirstScreenConditionDetectedResult(): ProcessedConditionResult.Screen? =
-        _results.values.find { it is ProcessedConditionResult.Screen && it.isFulfilled && it.condition.shouldBeDetected }
-                as ProcessedConditionResult.Screen?
+    /**
+     * Get the result of the condition targeted by [target].
+     *
+     * @param target the targeted condition.
+     * @param conditions the conditions of the event, in list order.
+     *
+     * @return the result of the targeted condition, or null if it has not been evaluated, or not detected.
+     */
+    fun getTargetedConditionResult(
+        target: ConditionTarget,
+        conditions: List<Condition>,
+    ): ProcessedConditionResult.Screen? =
+        when (target) {
+            ConditionTarget.FirstDetected -> conditions.firstNotNullOfOrNull { condition ->
+                getDetectedTargetableResult(condition)
+            }
+            is ConditionTarget.Specific -> conditions
+                .find { condition -> condition.id == target.conditionId }
+                ?.let(::getDetectedTargetableResult)
+        }
+
+    private fun getDetectedTargetableResult(condition: Condition): ProcessedConditionResult.Screen? {
+        if (!condition.canBeTargeted()) return null
+        val result = getScreenConditionResult(condition.id) ?: return null
+        return if (result.haveBeenDetected) result else null
+    }
 
     /**
-     * Get the coordinate of a detected screen condition, as defined by [value].
+     * Get the coordinate of the detected screen condition targeted by [value], as defined by its position type.
      *
-     * @return the coordinate in pixels, or null if the condition hasn't been processed or detected.
+     * @param value the condition operand.
+     * @param conditions the conditions of the event, in list order.
+     *
+     * @return the coordinate in pixels, or null if the operand has no target, or if the targeted condition hasn't
+     * been processed or detected.
      */
-    fun getDetectedConditionCoordinate(value: CounterOperationValue.Condition): Double? {
-        val result = _results.values.find { result ->
-            result is ProcessedConditionResult.Screen && result.condition.id == value.conditionId
-        } as ProcessedConditionResult.Screen? ?: return null
-        if (!result.haveBeenDetected) return null
+    fun getDetectedConditionCoordinate(value: CounterOperationValue.Condition, conditions: List<Condition>): Double? {
+        val target = value.target ?: return null
+        val result = getTargetedConditionResult(target, conditions) ?: return null
 
         val center = result.position ?: return null
         val size = result.size ?: return null
@@ -60,18 +92,12 @@ internal class ConditionsResults {
         return coordinate.toDouble()
     }
 
-    fun getAllTriggerConditionsResults(): List<ProcessedConditionResult.Trigger> =
-        _results.mapNotNull { it.value as? ProcessedConditionResult.Trigger }
-
-    fun getAllScreenConditionsResults(): List<ProcessedConditionResult.Screen> =
-        _results.mapNotNull { it.value as? ProcessedConditionResult.Screen }
-
     fun reset() {
         _results.clear()
         fulfilled = null
     }
 
-    fun addResult(conditionId: Long, result: ProcessedConditionResult) {
+    fun addResult(conditionId: Identifier, result: ProcessedConditionResult) {
         if (fulfilled != null) return
         _results[conditionId] = result
     }

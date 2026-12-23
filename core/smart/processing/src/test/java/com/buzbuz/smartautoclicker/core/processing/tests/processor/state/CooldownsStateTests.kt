@@ -17,9 +17,8 @@
 package com.buzbuz.smartautoclicker.core.processing.tests.processor.state
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
-import com.buzbuz.smartautoclicker.core.domain.model.AND
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.Event
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.core.processing.data.processor.state.CooldownsState
 
 import org.junit.Assert.assertFalse
@@ -36,16 +35,15 @@ class CooldownsStateTests {
         cooldownsState = CooldownsState()
     }
 
-    private fun newScreenEvent(id: Long, cooldownMs: Long = 0L) = ScreenEvent(
+    private fun newScreenEvent(id: Long, cooldownMs: Long = 0L) = Event(
         id = Identifier(databaseId = id),
-        scenarioId = Identifier(databaseId = 1L),
+        groupId = Identifier(databaseId = 1L),
         name = "TestEvent",
-        conditionOperator = AND,
         actions = emptyList(),
         conditions = emptyList(),
         enabledOnStart = true,
         priority = 0,
-        keepDetecting = false,
+        executionFlow = EventExecutionFlow.BREAK_FRAME,
         cooldownMs = cooldownMs,
     )
 
@@ -139,11 +137,14 @@ class CooldownsStateTests {
 
     @Test
     fun startCooldownIfNeeded_triggerEvent_onlyMinDurationApplied() {
-        val event = TriggerEvent(
+        val event = Event(
             id = Identifier(databaseId = 2L),
-            scenarioId = Identifier(databaseId = 1L),
+            groupId = Identifier(databaseId = 1L),
             name = "TestTrigger",
-            conditionOperator = AND,
+            enabledOnStart = true,
+            executionFlow = EventExecutionFlow.BREAK_FRAME,
+            cooldownMs = 0L,
+            priority = 0,
             actions = emptyList(),
             conditions = emptyList(),
         )

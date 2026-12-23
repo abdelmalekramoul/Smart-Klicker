@@ -19,104 +19,56 @@ package com.buzbuz.smartautoclicker.feature.qstile.ui
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
-import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
 
-import com.buzbuz.smartautoclicker.core.display.recorder.MediaProjectionRequest
-import com.buzbuz.smartautoclicker.core.ui.errors.createNoMediaProjectionDialog
-import com.buzbuz.smartautoclicker.feature.qstile.R
+import com.buzbuz.smartautoclicker.core.base.lifecycle.ActivityLifecycleTracker
+import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
+import com.buzbuz.smartautoclicker.core.common.permissions.ui.PermissionDialogHost
+import com.buzbuz.smartautoclicker.core.display.recorder.ScreenCaptureRequest
 
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
-class QSTileLauncherActivity : AppCompatActivity() {
+class QSTileLauncherActivity : ComponentActivity() {
 
-    companion object {
-
-        private const val EXTRA_SCENARIO_ID =
-            "com.buzbuz.smartautoclicker.feature.qstile.ui.EXTRA_SCENARIO_ID"
-        private const val EXTRA_IS_SMART_SCENARIO =
-            "com.buzbuz.smartautoclicker.feature.qstile.ui.EXTRA_IS_SMART_SCENARIO"
-
-        fun getStartIntent(context: Context, scenarioId: Long, isSmartScenario: Boolean): Intent =
-            Intent(context, QSTileLauncherActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                .putExtra(EXTRA_SCENARIO_ID, scenarioId)
-                .putExtra(EXTRA_IS_SMART_SCENARIO, isSmartScenario)
-    }
+    @Inject lateinit var activityLifecycleTracker: ActivityLifecycleTracker
 
     private val viewModel: QSTileLauncherViewModel by viewModels()
 
-    /** The result launcher for the projection permission dialog. */
-    private val mediaProjectionRequest: MediaProjectionRequest = MediaProjectionRequest()
+    private val screenCaptureRequest: ScreenCaptureRequest = ScreenCaptureRequest(this) { resultCode, data ->
+        viewModel.onMediaProjectionResult(resultCode, data)
+    }
+
+    companion object {
+
+        internal fun getStartIntent(context: Context, slot: Int): Intent =
+            Intent(context, QSTileLauncherActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra(EXTRA_TILE_SLOT, slot)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_qstile_launcher)
 
-        val scenarioId = intent?.getLongExtra(EXTRA_SCENARIO_ID, -1)
-        val isSmartScenario = intent?.getBooleanExtra(EXTRA_IS_SMART_SCENARIO, false)
-        if (scenarioId == null || scenarioId == -1L || isSmartScenario == null) {
-            Log.e(TAG, "Invalid start parameter, finish activity")
-            finish()
-            return
-        }
-
-        Log.i(TAG, "Start scenario from tile...")
-        if (isSmartScenario) onCreateSmartScenarioLauncher(scenarioId)
-        else onCreateDumbScenarioLauncher(scenarioId)
-    }
-
-    private fun onCreateDumbScenarioLauncher(scenarioId: Long) {
-        viewModel.startPermissionFlowIfNeeded(
-            activity = this,
-            onMandatoryDenied = ::finish,
-            onAllGranted = {
-                Log.i(TAG, "All permissions are granted, start scenario")
-                viewModel.startDumbScenario(scenarioId)
-                finish()
+        setContent {
+            KlickrTheme {
+                QSTileLauncherScreen(
+                    onScenarioStarted = ::onScenarioStarted,
+                    onFinished = ::finish,
+                    launchScreenCapture = screenCaptureRequest::launch,
+                    viewModel = viewModel,
+                )
+                PermissionDialogHost()
             }
-        )
+        }
     }
 
-    private fun onCreateSmartScenarioLauncher(scenarioId: Long) {
-        mediaProjectionRequest.registerForActivityResult(this)
-
-        viewModel.startPermissionFlowIfNeeded(
-            activity = this,
-            onMandatoryDenied = ::finish,
-            onAllGranted = { showMediaProjectionWarning(scenarioId) },
-        )
-    }
-
-    /** Show the media projection start warning. */
-    private fun showMediaProjectionWarning(scenarioId: Long) {
-        Log.i(TAG, "All permissions are granted, request media projection")
-
-        mediaProjectionRequest.showMediaProjectionWarning(
-            context = this,
-            forceEntireScreen = viewModel.isEntireScreenCaptureForced(),
-            onSuccess = { resultCode, data -> startScenario(resultCode, data, scenarioId) },
-            onFailure = { showProjectionDeniedToast() },
-            onError = { showUnsupportedDeviceDialog() },
-        )
-    }
-
-    private fun startScenario(resultCode: Int, data: Intent, scenarioId: Long) {
-        viewModel.startSmartScenario(resultCode, data, scenarioId)
+    /** The scenario would play over the application screens otherwise. */
+    private fun onScenarioStarted() {
+        activityLifecycleTracker.finishActivities(except = this)
         finish()
-    }
-
-    private fun showProjectionDeniedToast() {
-        Toast.makeText(this, R.string.toast_denied_screen_sharing_permission, Toast.LENGTH_SHORT).show()
-        finish()
-    }
-
-    private fun showUnsupportedDeviceDialog() {
-        createNoMediaProjectionDialog { finish() }.show()
     }
 }
-
-private const val TAG = "QSTileLauncherActivity"

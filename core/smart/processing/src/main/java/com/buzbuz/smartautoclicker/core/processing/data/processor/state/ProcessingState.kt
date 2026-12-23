@@ -18,22 +18,22 @@ package com.buzbuz.smartautoclicker.core.processing.data.processor.state
 
 import android.content.Context
 
+import com.buzbuz.smartautoclicker.core.common.intents.thirdparty.ThirdPartyRepository
 import com.buzbuz.smartautoclicker.core.domain.model.condition.TriggerCondition
 import com.buzbuz.smartautoclicker.core.domain.model.counter.Counter
 import com.buzbuz.smartautoclicker.core.domain.model.event.Event
-import com.buzbuz.smartautoclicker.core.domain.model.event.ScreenEvent
-import com.buzbuz.smartautoclicker.core.domain.model.event.TriggerEvent
+import com.buzbuz.smartautoclicker.core.domain.model.event.EventGroup
 import com.buzbuz.smartautoclicker.core.processing.domain.SmartProcessingListener
 
 internal class ProcessingState(
-    screenEvents: List<ScreenEvent>,
-    triggerEvents: List<TriggerEvent>,
+    eventGroups: List<EventGroup>,
     counters: List<Counter>,
+    thirdPartyRepository: ThirdPartyRepository,
     private val progressListener: SmartProcessingListener?,
-    private val eventsState: EventsState = EventsState(screenEvents, triggerEvents),
-    private val broadcastsState: BroadcastsState = BroadcastsState(triggerEvents),
+    private val eventsState: EventsState = EventsState(eventGroups),
+    private val broadcastsState: BroadcastsState = BroadcastsState(eventGroups, thirdPartyRepository),
     private val countersState: CountersState = CountersState(counters, progressListener),
-    private val timersState: TimersState = TimersState(triggerEvents),
+    private val timersState: TimersState = TimersState(eventGroups),
     private val cooldownState: CooldownsState = CooldownsState(),
 ) : IBroadcastsState by broadcastsState, ICountersState by countersState, ITimersState by timersState,
     IEventsState by eventsState, ICooldownsState by cooldownState {
@@ -42,6 +42,12 @@ internal class ProcessingState(
         eventsState.setEventStateListener(object : EventStateListener {
             override fun onEventEnabled(event: Event): Unit = this@ProcessingState.onEventEnabled(event)
             override fun onEventDisabled(event: Event): Unit = this@ProcessingState.onEventDisabled(event)
+            override fun onEventToggled(event: Event, isEnabled: Boolean) {
+                progressListener?.onEventStateChanged(event = event, newValue = isEnabled)
+            }
+            override fun onGroupToggled(group: EventGroup, isEnabled: Boolean) {
+                progressListener?.onEventGroupStateChanged(group = group, newValue = isEnabled)
+            }
         })
     }
 
@@ -55,24 +61,26 @@ internal class ProcessingState(
         timersState.onProcessingStopped()
     }
 
-    fun clearIterationState() {
-        broadcastsState.clearReceivedBroadcast()
-    }
-
     private fun onEventEnabled(event: Event) {
         event.conditions.forEach { condition ->
-            if (condition is TriggerCondition.OnTimerReached) timersState.setTimerStartToNow(condition)
+            when (condition) {
+                is TriggerCondition.OnTimerReached -> timersState.setTimerStartToNow(condition)
+                // It could have been received while the event was disabled
+                is TriggerCondition.OnBroadcastReceived -> broadcastsState.clearReceivedBroadcast(condition.id)
+                else -> Unit
+            }
         }
-
-        progressListener?.onEventStateChanged(event = event, newValue = true)
     }
 
     private fun onEventDisabled(event: Event) {
         event.conditions.forEach { condition ->
-            if (condition is TriggerCondition.OnTimerReached) timersState.setTimerToDisabled(condition.getValidId())
+            when (condition) {
+                is TriggerCondition.OnTimerReached -> timersState.setTimerToDisabled(condition.id)
+                is TriggerCondition.OnBroadcastReceived -> broadcastsState.clearReceivedBroadcast(condition.id)
+                else -> Unit
+            }
         }
 
         cooldownState.removeCooldown(event)
-        progressListener?.onEventStateChanged(event = event, newValue = false)
     }
 }
