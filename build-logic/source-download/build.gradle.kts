@@ -46,7 +46,6 @@ tasks {
     }
 }
 
-
 gradlePlugin {
     plugins {
         register("sourceDownload") {

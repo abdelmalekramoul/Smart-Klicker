@@ -17,12 +17,9 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import com.buzbuz.gradle.convention.extensions.fDroid
-
 plugins {
     alias(libs.plugins.buzbuz.androidLibrary)
     alias(libs.plugins.buzbuz.androidLocalTest)
-    alias(libs.plugins.buzbuz.flavour)
     alias(libs.plugins.buzbuz.buildParameters)
     alias(libs.plugins.buzbuz.sourceDownload)
 }
@@ -72,6 +69,7 @@ android {
                         "-DBUILD_opencv_ittnotify=OFF",
                         "-DBUILD_ITT=OFF",
                         "-DCV_DISABLE_OPTIMIZATION=ON",
+                        "-DWITH_BUILD_ID=OFF",
                         "-DWITH_CUDA=OFF",
                         "-DWITH_OPENCL=OFF",
                         "-DWITH_OPENCLAMDFFT=OFF",
@@ -156,14 +154,6 @@ android {
         cmake {
             path = File("src/CMakeLists.txt")
             version = "3.22.1"
-        }
-    }
-
-    productFlavors {
-        fDroid {
-            externalNativeBuild.cmake.arguments.addAll(
-                listOf("-DWITH_BUILD_ID=OFF")
-            )
         }
     }
 }

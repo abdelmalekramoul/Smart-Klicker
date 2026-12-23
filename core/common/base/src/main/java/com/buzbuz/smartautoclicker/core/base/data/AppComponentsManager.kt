@@ -22,8 +22,6 @@ import javax.inject.Singleton
 
 
 interface AppComponentsProvider {
-    val originalAppId: String
-
     val klickrServiceComponentName: ComponentName
 
     /** The Quick Settings tile services, index 0 being the slot 1. Empty until they are registered. */
@@ -34,10 +32,6 @@ interface AppComponentsProvider {
 @Singleton
 class AppComponentsManager @Inject constructor() : AppComponentsProvider {
 
-    private lateinit var _originalAppId: String
-    override val originalAppId: String
-        get() = _originalAppId
-
     private lateinit var _klickrServiceComponentName: ComponentName
     override val klickrServiceComponentName: ComponentName
         get() = _klickrServiceComponentName
@@ -45,10 +39,6 @@ class AppComponentsManager @Inject constructor() : AppComponentsProvider {
     private var _tileServiceComponentNames: List<ComponentName> = emptyList()
     override val tileServiceComponentNames: List<ComponentName>
         get() = _tileServiceComponentNames
-
-    fun registerOriginalAppId(appId: String) {
-        _originalAppId = appId
-    }
 
     fun registerSmartAutoClickerService(componentName: ComponentName) {
         _klickrServiceComponentName = componentName

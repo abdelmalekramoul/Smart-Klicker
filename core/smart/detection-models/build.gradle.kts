@@ -18,7 +18,6 @@
 plugins {
     alias(libs.plugins.buzbuz.androidLibrary)
     alias(libs.plugins.buzbuz.androidUnitTest)
-    alias(libs.plugins.buzbuz.flavour)
     alias(libs.plugins.buzbuz.hilt)
 }
 
@@ -30,10 +29,6 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.androidx.annotation)
     implementation(project(":core:common:base"))
-
-    playStoreImplementation(libs.google.play.asset.delivery)
-    playStoreImplementation(libs.google.play.asset.delivery.ktx)
-    playStoreImplementation(libs.kotlinx.coroutines.play.services)
 
     testImplementation(libs.kotlinx.coroutines.test)
 }

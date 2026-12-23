@@ -18,7 +18,6 @@ package com.buzbuz.smartautoclicker.scenarios
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.View
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -29,13 +28,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 import com.buzbuz.smartautoclicker.R
-import com.buzbuz.smartautoclicker.core.base.extensions.delayDrawUntil
 import com.buzbuz.smartautoclicker.core.base.interfaces.Identifiable
 import com.buzbuz.smartautoclicker.core.common.designsystem.theme.KlickrTheme
 import com.buzbuz.smartautoclicker.core.common.navigation.ScreenEntries
 import com.buzbuz.smartautoclicker.core.common.permissions.ui.PermissionDialogHost
 import com.buzbuz.smartautoclicker.core.common.quality.ui.AccessibilityTroubleshootingDialogHost
-import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserConsentState
 import com.buzbuz.smartautoclicker.core.display.recorder.MediaProjectionRequest
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
@@ -85,14 +82,7 @@ class ScenarioActivity : AppCompatActivity() {
             }
         }
 
-        scenarioViewModel.requestUserConsentIfNeeded(this)
-
         mediaProjectionRequest.registerForActivityResult(this)
-
-        // Splash screen is dismissed on first frame drawn, delay it until we have a user consent status
-        findViewById<View>(android.R.id.content).delayDrawUntil {
-            scenarioViewModel.userConsentState.value != UserConsentState.UNKNOWN
-        }
     }
 
     override fun onStart() {
@@ -100,11 +90,6 @@ class ScenarioActivity : AppCompatActivity() {
 
         // Not in onResume: it is also called once the Quick Settings tile has started a scenario over this activity
         scenarioViewModel.stopScenario()
-    }
-
-    override fun onResume() {
-        super.onResume()
-        scenarioViewModel.refreshPurchaseState()
     }
 
     private fun startScenario(item: Identifiable) {

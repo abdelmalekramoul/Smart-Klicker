@@ -41,14 +41,10 @@ internal class ConfigFileContentBuilder {
             object ComponentConfig {
         """.trimIndent()
 
-    private fun buildContent(): String {
-        val appIdVal = createAppIdConstVal(appId ?: "")
-        val componentVals = obfuscatedComponents!!.fold("") { acc, new ->
+    private fun buildContent(): String =
+        obfuscatedComponents!!.fold("") { acc, new ->
             acc + "\n" + createComponentConstVal(new)
         }
-
-        return appIdVal + componentVals
-    }
 
 
     private fun createComponentConstVal(obfuscatedComponent: ObfuscatedComponent): String = with(obfuscatedComponent) {
@@ -60,7 +56,4 @@ internal class ConfigFileContentBuilder {
         // The package is taken from the context: the application id can have a suffix (debug builds) unknown here.
         return "    fun $functionName(context: Context): ComponentName = ComponentName(context, \"$className\")"
     }
-
-    private fun createAppIdConstVal(appId: String): String =
-        "\n    const val ORIGINAL_APP_ID = \"$appId\" \n"
 }

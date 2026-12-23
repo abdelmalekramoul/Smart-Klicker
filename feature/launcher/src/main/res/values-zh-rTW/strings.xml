@@ -68,7 +68,6 @@
     <string name="item_desc_dumb_scenario">一般自動點擊體驗。\n於螢幕上設定點擊與手勢即可。</string>
     <string name="item_desc_dumb_scenario_max_duration">%1$s後停止</string>
     <string name="item_desc_smart_scenario">運用圖像辨識建立複雜使用情境。</string>
-    <string name="item_desc_smart_scenario_pro_mode">須觀看廣告或購買專業版</string>
     <string name="message_empty_scenario_list">請建立第一個情境，開始於手機上自動化工作</string>
     <string name="message_scenario_smart_empty">啟動它以建立您的第一個事件。</string>
     <string name="message_scenario_dumb_empty">啟動它以建立您的第一個動作。</string>
@@ -95,7 +94,6 @@
     <string name="field_show_on_lock_screen_desc">裝置鎖定時保持懸浮選單可見。</string>
     <string name="field_input_block_workaround_title">解除觸控阻塞</string>
     <string name="field_input_block_workaround_desc">於部分搭載 Android 15 的 Pixel 裝置上，使用自動點擊器可能導致觸控暫時無回應。\n可同時以多指觸碰螢幕以恢復。本設定將嘗試每 10 秒模擬該操作。</string>
-    <string name="field_privacy">隱私權設定</string>
     <string name="field_troubleshooting">疑難排解</string>
     <string name="field_app_version">應用程式版本</string>
     <string name="list_header_settings_permissions">權限</string>

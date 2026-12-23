@@ -16,15 +16,12 @@
  */
 package com.buzbuz.smartautoclicker.scenarios.viewmodel
 
-import android.app.Activity
 import android.content.Intent
 
 import com.buzbuz.smartautoclicker.core.common.accessibility.domain.LocalAccessibilityService
 import com.buzbuz.smartautoclicker.core.common.accessibility.domain.LocalAccessibilityServiceConnection
 import com.buzbuz.smartautoclicker.core.common.permissions.domain.usecase.RequestServicePermissionsUseCase
 import com.buzbuz.smartautoclicker.core.common.quality.domain.QualityRepository
-import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
-import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserConsentState
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
@@ -36,13 +33,11 @@ import io.mockk.verify
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 
 import org.junit.After
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -51,9 +46,6 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class ScenarioViewModelTest {
 
-    private val userConsentStateFlow = MutableStateFlow(UserConsentState.UNKNOWN)
-
-    private val mockRevenueRepository: IRevenueRepository = mockk(relaxed = true)
     private val mockQualityRepository: QualityRepository = mockk(relaxed = true)
     private val mockRequestServicePermissions: RequestServicePermissionsUseCase = mockk(relaxed = true)
     private val mockSettingsRepository: SettingsRepository = mockk()
@@ -68,12 +60,10 @@ class ScenarioViewModelTest {
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
 
-        every { mockRevenueRepository.userConsentState } returns userConsentStateFlow
         every { mockServiceConnection.getLocalService() } returns mockLocalService
         every { mockTutorialRepository.isTutorialStarted() } returns false
 
         viewModel = ScenarioViewModel(
-            revenueRepository = mockRevenueRepository,
             qualityRepository = mockQualityRepository,
             requestServicePermissions = mockRequestServicePermissions,
             settingsRepository = mockSettingsRepository,
@@ -89,36 +79,10 @@ class ScenarioViewModelTest {
     }
 
     @Test
-    fun `userConsentState follows the revenue repository`() {
-        assertEquals(UserConsentState.UNKNOWN, viewModel.userConsentState.value)
-
-        userConsentStateFlow.value = UserConsentState.CAN_REQUEST_ADS
-
-        assertEquals(UserConsentState.CAN_REQUEST_ADS, viewModel.userConsentState.value)
-    }
-
-    @Test
     fun `isEntireScreenCaptureForced reads the settings`() {
         every { mockSettingsRepository.isEntireScreenCaptureForced() } returns true
 
         assertTrue(viewModel.isEntireScreenCaptureForced())
-    }
-
-    @Test
-    fun `requestUserConsentIfNeeded refreshes the purchases and starts the consent flow`() {
-        val activity: Activity = mockk()
-
-        viewModel.requestUserConsentIfNeeded(activity)
-
-        verify(exactly = 1) { mockRevenueRepository.refreshPurchases() }
-        verify(exactly = 1) { mockRevenueRepository.startUserConsentRequestUiFlowIfNeeded(activity) }
-    }
-
-    @Test
-    fun `refreshPurchaseState refreshes the purchases`() {
-        viewModel.refreshPurchaseState()
-
-        verify(exactly = 1) { mockRevenueRepository.refreshPurchases() }
     }
 
     @Test

@@ -19,7 +19,6 @@ plugins {
     alias(libs.plugins.buzbuz.androidLibrary)
     alias(libs.plugins.buzbuz.androidCompose)
     alias(libs.plugins.buzbuz.androidUnitTest)
-    alias(libs.plugins.buzbuz.flavour)
     alias(libs.plugins.buzbuz.hilt)
     alias(libs.plugins.buzbuz.kotlinSerialization)
 }
@@ -50,7 +49,6 @@ dependencies {
     implementation(project(":core:common:permissions"))
     implementation(project(":core:common:quality"))
     implementation(project(":core:common:quick-settings-tile"))
-    implementation(project(":core:common:revenue"))
     implementation(project(":core:common:settings"))
     implementation(project(":core:common:ui"))
     implementation(project(":core:dumb"))

@@ -24,10 +24,7 @@ import com.android.build.api.dsl.CommonExtension
 import com.android.build.api.dsl.DefaultConfig
 import com.android.build.api.dsl.Installation
 import com.android.build.api.dsl.LibraryExtension
-import com.android.build.api.dsl.ProductFlavor
 import com.buzbuz.gradle.convention.libs.VersionCatalogWrapper
-import com.buzbuz.gradle.convention.model.KlickrBuildType
-import com.buzbuz.gradle.convention.model.KlickrFlavour
 import com.google.protobuf.gradle.ProtobufExtension
 
 import org.gradle.api.Project
@@ -36,25 +33,7 @@ import org.gradle.api.plugins.PluginManager
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.findByType
 import org.gradle.kotlin.dsl.getByType
-import org.gradle.kotlin.dsl.support.uppercaseFirstChar
 import org.jetbrains.kotlin.tooling.core.closure
-
-/**
- * Check if the current build is for the provided variant.
- * This method will check if the variant name is contained in the command that executed the build.
- */
-fun Project.isBuildForVariant(variantName: String?): Boolean {
-    if (variantName == null) return false
-    val normalizedName = variantName.uppercaseFirstChar()
-
-    return project.gradle.startParameter.taskRequests.find { taskExecRequest ->
-        taskExecRequest.args.find { taskName -> taskName.contains(normalizedName) } != null
-    } != null
-}
-
-fun Project.isBuildForVariant(flavour: KlickrFlavour? = null, buildType: KlickrBuildType? = null): Boolean =
-    isBuildForVariant(getVariantName(flavour, buildType))
-
 
 internal fun Project.getLibs(): VersionCatalogWrapper =
     VersionCatalogWrapper(extensions.getByType<VersionCatalogsExtension>().named("libs"))

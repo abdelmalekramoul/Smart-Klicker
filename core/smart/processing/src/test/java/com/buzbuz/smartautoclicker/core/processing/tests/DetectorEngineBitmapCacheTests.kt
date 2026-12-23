@@ -26,7 +26,6 @@ import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.OCRModelsRepository
-import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.domain.model.event.EventExecutionFlow
 import com.buzbuz.smartautoclicker.core.processing.utils.toTestEventGroups
@@ -92,7 +91,6 @@ class DetectorEngineBitmapCacheTests {
     @RelaxedMockK private lateinit var mockDisplayRecorder: DisplayRecorder
     @RelaxedMockK private lateinit var mockActionExecutor: AndroidActionExecutor
     @RelaxedMockK private lateinit var mockSettingsRepository: SettingsRepository
-    @RelaxedMockK private lateinit var mockAppComponentsProvider: AppComponentsProvider
     @RelaxedMockK private lateinit var mockDebuggingListener: SmartProcessingListener
     @RelaxedMockK private lateinit var mockOcrModelsRepository: OCRModelsRepository
     @RelaxedMockK private lateinit var mockImageDetector: ImageDetector
@@ -113,7 +111,6 @@ class DetectorEngineBitmapCacheTests {
         every { mockScalingManager.getScreenConditionScalingInfo(any()) } returns null
         coEvery { mockDisplayRecorder.validateScreenCapture() } returns true
         every { mockSettingsRepository.isInputBlockWorkaroundEnabled() } returns false
-        every { mockAppComponentsProvider.originalAppId } returns "test.app"
         coEvery { mockDisplayRecorder.acquireLatestBitmap() } returns null
     }
 
@@ -240,7 +237,6 @@ class DetectorEngineBitmapCacheTests {
             displayRecorder = mockDisplayRecorder,
             actionExecutor = mockActionExecutor,
             settingsRepository = mockSettingsRepository,
-            appComponentsProvider = mockAppComponentsProvider,
             debuggingListener = mockDebuggingListener,
             ocrModelsRepository = mockOcrModelsRepository,
             thirdPartyRepository = TestThirdPartyRepository,

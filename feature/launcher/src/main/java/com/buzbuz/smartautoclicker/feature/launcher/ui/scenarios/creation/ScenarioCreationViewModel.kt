@@ -22,8 +22,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.feature.launcher.R
-import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
-import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserBillingState
 import com.buzbuz.smartautoclicker.feature.launcher.domain.usecase.CreateScenarioUseCase
 
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -41,7 +39,6 @@ import javax.inject.Inject
 @HiltViewModel
 class ScenarioCreationViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
-    revenueRepository: IRevenueRepository,
     private val createScenarioUseCase: CreateScenarioUseCase,
 ) : ViewModel() {
 
@@ -50,18 +47,11 @@ class ScenarioCreationViewModel @Inject constructor(
     private val creationState = MutableStateFlow(CreationState.CONFIGURING)
 
     val uiState: StateFlow<ScenarioCreationUiState> =
-        combine(name, selectedType, creationState, revenueRepository.userBillingState) { currentName, type, state, billing ->
-            toUiState(currentName, type, state, billing)
-        }
+        combine(name, selectedType, creationState) { currentName, type, state -> toUiState(currentName, type, state) }
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5_000),
-                initialValue = toUiState(
-                    name.value,
-                    selectedType.value,
-                    creationState.value,
-                    revenueRepository.userBillingState.value,
-                ),
+                initialValue = toUiState(name.value, selectedType.value, creationState.value),
             )
 
     fun setName(newName: String) {
@@ -82,17 +72,11 @@ class ScenarioCreationViewModel @Inject constructor(
         }
     }
 
-    private fun toUiState(
-        name: String,
-        type: ScenarioType,
-        state: CreationState,
-        billingState: UserBillingState,
-    ): ScenarioCreationUiState =
+    private fun toUiState(name: String, type: ScenarioType, state: CreationState): ScenarioCreationUiState =
         ScenarioCreationUiState(
             name = name,
             nameError = name.isEmpty(),
             selectedType = type,
-            showPaidLimitationWarning = billingState != UserBillingState.PURCHASED,
             canBeSaved = name.isNotEmpty() && state == CreationState.CONFIGURING,
             isCreated = state == CreationState.CREATED,
         )

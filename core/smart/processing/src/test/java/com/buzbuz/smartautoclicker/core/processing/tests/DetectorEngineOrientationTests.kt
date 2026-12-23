@@ -24,7 +24,6 @@ import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.OCRModelsRepository
-import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
 import com.buzbuz.smartautoclicker.core.common.actions.AndroidActionExecutor
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfig
@@ -81,7 +80,6 @@ class DetectorEngineOrientationTests {
     @Mock private lateinit var mockDisplayRecorder: DisplayRecorder
     @Mock private lateinit var mockActionExecutor: AndroidActionExecutor
     @Mock private lateinit var mockSettingsRepository: SettingsRepository
-    @Mock private lateinit var mockAppComponentsProvider: AppComponentsProvider
     @Mock private lateinit var mockDebuggingListener: SmartProcessingListener
     @Mock private lateinit var mockOcrModelsRepository: OCRModelsRepository
 
@@ -160,7 +158,6 @@ class DetectorEngineOrientationTests {
             displayRecorder = mockDisplayRecorder,
             actionExecutor = mockActionExecutor,
             settingsRepository = mockSettingsRepository,
-            appComponentsProvider = mockAppComponentsProvider,
             debuggingListener = mockDebuggingListener,
             ocrModelsRepository = mockOcrModelsRepository,
             thirdPartyRepository = TestThirdPartyRepository,

@@ -69,12 +69,12 @@ class NativeDetector private constructor() : ImageDetector {
     }
 
 
-    override fun setScreenBitmap(screenBitmap: Bitmap, metadata: String) {
+    override fun setScreenBitmap(screenBitmap: Bitmap) {
         if (isClosed) return
 
         screenDimensions.x = screenBitmap.width
         screenDimensions.y = screenBitmap.height
-        setScreenImage(screenBitmap, metadata)
+        setScreenImage(screenBitmap)
     }
 
     override fun detectImage(
@@ -226,7 +226,7 @@ class NativeDetector private constructor() : ImageDetector {
      *
      * @param screenBitmap the content of the screen as a bitmap.
      */
-    private external fun setScreenImage(screenBitmap: Bitmap, metricsTag: String)
+    private external fun setScreenImage(screenBitmap: Bitmap)
 
     /**
      * Native method for detecting if the bitmap is at a specific position in the current screen bitmap.

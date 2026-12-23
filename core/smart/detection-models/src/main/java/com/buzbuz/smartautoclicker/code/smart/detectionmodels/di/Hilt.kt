@@ -18,6 +18,8 @@ package com.buzbuz.smartautoclicker.code.smart.detectionmodels.di
 
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.OCRModelsRepository
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.OCRModelsRepositoryImpl
+import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.data.DirectDownloadModelRemoteDataSource
+import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.data.RecognitionModelsRemoteDataSource
 
 import dagger.Binds
 import dagger.Module
@@ -34,4 +36,10 @@ internal abstract class TextRecognitionModelsModule {
     abstract fun bindsTextRecognitionModelsRepository(
         impl: OCRModelsRepositoryImpl,
     ): OCRModelsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindsRecognitionModelsRemoteDataSource(
+        impl: DirectDownloadModelRemoteDataSource,
+    ): RecognitionModelsRemoteDataSource
 }

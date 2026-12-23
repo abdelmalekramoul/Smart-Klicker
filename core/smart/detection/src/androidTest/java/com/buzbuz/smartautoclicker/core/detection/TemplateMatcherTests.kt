@@ -184,7 +184,7 @@ class TemplateMatcherTests {
         val conditionBitmap = context.loadTestBitmap(conditionImage)
 
         // When
-        testedDetector.setScreenBitmap(screenBitmap, "")
+        testedDetector.setScreenBitmap(screenBitmap)
         val result = testedDetector.detectImage(
             conditionBitmap = conditionBitmap,
             conditionWidth = conditionBitmap.width,
@@ -206,7 +206,7 @@ class TemplateMatcherTests {
         val conditionBitmap = context.loadTestBitmap(conditionImage)
 
         // When
-        testedDetector.setScreenBitmap(screenBitmap, "")
+        testedDetector.setScreenBitmap(screenBitmap)
         val result = testedDetector.detectImage(
             conditionBitmap = conditionBitmap,
             conditionWidth = conditionBitmap.width,
@@ -228,7 +228,7 @@ class TemplateMatcherTests {
          val screenBitmap = context.loadTestBitmap(screenImage)
             val conditionBitmap = context.loadTestBitmap(conditionImage)
 
-            setScreenBitmap(screenBitmap, "")
+            setScreenBitmap(screenBitmap)
 
             val results = detectImage(
                 conditionBitmap = conditionBitmap,

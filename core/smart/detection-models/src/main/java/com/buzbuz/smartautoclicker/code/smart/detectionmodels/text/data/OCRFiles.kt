@@ -28,7 +28,6 @@ internal const val OCR_DETECTION_MODEL_DIR = "detect"
 internal const val OCR_DETECTION_MODEL_FILE = "det.ncnn.bin"
 internal const val OCR_DETECTION_MODEL_PARAMS_FILE = "det.ncnn.param"
 
-internal const val ASSET_PACK_RECOGNITION_MODEL_PREFIX = "text_model_rec_"
 internal const val OCR_RECOGNITION_MODEL_DIR = "recognize"
 internal const val OCR_RECOGNITION_MODEL_FILE = "rec.ncnn.bin"
 internal const val OCR_RECOGNITION_MODEL_PARAMS_FILE = "rec.ncnn.param"
@@ -46,9 +45,6 @@ internal fun OCRAlphabet.toRecognitionModelDataDirName(): String =
 
 internal fun File.recognitionModelDataDir(alphabet: OCRAlphabet): File =
     File(this, alphabet.toRecognitionModelDataDirName())
-
-internal fun OCRAlphabet.recognitionModelAssetPackName(): String =
-    "$ASSET_PACK_RECOGNITION_MODEL_PREFIX${toRecognitionModelDataDirName()}"
 
 internal fun OCRAlphabet.recognitionModelAssetDir(): String =
     "$OCR_MODELS_ASSET_DIR/${OCR_RECOGNITION_MODEL_DIR}/${toRecognitionModelDataDirName()}"

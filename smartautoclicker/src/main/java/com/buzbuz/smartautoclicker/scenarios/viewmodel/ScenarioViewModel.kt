@@ -16,33 +16,25 @@
  */
 package com.buzbuz.smartautoclicker.scenarios.viewmodel
 
-import android.app.Activity
 import android.content.Intent
 
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.common.accessibility.domain.LocalAccessibilityServiceConnection
 import com.buzbuz.smartautoclicker.core.common.quality.domain.QualityRepository
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.dumb.domain.model.DumbScenario
 import com.buzbuz.smartautoclicker.core.common.permissions.domain.usecase.RequestServicePermissionsUseCase
-import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
-import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserConsentState
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 /** ViewModel for the ScenarioActivity, starting the scenarios selected by the user. */
 @HiltViewModel
 class ScenarioViewModel @Inject constructor(
-    private val revenueRepository: IRevenueRepository,
     private val qualityRepository: QualityRepository,
     private val requestServicePermissions: RequestServicePermissionsUseCase,
     private val settingsRepository: SettingsRepository,
@@ -51,20 +43,8 @@ class ScenarioViewModel @Inject constructor(
     private val tutorialRepository: TutorialRepository,
 ) : ViewModel() {
 
-    val userConsentState: StateFlow<UserConsentState> = revenueRepository.userConsentState
-        .stateIn(viewModelScope, SharingStarted.Eagerly, UserConsentState.UNKNOWN)
-
     fun isEntireScreenCaptureForced(): Boolean =
         settingsRepository.isEntireScreenCaptureForced()
-
-    fun requestUserConsentIfNeeded(activity: Activity) {
-        revenueRepository.refreshPurchases()
-        revenueRepository.startUserConsentRequestUiFlowIfNeeded(activity)
-    }
-
-    fun refreshPurchaseState() {
-        revenueRepository.refreshPurchases()
-    }
 
     fun startPermissionFlowIfNeeded(activity: ComponentActivity, onAllGranted: () -> Unit) {
         requestServicePermissions(

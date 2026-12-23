@@ -16,7 +16,6 @@
  */
 package com.buzbuz.smartautoclicker.feature.launcher.ui.settings
 
-import android.app.Activity
 import android.os.Build
 
 import androidx.activity.ComponentActivity
@@ -25,14 +24,8 @@ import androidx.lifecycle.viewModelScope
 
 import com.buzbuz.smartautoclicker.core.base.workarounds.isImpactedByInputBlock
 import com.buzbuz.smartautoclicker.core.common.quality.domain.QualityRepository
-import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
-import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.ProStatus
 import com.buzbuz.smartautoclicker.core.settings.domain.SettingsRepository
 import com.buzbuz.smartautoclicker.feature.launcher.domain.usecase.ServicePermissionsUseCase
-import com.buzbuz.smartautoclicker.feature.launcher.ui.settings.pro.ProCheckState
-import com.buzbuz.smartautoclicker.feature.launcher.ui.settings.pro.ProFieldUiState
-import com.buzbuz.smartautoclicker.feature.launcher.ui.settings.pro.isPurchaseMissing
-import com.buzbuz.smartautoclicker.feature.launcher.ui.settings.pro.toPurchaseInfoText
 
 import dagger.hilt.android.lifecycle.HiltViewModel
 
@@ -43,15 +36,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 
 import javax.inject.Inject
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val qualityRepository: QualityRepository,
-    private val revenueRepository: IRevenueRepository,
     private val settingsRepository: SettingsRepository,
     private val servicePermissions: ServicePermissionsUseCase,
     appVersionProvider: AppVersionProvider,
@@ -69,32 +59,14 @@ class SettingsViewModel @Inject constructor(
                 .map { switch -> switch.checkedFlow().map { checked -> SettingsUiState.Switch(switch, checked) } }
         ) { switches -> switches.toList() }
 
-    private val proCheck: MutableStateFlow<ProCheck> = MutableStateFlow(ProCheck(ProCheckState.IDLE))
-
-    private val proField: Flow<ProFieldUiState?> =
-        combine(revenueRepository.proStatus, proCheck) { status, check ->
-            if (status == ProStatus.NotAvailable) null
-            else ProFieldUiState(status = status, check = check.stateFor(status))
-        }
-
-    init {
-        viewModelScope.launch {
-            revenueRepository.proStatus.collect { status -> proCheck.update { check -> check.resetFor(status) } }
-        }
-    }
-
     /** Null until the settings are loaded. */
     val uiState: StateFlow<SettingsUiState?> =
         combine(
             switches,
-            revenueRepository.isPrivacySettingRequired,
-            proField,
             missingPermissionsCount,
-        ) { switchItems, isPrivacySettingRequired, pro, missingPermissions ->
+        ) { switchItems, missingPermissions ->
             SettingsUiState(
                 switches = switchItems,
-                showPrivacySettings = isPrivacySettingRequired,
-                pro = pro,
                 missingPermissionsCount = missingPermissions,
                 appVersion = appVersion,
             )
@@ -120,32 +92,6 @@ class SettingsViewModel @Inject constructor(
         missingPermissionsCount.value = countMissingPermissions()
     }
 
-    fun showPrivacySettings(activity: Activity) {
-        revenueRepository.startPrivacySettingUiFlow(activity)
-    }
-
-    fun checkPurchasesAgain() {
-        if (proCheck.value.state == ProCheckState.CHECKING) return
-        proCheck.value = ProCheck(ProCheckState.CHECKING)
-
-        viewModelScope.launch {
-            val isAnswered = revenueRepository.checkPurchasesAgain()
-            val status = revenueRepository.proStatus.value
-            proCheck.value = ProCheck(
-                state = when {
-                    !isAnswered -> ProCheckState.PLAY_UNREACHABLE
-                    status.isPurchaseMissing() -> ProCheckState.STILL_NOT_FOUND
-                    else -> ProCheckState.IDLE
-                },
-                status = status,
-            )
-        }
-    }
-
-    /** The purchase information to copy, null when the app flavour has no billing. */
-    fun getPurchaseInfo(): String? =
-        revenueRepository.getProDiagnostics()?.toPurchaseInfoText(appVersion)
-
     fun showTroubleshootingDialog(activity: ComponentActivity) {
         qualityRepository.startTroubleshootingUiFlow(activity)
     }
@@ -169,22 +115,4 @@ class SettingsViewModel @Inject constructor(
             SettingsSwitch.LEGACY_NOTIFICATION_UI -> settingsRepository.isLegacyNotificationUiEnabledFlow
             SettingsSwitch.INPUT_BLOCK_WORKAROUND -> settingsRepository.isInputBlockWorkaroundEnabledFlow
         }
-}
-
-/**
- * The last "check again" request.
- * @param status the pro status when the result was received: the result doesn't apply to another status.
- */
-private data class ProCheck(
-    val state: ProCheckState,
-    val status: ProStatus? = null,
-) {
-    private fun appliesTo(currentStatus: ProStatus): Boolean =
-        state == ProCheckState.CHECKING || status == currentStatus
-
-    fun stateFor(currentStatus: ProStatus): ProCheckState =
-        if (appliesTo(currentStatus)) state else ProCheckState.IDLE
-
-    fun resetFor(currentStatus: ProStatus): ProCheck =
-        if (appliesTo(currentStatus)) this else ProCheck(ProCheckState.IDLE)
 }

@@ -68,7 +68,6 @@
     <string name="item_desc_dumb_scenario">常规自动点击体验。\n在屏幕上放置点击与手势即可。</string>
     <string name="item_desc_dumb_scenario_max_duration">%1$s后停止</string>
     <string name="item_desc_smart_scenario">使用图像识别创建复杂用例。</string>
-    <string name="item_desc_smart_scenario_pro_mode">需观看广告或购买专业版</string>
     <string name="message_empty_scenario_list">请创建首个场景，开始在手机上自动化任务</string>
     <string name="message_scenario_smart_empty">启动它以创建您的第一个事件。</string>
     <string name="message_scenario_dumb_empty">启动它以创建您的第一个操作。</string>
@@ -95,7 +94,6 @@
     <string name="field_show_on_lock_screen_desc">设备锁定时保持悬浮菜单可见。</string>
     <string name="field_input_block_workaround_title">解除触控阻塞</string>
     <string name="field_input_block_workaround_desc">在运行 Android 15 的部分 Pixel 设备上，使用自动点击器可能导致触控暂时无响应。\n可同时以多指触摸屏幕以恢复。本设置将尝试每 10 秒模拟该操作。</string>
-    <string name="field_privacy">隐私设置</string>
     <string name="field_troubleshooting">疑难解答</string>
     <string name="field_app_version">应用版本</string>
     <string name="list_header_settings_permissions">权限</string>

@@ -47,7 +47,7 @@ interface ImageDetector : AutoCloseable {
      *
      * @param screenBitmap the content of the screen as a bitmap.
      */
-    fun setScreenBitmap(screenBitmap: Bitmap, metadata: String)
+    fun setScreenBitmap(screenBitmap: Bitmap)
 
     /**
      * Detect if the bitmap is at a specific position in the current screen bitmap.

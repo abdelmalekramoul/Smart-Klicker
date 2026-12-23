@@ -68,7 +68,6 @@
     <string name="item_desc_dumb_scenario">一般的なオートクリッカーです。\n画面上にクリックとジェスチャーを配置するだけです。</string>
     <string name="item_desc_dumb_scenario_max_duration">%1$s後に停止</string>
     <string name="item_desc_smart_scenario">画像検出により、複雑な用途を作成できます。</string>
-    <string name="item_desc_smart_scenario_pro_mode">広告の視聴またはプロ版の購入が必要です</string>
     <string name="message_empty_scenario_list">最初のシナリオを作成し、端末上の作業を自動化しましょう</string>
     <string name="message_scenario_smart_empty">開始して最初のイベントを作成してください。</string>
     <string name="message_scenario_dumb_empty">開始して最初のアクションを作成してください。</string>
@@ -95,7 +94,6 @@
     <string name="field_show_on_lock_screen_desc">端末がロックされている間もフローティング メニューを表示したままにします。</string>
     <string name="field_input_block_workaround_title">タッチ画面のブロック解除</string>
     <string name="field_input_block_workaround_desc">Android 15 を搭載した一部の Pixel 端末では、オートクリッカーの使用によりタッチが反応しなくなることがあります。\n複数指で画面に触れると回復します。本設定は 10 秒ごとにその操作を試みます。</string>
-    <string name="field_privacy">プライバシー設定</string>
     <string name="field_troubleshooting">トラブルシューティング</string>
     <string name="field_app_version">アプリのバージョン</string>
     <string name="list_header_settings_permissions">権限</string>

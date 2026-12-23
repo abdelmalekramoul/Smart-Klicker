@@ -16,15 +16,12 @@
  */
 
 import com.buzbuz.gradle.convention.model.KlickrBuildType
-import com.buzbuz.gradle.convention.model.KlickrFlavour
-import com.buzbuz.gradle.convention.extensions.isBuildForVariant
 import com.buzbuz.gradle.obfuscation.getExtraActualApplicationId
 
 plugins {
     alias(libs.plugins.buzbuz.androidApplication)
     alias(libs.plugins.buzbuz.androidCompose)
     alias(libs.plugins.buzbuz.androidUnitTest)
-    alias(libs.plugins.buzbuz.flavour)
     alias(libs.plugins.buzbuz.obfuscation)
     alias(libs.plugins.buzbuz.buildParameters)
     alias(libs.plugins.buzbuz.hilt)
@@ -47,8 +44,7 @@ obfuscationConfig {
     setup(
         applicationId = "com.buzbuz.smartautoclicker",
         appNameResId = "@string/app_name",
-        shouldRandomize = buildParameters.randomizeAppId.typedValue &&
-                project.isBuildForVariant(KlickrFlavour.F_DROID),
+        shouldRandomize = buildParameters.randomizeAppId.typedValue,
     )
 }
 
@@ -67,28 +63,24 @@ android {
         versionName = "5.0.0-beta01"
     }
 
-    if (project.isBuildForVariant(KlickrFlavour.F_DROID, KlickrBuildType.DEBUG)) {
-        buildTypes {
-            debug {
-                applicationIdSuffix = ".debug"
-            }
+    buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
         }
     }
 
-    // Generate per-ABI APKs for fDroid (reduces download size; full APK also produced)
-    if (project.isBuildForVariant(KlickrFlavour.F_DROID)) {
-        splits {
-            abi {
-                isEnable = true
-                reset()
-                include(
-                    *buildParameters.abiFilters.typedValue
-                        .ifBlank { "armeabi-v7a,arm64-v8a,x86,x86_64" }
-                        .split(',')
-                        .toTypedArray()
-                )
-                isUniversalApk = true
-            }
+    // Generate per-ABI APKs (reduces download size; full APK also produced)
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include(
+                *buildParameters.abiFilters.typedValue
+                    .ifBlank { "armeabi-v7a,arm64-v8a,x86,x86_64" }
+                    .split(',')
+                    .toTypedArray()
+            )
+            isUniversalApk = true
         }
     }
 
@@ -100,53 +92,28 @@ android {
             keyPassword = buildParameters.signingKeyPassword.typedValue
         }
     }
-
-    // Text recognition alphabet models downloaded with PlayAssetDelivery
-    if (project.isBuildForVariant(KlickrFlavour.PLAY_STORE)) {
-        assetPacks.addAll(
-            listOf(
-                ":core:smart:detection-models:models:text:arabic",
-                ":core:smart:detection-models:models:text:chinese_simplified",
-                ":core:smart:detection-models:models:text:chinese_traditional",
-                ":core:smart:detection-models:models:text:cyrillic",
-                ":core:smart:detection-models:models:text:devanagari",
-                ":core:smart:detection-models:models:text:japanese",
-                ":core:smart:detection-models:models:text:kannada",
-                ":core:smart:detection-models:models:text:korean",
-                ":core:smart:detection-models:models:text:tamil",
-                ":core:smart:detection-models:models:text:telugu",
-            )
-        )
-    }
 }
 
-// Assign unique versionCodes per ABI for fDroid multi-APK publishing
-if (project.isBuildForVariant(KlickrFlavour.F_DROID)) {
-    androidComponents.onVariants { variant ->
-        variant.outputs.forEach { output ->
-            val abiFilter = output.filters
-                .find { it.filterType == com.android.build.api.variant.FilterConfiguration.FilterType.ABI }
-                ?.identifier
-            val abiVersionCode = when (abiFilter) {
-                "armeabi-v7a" -> 1
-                "arm64-v8a"   -> 2
-                "x86"         -> 3
-                "x86_64"      -> 4
-                else          -> 0  // universal
-            }
-            val baseVersionCode = output.versionCode.get()
-            output.versionCode.set(baseVersionCode * 10_000 + abiVersionCode)
+// Assign unique versionCodes per ABI for multi-APK publishing
+androidComponents.onVariants { variant ->
+    variant.outputs.forEach { output ->
+        val abiFilter = output.filters
+            .find { it.filterType == com.android.build.api.variant.FilterConfiguration.FilterType.ABI }
+            ?.identifier
+        val abiVersionCode = when (abiFilter) {
+            "armeabi-v7a" -> 1
+            "arm64-v8a"   -> 2
+            "x86"         -> 3
+            "x86_64"      -> 4
+            else          -> 0  // universal
         }
+        val baseVersionCode = output.versionCode.get()
+        output.versionCode.set(baseVersionCode * 10_000 + abiVersionCode)
     }
 }
 
 // Apply signature convention after declaring the signingConfigs
 apply(plugin = libs.plugins.buzbuz.androidSigning.get().pluginId)
-
-// Only apply gms/firebase plugins if we are building for the play store
-if (project.isBuildForVariant(KlickrFlavour.PLAY_STORE, KlickrBuildType.RELEASE)) {
-    apply(plugin = libs.plugins.buzbuz.crashlytics.get().pluginId)
-}
 
 dependencies {
     implementation(libs.kotlinx.coroutines.core)
@@ -174,8 +141,6 @@ dependencies {
     implementation(project(":core:common:base"))
     implementation(project(":core:common:bitmaps"))
     implementation(project(":core:common:designsystem"))
-    implementation(project(":core:common:revenue"))
-    implementation(project(":core:common:review"))
     implementation(project(":core:common:display"))
     implementation(project(":core:common:navigation"))
     implementation(project(":core:common:overlays"))
@@ -196,8 +161,6 @@ dependencies {
     implementation(project(":feature:launcher"))
     implementation(project(":feature:notifications"))
     implementation(project(":feature:quick-settings-tile"))
-    implementation(project(":feature:revenue"))
-    implementation(project(":feature:review"))
     implementation(project(":feature:overlay-config-smart"))
     implementation(project(":feature:overlay-debugging"))
     implementation(project(":feature:overlay-config-dumb"))

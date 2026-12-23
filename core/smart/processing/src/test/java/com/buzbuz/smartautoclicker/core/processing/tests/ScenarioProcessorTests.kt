@@ -210,7 +210,6 @@ class ScenarioProcessorTests {
         counters: List<Counter> = emptyList(),
     ) : ScenarioProcessor {
         val processor = ScenarioProcessor(
-            processingTag = "",
             imageDetector = mockImageDetector,
             scalingManager = mockScalingManager,
             randomize = false,
@@ -319,7 +318,7 @@ class ScenarioProcessorTests {
         scenarioProcessor = createNewScenarioProcessor(listOf(event), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertNoActionExecuted()
         verifyNoInteractions(mockBitmapSupplier, mockEndListener)
     }
@@ -344,7 +343,7 @@ class ScenarioProcessorTests {
         scenarioProcessor = createNewScenarioProcessor(listOf(event), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertNoActionExecuted()
         verifyNoInteractions(mockEndListener)
     }
@@ -369,7 +368,7 @@ class ScenarioProcessorTests {
         scenarioProcessor = createNewScenarioProcessor(listOf(event), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertActionGesture(expectedDuration)
         verifyNoInteractions(mockEndListener)
     }
@@ -394,7 +393,7 @@ class ScenarioProcessorTests {
         scenarioProcessor = createNewScenarioProcessor(listOf(event), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertActionGesture(expectedDuration)
         verifyNoInteractions(mockEndListener)
     }
@@ -418,7 +417,7 @@ class ScenarioProcessorTests {
         scenarioProcessor = createNewScenarioProcessor(listOf(event), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertNoActionExecuted()
         verifyNoInteractions(mockEndListener)
     }
@@ -441,7 +440,7 @@ class ScenarioProcessorTests {
         scenarioProcessor = createNewScenarioProcessor(listOf(event), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertNoActionExecuted()
         verifyNoInteractions(mockEndListener)
     }
@@ -465,7 +464,7 @@ class ScenarioProcessorTests {
         scenarioProcessor = createNewScenarioProcessor(listOf(event), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertActionGesture(expectedDuration)
         verifyNoInteractions(mockEndListener)
     }
@@ -490,7 +489,7 @@ class ScenarioProcessorTests {
         scenarioProcessor = createNewScenarioProcessor(listOf(event), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertActionGesture(expectedDuration)
         verifyNoInteractions(mockEndListener)
     }
@@ -514,7 +513,7 @@ class ScenarioProcessorTests {
         scenarioProcessor = createNewScenarioProcessor(listOf(event), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertNoActionExecuted()
         verifyNoInteractions(mockEndListener)
     }
@@ -555,7 +554,7 @@ class ScenarioProcessorTests {
         scenarioProcessor = createNewScenarioProcessor(listOf(event), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertNoActionExecuted()
         verifyNoInteractions(mockEndListener)
     }
@@ -595,7 +594,7 @@ class ScenarioProcessorTests {
         scenarioProcessor = createNewScenarioProcessor(listOf(event), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertNoActionExecuted()
         verifyNoInteractions(mockEndListener)
     }
@@ -636,7 +635,7 @@ class ScenarioProcessorTests {
         scenarioProcessor = createNewScenarioProcessor(listOf(event), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertActionGesture(expectedDuration)
         verifyNoInteractions(mockEndListener)
     }
@@ -677,7 +676,7 @@ class ScenarioProcessorTests {
         scenarioProcessor = createNewScenarioProcessor(listOf(event), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertNoActionExecuted()
         verifyNoInteractions(mockEndListener)
     }
@@ -718,7 +717,7 @@ class ScenarioProcessorTests {
         scenarioProcessor = createNewScenarioProcessor(listOf(event), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertActionGesture(expectedDuration)
         verifyNoInteractions(mockEndListener)
     }
@@ -761,7 +760,7 @@ class ScenarioProcessorTests {
         scenarioProcessor.process(mockScreenBitmap)
 
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertActionGesture(expectedDuration)
         verifyNoInteractions(mockEndListener)
     }
@@ -803,7 +802,7 @@ class ScenarioProcessorTests {
         scenarioProcessor.process(mockScreenBitmap)
 
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertNoActionExecuted()
         verifyNoInteractions(mockEndListener)
     }
@@ -844,7 +843,7 @@ class ScenarioProcessorTests {
         scenarioProcessor = createNewScenarioProcessor(listOf(event), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertNoActionExecuted()
         verifyNoInteractions(mockEndListener)
     }
@@ -886,7 +885,7 @@ class ScenarioProcessorTests {
         scenarioProcessor = createNewScenarioProcessor(listOf(event), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertActionGesture(expectedDuration)
         verifyNoInteractions(mockEndListener)
     }
@@ -928,7 +927,7 @@ class ScenarioProcessorTests {
         scenarioProcessor = createNewScenarioProcessor(listOf(event), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertActionGesture(expectedDuration)
         verifyNoInteractions(mockEndListener)
     }
@@ -970,7 +969,7 @@ class ScenarioProcessorTests {
         scenarioProcessor = createNewScenarioProcessor(listOf(event), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertActionGesture(expectedDuration)
         verifyNoInteractions(mockEndListener)
     }
@@ -1012,7 +1011,7 @@ class ScenarioProcessorTests {
         scenarioProcessor = createNewScenarioProcessor(listOf(event), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertActionGesture(expectedDuration)
         verifyNoInteractions(mockEndListener)
     }
@@ -1054,7 +1053,7 @@ class ScenarioProcessorTests {
         scenarioProcessor = createNewScenarioProcessor(listOf(event), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertActionGesture(expectedDuration)
         verifyNoInteractions(mockEndListener)
     }
@@ -1095,7 +1094,7 @@ class ScenarioProcessorTests {
         scenarioProcessor = createNewScenarioProcessor(listOf(event), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertNoActionExecuted()
         verifyNoInteractions(mockEndListener)
     }
@@ -1133,7 +1132,7 @@ class ScenarioProcessorTests {
         scenarioProcessor = createNewScenarioProcessor(listOf(event1, event2), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertNoActionExecuted()
         verifyNoInteractions(mockEndListener)
     }
@@ -1175,7 +1174,7 @@ class ScenarioProcessorTests {
         scenarioProcessor = createNewScenarioProcessor(listOf(event1, event2), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertActionGesture(actionDuration1)
         verifyNoInteractions(mockEndListener)
     }
@@ -1215,7 +1214,7 @@ class ScenarioProcessorTests {
         scenarioProcessor = createNewScenarioProcessor(listOf(event1, event2), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertActionGesture(actionDuration2)
         verifyNoInteractions(mockEndListener)
     }
@@ -1255,7 +1254,7 @@ class ScenarioProcessorTests {
         scenarioProcessor = createNewScenarioProcessor(listOf(event1, event2), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertActionGesture(actionDuration1)
         verifyNoInteractions(mockEndListener)
     }
@@ -1280,7 +1279,7 @@ class ScenarioProcessorTests {
         scenarioProcessor = createNewScenarioProcessor(listOf(event1), emptyList())
         scenarioProcessor.process(mockScreenBitmap)
 
-        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap, "")
+        verify(mockImageDetector).setScreenBitmap(mockScreenBitmap)
         assertNoActionExecuted()
         verifyNoInteractions(mockEndListener)
     }

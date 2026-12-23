@@ -30,7 +30,6 @@ import androidx.core.app.NotificationManagerCompat
 import com.buzbuz.smartautoclicker.core.base.Dumpable
 import com.buzbuz.smartautoclicker.core.base.extensions.requestFilterKeyEvents
 import com.buzbuz.smartautoclicker.core.base.extensions.startForegroundMediaProjectionServiceCompat
-import com.buzbuz.smartautoclicker.core.base.lifecycle.ActivityLifecycleTracker
 import com.buzbuz.smartautoclicker.core.base.notifications.NotificationIds
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
 import com.buzbuz.smartautoclicker.core.common.accessibility.domain.LocalAccessibilityServiceConnection
@@ -46,9 +45,6 @@ import com.buzbuz.smartautoclicker.core.common.qstile.domain.QSTileRepository
 import com.buzbuz.smartautoclicker.core.common.navigation.navigator.DumbConfigNavigator
 import com.buzbuz.smartautoclicker.core.common.navigation.navigator.ScenarioPickerNavigator
 import com.buzbuz.smartautoclicker.core.common.navigation.navigator.SmartConfigNavigator
-import com.buzbuz.smartautoclicker.core.common.navigation.navigator.getReviewNavigator
-import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
-import com.buzbuz.smartautoclicker.core.common.review.ReviewRepository
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
 import com.buzbuz.smartautoclicker.core.display.config.DisplayConfigManager
 import com.buzbuz.smartautoclicker.core.domain.SmartRepository
@@ -101,19 +97,13 @@ class SmartAutoClickerService : AccessibilityService() {
     @Inject lateinit var qualityRepository: QualityRepository
     @Inject lateinit var qualityMetricsMonitor: QualityMetricsMonitor
     @Inject lateinit var settingsRepository: SettingsRepository
-    @Inject lateinit var revenueRepository: IRevenueRepository
     @Inject lateinit var tileRepository: QSTileRepository
-    @Inject lateinit var reviewRepository: ReviewRepository
     @Inject lateinit var actionExecutor: AndroidActionExecutor
     @Inject lateinit var debuggingRepository: DebuggingRepository
     @Inject lateinit var tutorialRepository: TutorialRepository
-    @Inject lateinit var activityLifecycleTracker: ActivityLifecycleTracker
-
-    private var isUnbinding: Boolean = false
 
     override fun onServiceConnected() {
         super.onServiceConnected()
-        isUnbinding = false
 
         qualityMetricsMonitor.onServiceConnected()
         actionExecutor.init(this)
@@ -151,7 +141,6 @@ class SmartAutoClickerService : AccessibilityService() {
                 smartRepository = smartRepository,
                 dumbRepository = dumbRepository,
                 mediaProjectionConsentRequester = mediaProjectionConsentRequester,
-                revenueRepository = revenueRepository,
                 settingsRepository = settingsRepository,
                 debuggingRepository = debuggingRepository,
                 tutorialRepository = tutorialRepository,
@@ -164,7 +153,6 @@ class SmartAutoClickerService : AccessibilityService() {
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
-        isUnbinding = true
         localServiceConnection.getLocalService()?.apply {
             stopScenario()
             release()
@@ -177,7 +165,6 @@ class SmartAutoClickerService : AccessibilityService() {
     }
 
     private fun onLocalServiceStarted(serviceNotification: Notification, isForeground: Boolean) {
-        reviewRepository.onUserSessionStarted()
         qualityMetricsMonitor.onServiceForegroundStart()
 
         startServiceNotification(serviceNotification, isForeground)
@@ -188,16 +175,7 @@ class SmartAutoClickerService : AccessibilityService() {
 
     private fun onLocalServiceStopped() {
         qualityMetricsMonitor.onServiceForegroundEnd()
-        reviewRepository.onUserSessionStopped()
         actionExecutor.resetState()
-
-        // Starting the review task over one of our activities (e.g. ScenarioActivity stopping the scenario in its
-        // onStart) can desync the activity lifecycle with the system, leading to a crash.
-        // A review prompt would show up right after the accessibility permission was removed.
-        if (!isUnbinding && reviewRepository.isUserCandidateForReview() && !activityLifecycleTracker.hasActiveActivity()) {
-            Log.i(TAG, "User is candidate for review")
-            getReviewNavigator().startReviewActivity(this)
-        }
 
         requestFilterKeyEvents(false)
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -280,9 +258,6 @@ class SmartAutoClickerService : AccessibilityService() {
         dumbEngine.dump(writer)
         actionExecutor.dump(writer)
         qualityRepository.dump(writer)
-
-        revenueRepository.dump(writer)
-        reviewRepository.dump(writer)
     }
 
     override fun onInterrupt() { /* Unused */ }

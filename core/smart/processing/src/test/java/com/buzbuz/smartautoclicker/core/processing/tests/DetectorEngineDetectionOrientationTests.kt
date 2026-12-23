@@ -26,7 +26,6 @@ import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.OCRModelsRepository
-import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
 import com.buzbuz.smartautoclicker.core.common.actions.AndroidActionExecutor
@@ -106,7 +105,6 @@ class DetectorEngineDetectionOrientationTests {
     @RelaxedMockK private lateinit var mockDisplayRecorder: DisplayRecorder
     @RelaxedMockK private lateinit var mockActionExecutor: AndroidActionExecutor
     @RelaxedMockK private lateinit var mockSettingsRepository: SettingsRepository
-    @RelaxedMockK private lateinit var mockAppComponentsProvider: AppComponentsProvider
     @RelaxedMockK private lateinit var mockDebuggingListener: SmartProcessingListener
     @RelaxedMockK private lateinit var mockOcrModelsRepository: OCRModelsRepository
     @RelaxedMockK private lateinit var mockImageDetector: ImageDetector
@@ -127,7 +125,6 @@ class DetectorEngineDetectionOrientationTests {
         every { mockScalingManager.refreshScaling() } returns TEST_DISPLAY_SIZE
         coEvery { mockDisplayRecorder.validateScreenCapture() } returns true
         every { mockSettingsRepository.isInputBlockWorkaroundEnabled() } returns false
-        every { mockAppComponentsProvider.originalAppId } returns "test.app"
         // Return null so the processing loop stays in the lightweight null-delay branch.
         // MockK handles suspend functions natively — no runBlocking wrapper per call,
         // so this is safe to call on every iteration of the infinite detection loop.
@@ -244,7 +241,6 @@ class DetectorEngineDetectionOrientationTests {
             displayRecorder = mockDisplayRecorder,
             actionExecutor = mockActionExecutor,
             settingsRepository = mockSettingsRepository,
-            appComponentsProvider = mockAppComponentsProvider,
             debuggingListener = mockDebuggingListener,
             ocrModelsRepository = mockOcrModelsRepository,
             thirdPartyRepository = TestThirdPartyRepository,

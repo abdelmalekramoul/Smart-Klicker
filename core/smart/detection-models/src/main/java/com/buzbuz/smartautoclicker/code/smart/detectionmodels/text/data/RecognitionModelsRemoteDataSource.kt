@@ -19,7 +19,7 @@ package com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.data
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRAlphabet
 import kotlinx.coroutines.flow.StateFlow
 
-/** Handle remote access to recognition models. Implementation is flavour dependent. */
+/** Handle remote access to recognition models. */
 internal interface RecognitionModelsRemoteDataSource {
 
     val currentlyDownloading: StateFlow<Map<OCRAlphabet, Int>>

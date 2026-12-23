@@ -55,7 +55,6 @@ import kotlinx.coroutines.yield
  * @param actionExecutor execute the detected event actions.
  */
 internal class ScenarioProcessor(
-    private val processingTag: String,
     private val imageDetector: ImageDetector,
     scalingManager: ScalingManager,
     randomize: Boolean,
@@ -142,7 +141,7 @@ internal class ScenarioProcessor(
             progressListener?.onEventsListProcessingStarted()
 
             // Set the current screen image
-            imageDetector.setScreenBitmap(screenFrame, processingTag)
+            imageDetector.setScreenBitmap(screenFrame)
             processEvents(screenFrame)
 
             progressListener?.onEventsProcessingCompleted()

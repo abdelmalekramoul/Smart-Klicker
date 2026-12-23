@@ -125,7 +125,6 @@ internal fun ScenarioCreationDialog(
                 ScenarioTypeCard(
                     type = type,
                     isSelected = type == uiState.selectedType,
-                    showPaidLimitationWarning = uiState.showPaidLimitationWarning && type == ScenarioType.SMART,
                     onClick = { onTypeClicked(type) },
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -138,7 +137,6 @@ internal fun ScenarioCreationDialog(
 private fun ScenarioTypeCard(
     type: ScenarioType,
     isSelected: Boolean,
-    showPaidLimitationWarning: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -169,15 +167,6 @@ private fun ScenarioTypeCard(
             style = KlickrTheme.typography.fieldDescription,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-
-        if (showPaidLimitationWarning) {
-            Text(
-                text = stringResource(R.string.item_desc_smart_scenario_pro_mode),
-                modifier = Modifier.padding(top = KlickrTheme.spacing.xs),
-                style = KlickrTheme.typography.fieldDescription,
-                color = MaterialTheme.colorScheme.error,
-            )
-        }
     }
 }
 
@@ -192,7 +181,6 @@ private fun ScenarioCreationDialogPreview() {
                 name = "New scenario",
                 nameError = false,
                 selectedType = ScenarioType.SMART,
-                showPaidLimitationWarning = true,
                 canBeSaved = true,
                 isCreated = false,
             ),

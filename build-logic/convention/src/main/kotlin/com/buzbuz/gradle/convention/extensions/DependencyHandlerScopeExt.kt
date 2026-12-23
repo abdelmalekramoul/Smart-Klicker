@@ -27,9 +27,6 @@ internal fun DependencyHandlerScope.implementation(dependency: Provider<MinimalE
 internal fun DependencyHandlerScope.debugImplementation(dependency: Provider<MinimalExternalModuleDependency>) =
     add("debugImplementation", dependency)
 
-internal fun DependencyHandlerScope.playStoreImplementation(dependency: Provider<MinimalExternalModuleDependency>) =
-    add("playStoreImplementation", dependency)
-
 internal fun DependencyHandlerScope.ksp(dependency: Provider<MinimalExternalModuleDependency>) =
     add("ksp", dependency)
 

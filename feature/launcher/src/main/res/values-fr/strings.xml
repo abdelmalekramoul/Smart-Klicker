@@ -88,7 +88,6 @@
     <string name="item_desc_dumb_scenario">L\'expérience classique d\'un auto-cliqueur.\nPlacez simplement des clics et des gestes sur l\'écran.</string>
     <string name="item_desc_dumb_scenario_max_duration">S\'arrête après %1$s</string>
     <string name="item_desc_smart_scenario">Utilise la détection d\'image pour créer des scénarios complexes.</string>
-    <string name="item_desc_smart_scenario_pro_mode">Nécessite de regarder une publicité ou d\'acheter le mode pro</string>
     <string name="message_empty_scenario_list">Créez votre premier scénario et commencez à automatiser des tâches dès maintenant</string>
     <string name="message_scenario_smart_empty">Démarrez-le pour créer votre premier évènement.</string>
     <string name="message_scenario_dumb_empty">Démarrez-le pour créer votre première action.</string>
@@ -115,7 +114,6 @@
     <string name="field_show_on_lock_screen_desc">Garder le menu flottant visible lorsque l\'appareil est verrouillé.</string>
     <string name="field_input_block_workaround_title">Débloquer l\'écran tactile</string>
     <string name="field_input_block_workaround_desc">Sur les appareils Pixel équipés d\'Android 15, l\'utilisation d\'un auto-cliqueur peut bloquer l\'écran tactile.\nPour le débloquer, vous devez toucher l\'écran avec plusieurs doigts en même temps. Ce paramètre tente de simuler cela toutes les 10 secondes.</string>
-    <string name="field_privacy">Paramètres de confidentialité</string>
     <string name="field_troubleshooting">Dépannage</string>
     <string name="field_app_version">Version de l\'application</string>
     <string name="list_header_settings_permissions">Permissions</string>

@@ -31,9 +31,6 @@ import com.buzbuz.smartautoclicker.core.common.permissions.domain.model.Permissi
 import com.buzbuz.smartautoclicker.core.common.navigation.navigator.DumbConfigNavigator
 import com.buzbuz.smartautoclicker.core.common.navigation.navigator.ScenarioPickerNavigator
 import com.buzbuz.smartautoclicker.core.common.navigation.navigator.SmartConfigNavigator
-import com.buzbuz.smartautoclicker.core.common.navigation.navigator.getRevenueNavigator
-import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
-import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserBillingState
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.TutorialRepository
 import com.buzbuz.smartautoclicker.core.common.tutorial.domain.model.state.TutorialState
 import com.buzbuz.smartautoclicker.core.domain.SmartRepository
@@ -78,7 +75,6 @@ class LocalService(
     dumbRepository: IDumbRepository,
     mediaProjectionConsentRequester: MediaProjectionConsentRequester,
     private val tutorialRepository: TutorialRepository,
-    private val revenueRepository: IRevenueRepository,
     private val debuggingRepository: DebuggingRepository,
     private val onStart: (notification: Notification, isForeground: Boolean) -> Unit,
     private val onForegroundChanged: (notification: Notification, isForeground: Boolean) -> Unit,
@@ -336,10 +332,6 @@ class LocalService(
         if (isTypeChanged) onForegroundChanged(notification, isSmart)
     }
 
-    private fun shouldStartPaywall(): Boolean =
-        revenueRepository.userBillingState.value == UserBillingState.AD_REQUESTED &&
-                !tutorialRepository.isTutorialStarted()
-
     /** Without the notification, nothing can show a hidden dumb overlay again once its scenario has ended. */
     private suspend fun stopWhenHiddenDumbScenarioEnds() {
         dumbEngine.isRunning.first { it }
@@ -352,35 +344,17 @@ class LocalService(
     private suspend fun autoStartSmartScenario(hideOverlay: Boolean) {
         // The screen record is started asynchronously, and the detection can only be started once it is recording.
         if (smartProcessingRepository.detectionState.first() != DetectionState.RECORDING) return
-        if (!startSmartDetection()) return
+        startSmartDetection()
 
         if (hideOverlay && smartProcessingRepository.detectionState.first() == DetectionState.DETECTING) hideMenu()
     }
 
-    /** @return false if the detection was not started because the user refused the paywall. */
-    private suspend fun startSmartDetection(): Boolean {
-        if (shouldStartPaywall() && !showPaywall()) return false
-
+    private suspend fun startSmartDetection() {
         smartProcessingRepository.startDetection(
             context = context,
-            autoStopDuration = revenueRepository.consumeTrial(),
             liveDebugging = debuggingRepository.isDebugViewEnabled(),
             generateReport = debuggingRepository.isDebugReportEnabled(),
         )
-        return true
-    }
-
-    /** @return true if the detection can be started once the paywall is closed. */
-    private suspend fun showPaywall(): Boolean {
-        val wasSuspended = overlayWindowsController.isSuspended.value
-        // The overlays would be displayed over the paywall
-        overlayWindowsController.setSuspended(true)
-
-        context.getRevenueNavigator().startPaywallActivity(context)
-        revenueRepository.paywallFinished.first()
-
-        overlayWindowsController.setSuspended(wasSuspended)
-        return revenueRepository.userBillingState.value != UserBillingState.AD_REQUESTED
     }
 
     private fun hideMenu() {

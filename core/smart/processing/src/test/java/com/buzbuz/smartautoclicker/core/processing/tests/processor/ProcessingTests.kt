@@ -94,7 +94,6 @@ class ProcessingTests {
 
     private fun createScenarioProcessor(testScenario: TestScenario, disabledGroupIds: Set<Identifier> = emptySet()) =
         ScenarioProcessor(
-            processingTag = "tests",
             scalingManager = mockScalingManager,
             randomize = testScenario.scenario.randomize,
             eventGroups = testScenario.events.toTestEventGroups(disabledGroupIds),

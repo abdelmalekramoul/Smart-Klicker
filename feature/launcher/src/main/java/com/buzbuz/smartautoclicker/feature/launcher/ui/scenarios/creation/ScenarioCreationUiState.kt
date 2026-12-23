@@ -26,8 +26,6 @@ data class ScenarioCreationUiState(
     val name: String,
     val nameError: Boolean,
     val selectedType: ScenarioType,
-    /** True to warn the user that the smart scenarios are limited without the pro mode. */
-    val showPaidLimitationWarning: Boolean,
     val canBeSaved: Boolean,
     /** True once the scenario is saved in the database, the dialog should then be closed. */
     val isCreated: Boolean,

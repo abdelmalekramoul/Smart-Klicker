@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024 Kevin Buzeau
+ * Copyright (C) 2025 Kevin Buzeau
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -14,12 +14,10 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.buzbuz.smartautoclicker.core.common.revenue.data.billing.sdk
+package com.buzbuz.gradle.convention.model
 
-enum class BillingUiFlowState {
-    VISIBLE,
-    NOT_VISIBLE,
-    NOT_VISIBLE_ALREADY_OWNED,
-    NOT_VISIBLE_ERROR,
-    NOT_VISIBLE_CANNOT_SHOW,
+/** Gradle build types for Klick'r */
+enum class KlickrBuildType(val buildTypeName: String) {
+    DEBUG("debug"),
+    RELEASE("release");
 }

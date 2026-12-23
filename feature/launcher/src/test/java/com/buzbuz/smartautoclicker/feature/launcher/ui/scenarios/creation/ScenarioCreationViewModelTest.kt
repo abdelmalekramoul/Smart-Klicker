@@ -19,8 +19,6 @@ package com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.creation
 import android.content.Context
 
 import com.buzbuz.smartautoclicker.feature.launcher.R
-import com.buzbuz.smartautoclicker.core.common.revenue.domain.IRevenueRepository
-import com.buzbuz.smartautoclicker.core.common.revenue.domain.model.UserBillingState
 import com.buzbuz.smartautoclicker.feature.launcher.domain.usecase.CreateScenarioUseCase
 
 import io.mockk.coEvery
@@ -33,7 +31,6 @@ import io.mockk.runs
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -53,10 +50,7 @@ class ScenarioCreationViewModelTest {
 
     private val testDispatcher = UnconfinedTestDispatcher()
 
-    private val userBillingStateFlow = MutableStateFlow(UserBillingState.AD_REQUESTED)
-
     private val mockContext: Context = mockk()
-    private val mockRevenueRepository: IRevenueRepository = mockk()
     private val mockCreateScenarioUseCase: CreateScenarioUseCase = mockk()
 
     private lateinit var viewModel: ScenarioCreationViewModel
@@ -66,10 +60,9 @@ class ScenarioCreationViewModelTest {
         Dispatchers.setMain(testDispatcher)
 
         every { mockContext.getString(R.string.default_scenario_name) } returns DEFAULT_NAME
-        every { mockRevenueRepository.userBillingState } returns userBillingStateFlow
         coEvery { mockCreateScenarioUseCase(any(), any(), any()) } just runs
 
-        viewModel = ScenarioCreationViewModel(mockContext, mockRevenueRepository, mockCreateScenarioUseCase)
+        viewModel = ScenarioCreationViewModel(mockContext, mockCreateScenarioUseCase)
     }
 
     @After
@@ -86,21 +79,6 @@ class ScenarioCreationViewModelTest {
         assertEquals(ScenarioType.SMART, state.selectedType)
         assertTrue(state.canBeSaved)
         assertFalse(state.isCreated)
-    }
-
-    @Test
-    fun `paid limitation warning is shown when pro mode is not purchased`() = runTest {
-        collectUiState()
-
-        assertTrue(viewModel.uiState.value.showPaidLimitationWarning)
-    }
-
-    @Test
-    fun `paid limitation warning is hidden when pro mode is purchased`() = runTest {
-        collectUiState()
-        userBillingStateFlow.value = UserBillingState.PURCHASED
-
-        assertFalse(viewModel.uiState.value.showPaidLimitationWarning)
     }
 
     @Test

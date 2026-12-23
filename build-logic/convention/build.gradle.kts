@@ -40,8 +40,6 @@ dependencies {
     compileOnly(libs.android.gradlePlugin)
     compileOnly(libs.kotlin.gradlePlugin)
     compileOnly(libs.androidx.room.gradlePlugin)
-    compileOnly(libs.google.firebase.crashlytics.gradlePlugin)
-    compileOnly(libs.google.gms.gradlePlugin)
     compileOnly(libs.google.protobuf.gradlePlugin)
 }
 
@@ -89,19 +87,9 @@ gradlePlugin {
             implementationClass = "com.buzbuz.gradle.convention.plugins.AndroidSigningConvention"
         }
 
-        register("crashlytics") {
-            id = "com.buzbuz.gradle.crashlytics"
-            implementationClass = "com.buzbuz.gradle.convention.plugins.CrashlyticsConventionPlugin"
-        }
-
         register("protobuf") {
             id = "com.buzbuz.gradle.protobuf"
             implementationClass = "com.buzbuz.gradle.convention.plugins.ProtobufConventionPlugin"
-        }
-
-        register("flavour") {
-            id = "com.buzbuz.gradle.android.flavour"
-            implementationClass = "com.buzbuz.gradle.convention.plugins.FlavourConventionPlugin"
         }
 
         register("androidHilt") {

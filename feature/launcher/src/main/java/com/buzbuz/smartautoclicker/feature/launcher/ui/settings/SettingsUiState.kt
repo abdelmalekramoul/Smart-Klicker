@@ -19,18 +19,14 @@ package com.buzbuz.smartautoclicker.feature.launcher.ui.settings
 import androidx.annotation.StringRes
 
 import com.buzbuz.smartautoclicker.feature.launcher.R
-import com.buzbuz.smartautoclicker.feature.launcher.ui.settings.pro.ProFieldUiState
 
 /** State of the [SettingsScreen]. */
 data class SettingsUiState(
     /** The switches available on this device, in display order. */
     val switches: List<Switch>,
-    val showPrivacySettings: Boolean,
-    /** Null when the app flavour has no billing. */
-    val pro: ProFieldUiState?,
     /** The number of permissions not granted yet. */
     val missingPermissionsCount: Int,
-    /** Formatted as "versionName - distribution - packageName". */
+    /** Formatted as "versionName - packageName". */
     val appVersion: String,
 ) {
 

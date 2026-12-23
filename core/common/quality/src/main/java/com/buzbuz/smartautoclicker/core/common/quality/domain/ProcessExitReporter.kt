@@ -47,10 +47,10 @@ import javax.inject.Singleton
  * Logs the reasons of the previous process deaths, as provided by Android.
  *
  * The exit that ended a running scenario is also recorded as a non fatal, to know which manufacturers kill the app.
- * Crashes are left out, as Crashlytics already reports them on its own, as well as exits caused by the user.
+ * Crashes and exits caused by the user are left out.
  *
- * ANRs are also reported by Crashlytics, but without the reason given by the system: when the main thread is idle in
- * the trace, Crashlytics has no root cause. Each ANR is recorded as a non fatal grouped by that reason.
+ * Each ANR is recorded as a non fatal with the reason given by the system, as the trace has no root cause when the main
+ * thread is idle.
  */
 @Singleton
 class ProcessExitReporter @Inject constructor(
@@ -138,7 +138,7 @@ class ProcessExitReporter @Inject constructor(
     }
 }
 
-/** Crashlytics groups issues by stack trace: each reason gets its own frame, and so its own issue. */
+/** Each reason gets its own frame in the stack trace. */
 internal class ScenarioProcessKilledException(reasonName: String, description: String?) :
     Exception("Process killed during scenario: reason=$reasonName, description=$description") {
 
@@ -229,7 +229,7 @@ private fun Int.toReasonName(): String = when (this) {
 // Compile time constants, only compared to the reasons of an ApplicationExitInfo, available from R.
 @SuppressLint("InlinedApi")
 private val REASONS_NOT_RECORDED = setOf(
-    // Already reported by Crashlytics on its own
+    // Crashes and ANRs are not process kills
     ApplicationExitInfo.REASON_CRASH,
     ApplicationExitInfo.REASON_CRASH_NATIVE,
     ApplicationExitInfo.REASON_ANR,

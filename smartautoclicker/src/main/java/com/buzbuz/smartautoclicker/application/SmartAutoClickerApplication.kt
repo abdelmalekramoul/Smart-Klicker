@@ -42,7 +42,6 @@ class SmartAutoClickerApplication : Application() {
         val componentConfig = ComponentConfig
         val context = this
         appComponentsManager.apply {
-            registerOriginalAppId(componentConfig.ORIGINAL_APP_ID)
             registerSmartAutoClickerService(componentConfig.smartAutoClickerService(context))
             registerTileServices(
                 listOf(

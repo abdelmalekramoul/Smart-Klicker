@@ -68,7 +68,6 @@
     <string name="item_desc_dumb_scenario">Trải nghiệm clicker tự động thông thường.\nChỉ cần đặt các lần nhấp và cử chỉ trên màn hình.</string>
     <string name="item_desc_dumb_scenario_max_duration">Dừng sau %1$s</string>
     <string name="item_desc_smart_scenario">Sử dụng tính năng phát hiện hình ảnh để tạo các trường hợp sử dụng phức tạp.</string>
-    <string name="item_desc_smart_scenario_pro_mode">Yêu cầu xem quảng cáo hoặc mua chế độ chuyên nghiệp</string>
     <string name="message_empty_scenario_list">Tạo kịch bản đầu tiên của bạn và bắt đầu tự động hóa các tác vụ trên điện thoại của bạn</string>
     <string name="message_scenario_smart_empty">Khởi động để tạo sự kiện đầu tiên của bạn.</string>
     <string name="message_scenario_dumb_empty">Khởi động để tạo hành động đầu tiên của bạn.</string>
@@ -95,7 +94,6 @@
     <string name="field_show_on_lock_screen_desc">Giữ menu nổi hiển thị khi thiết bị bị khóa.</string>
     <string name="field_input_block_workaround_title">Bỏ chặn màn hình cảm ứng</string>
     <string name="field_input_block_workaround_desc">Trên thiết bị Pixel chạy Android 15, việc sử dụng trình nhấp chuột tự động có thể chặn màn hình cảm ứng.\nĐể bỏ chặn, bạn cần chạm vào màn hình bằng nhiều ngón tay cùng lúc. Cài đặt này cố gắng mô phỏng điều này cứ sau 10 giây.</string>
-    <string name="field_privacy">Cài đặt quyền riêng tư</string>
     <string name="field_troubleshooting">Khắc phục sự cố</string>
     <string name="field_app_version">Phiên bản ứng dụng</string>
     <string name="list_header_settings_permissions">Quyền</string>

@@ -67,37 +67,29 @@ import com.buzbuz.smartautoclicker.feature.launcher.ui.scenarios.list.model.Scen
 import java.util.TimeZone
 
 /**
- * Stays at the top of the list when its first item or its header changes, and notifies when the sort row comes back
- * (search closed). By default, the grid keeps its first visible row in place and the items inserted above it can't be
- * seen.
- *
- * @param hasHeader true if the grid displays a header above the items.
+ * Stays at the top of the list when its first item changes, and notifies when the sort row comes back (search closed).
+ * By default, the grid keeps its first visible row in place and the items inserted above it can't be seen.
  */
 @Composable
 internal fun FirstItemChangedEffect(
     items: List<Item>?,
     gridState: LazyStaggeredGridState,
     onSortRowShown: () -> Unit,
-    hasHeader: Boolean = false,
 ) {
     val previousItems = remember { Ref<List<Item>>() }
-    val previousHasHeader = remember { Ref<Boolean>() }
 
     SideEffect {
         val previous = previousItems.value
-        val previousHeader = previousHasHeader.value
         previousItems.value = items
-        previousHasHeader.value = hasHeader
 
         // Nothing to do once loaded: the scroll position might have been restored
-        if (previous == null || previousHeader == null || items == null) return@SideEffect
+        if (previous == null || items == null) return@SideEffect
 
         val firstItem = items.firstOrNull()
-        val isFirstItemChanged = firstItem?.key != previous.firstOrNull()?.key
-        if (!isFirstItemChanged && hasHeader == previousHeader) return@SideEffect
+        if (firstItem?.key == previous.firstOrNull()?.key) return@SideEffect
 
         if (!gridState.canScrollBackward) gridState.requestScrollToItem(0)
-        if (isFirstItemChanged && firstItem is Item.SortItem) onSortRowShown()
+        if (firstItem is Item.SortItem) onSortRowShown()
     }
 }
 
@@ -107,7 +99,6 @@ internal fun FirstItemChangedEffect(
  *
  * @param contentPadding the padding of the container (bars, insets).
  * @param bottomPadding the space below the last item.
- * @param header displayed above the items, on the whole width of the grid. Null for none.
  * @param scenarioRow displays a scenario at its [ScenarioRowPosition], with the given modifier.
  */
 @Composable
@@ -122,14 +113,11 @@ internal fun ScenarioGrid(
     onDumbChipClick: (Boolean) -> Unit,
     onSortOrderClick: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    header: (@Composable (modifier: Modifier) -> Unit)? = null,
     scenarioRow: @Composable (item: Item.ScenarioItem, position: ScenarioRowPosition, modifier: Modifier) -> Unit,
 ) {
     // The touch target of the chips is taller than them
     val listTopPadding =
-        if (header == null && items.firstOrNull() is Item.SortItem) KlickrTheme.spacing.xs else KlickrTheme.spacing.s
-    // The grid indexes count the header, the item indexes don't
-    val headerCount = if (header != null) 1 else 0
+        if (items.firstOrNull() is Item.SortItem) KlickrTheme.spacing.xs else KlickrTheme.spacing.s
 
     val layoutDirection = LocalLayoutDirection.current
 
@@ -144,7 +132,7 @@ internal fun ScenarioGrid(
         val columnCount = getColumnCount(maxWidth - KlickrTheme.spacing.l * 2)
         val firstScenarioIndex = items.indexOfFirst { item -> item is Item.ScenarioItem }
         val firstRows = getFirstRows(firstScenarioIndex, columnCount)
-        val lastRows by rememberLastRows(gridState, headerCount, firstScenarioIndex, items.lastIndex, columnCount)
+        val lastRows by rememberLastRows(gridState, firstScenarioIndex, items.lastIndex, columnCount)
 
         LazyVerticalStaggeredGrid(
             columns = StaggeredGridCells.Fixed(columnCount),
@@ -159,12 +147,6 @@ internal fun ScenarioGrid(
             verticalItemSpacing = RowSpacing,
             horizontalArrangement = Arrangement.spacedBy(ColumnSpacing),
         ) {
-            if (header != null) {
-                item(key = HEADER_KEY, contentType = HEADER_KEY, span = StaggeredGridItemSpan.FullLine) {
-                    header(Modifier.fillMaxWidth().animateItem())
-                }
-            }
-
             itemsIndexed(
                 items = items,
                 key = { _, item -> item.key },
@@ -197,7 +179,7 @@ internal fun ScenarioGrid(
 
         FastScroller(
             state = fastScrollerState,
-            label = { index -> scenarioSectionLabel(items, (index - headerCount).coerceAtLeast(firstScenarioIndex)) },
+            label = { index -> scenarioSectionLabel(items, index.coerceAtLeast(firstScenarioIndex)) },
             modifier = Modifier.padding(
                 top = contentPadding.calculateTopPadding(),
                 bottom = contentPadding.calculateBottomPadding(),
@@ -227,17 +209,15 @@ private fun scenarioSectionLabel(items: List<Item>, index: Int): String? {
 @Composable
 private fun rememberLastRows(
     gridState: LazyStaggeredGridState,
-    headerCount: Int,
     firstScenarioIndex: Int,
     lastIndex: Int,
     columnCount: Int,
 ): State<Set<Int>> =
-    remember(gridState, headerCount, firstScenarioIndex, lastIndex, columnCount) {
+    remember(gridState, firstScenarioIndex, lastIndex, columnCount) {
         derivedStateOf {
             getLastRows(
-                visibleCells = gridState.layoutInfo.visibleItemsInfo.mapNotNull { info ->
-                    val index = info.index - headerCount
-                    if (index >= 0) GridCell(index = index, lane = info.lane) else null
+                visibleCells = gridState.layoutInfo.visibleItemsInfo.map { info ->
+                    GridCell(index = info.index, lane = info.lane)
                 },
                 firstScenarioIndex = firstScenarioIndex,
                 lastIndex = lastIndex,
@@ -249,8 +229,6 @@ private fun rememberLastRows(
 /** Same result as [StaggeredGridCells.Adaptive], but the position of the rows depends on it. */
 private fun getColumnCount(availableWidth: Dp): Int =
     ((availableWidth + ColumnSpacing) / (ColumnMinWidth + ColumnSpacing)).toInt().coerceAtLeast(1)
-
-private const val HEADER_KEY = "header"
 
 private val ColumnMinWidth = 360.dp
 private val ColumnSpacing = 12.dp

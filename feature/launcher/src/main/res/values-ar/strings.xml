@@ -118,7 +118,6 @@
     <string name="item_desc_dumb_scenario">تجربة النقر التلقائي المعتادة.\nضع النقرات والإيماءات على الشاشة ببساطة.</string>
     <string name="item_desc_dumb_scenario_max_duration">يتوقف بعد %1$s</string>
     <string name="item_desc_smart_scenario">استخدم اكتشاف الصور لإنشاء سيناريوهات معقدة.</string>
-    <string name="item_desc_smart_scenario_pro_mode">يتطلب مشاهدة إعلان أو شراء وضع Pro</string>
     <string name="message_empty_scenario_list">أنشئ أول سيناريو لك وابدأ بأتمتة المهام على هاتفك</string>
     <string name="message_scenario_smart_empty">ابدأ تشغيله لإنشاء أول حدث لك.</string>
     <string name="message_scenario_dumb_empty">ابدأ تشغيله لإنشاء أول إجراء لك.</string>
@@ -145,7 +144,6 @@
     <string name="field_show_on_lock_screen_desc">إبقاء القائمة العائمة مرئية عندما يكون الجهاز مقفلاً.</string>
     <string name="field_input_block_workaround_title">إلغاء حظر شاشة اللمس</string>
     <string name="field_input_block_workaround_desc">على أجهزة Pixel التي تعمل بنظام Android 15، قد يؤدي استخدام النقر التلقائي إلى تعطيل استجابة الشاشة للمس.\nلإعادة تشغيلها، يجب لمس الشاشة بعدة أصابع في نفس الوقت. يحاول هذا الإعداد محاكاة ذلك كل 10 ثوانٍ.</string>
-    <string name="field_privacy">إعدادات الخصوصية</string>
     <string name="field_troubleshooting">استكشاف الأخطاء وإصلاحها</string>
     <string name="field_app_version">إصدار التطبيق</string>
     <string name="list_header_settings_permissions">الأذونات</string>

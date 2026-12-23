@@ -70,8 +70,6 @@ internal class SettingsRepositoryImpl @Inject constructor(
         .stateIn(coroutineScope, SharingStarted.Eagerly, false)
     override val showOnLockScreenFlow: Flow<Boolean> = _showOnLockScreenFlow
 
-    override val proGraceReminderDismissedAtMs: Flow<Long> = dataSource.proGraceReminderDismissedAt()
-
     override val scenarioSortSettings: Flow<ScenarioSortSettings> = scenarioSortSettingsDatasource.getSortConfig()
 
     override fun toggleFilterScenarioUi() {
@@ -89,7 +87,6 @@ internal class SettingsRepositoryImpl @Inject constructor(
         }
     }
 
-
     override fun isLegacyNotificationUiEnabled(): Boolean =
         _isLegacyNotificationUiEnabledFlow.value
 
@@ -98,7 +95,6 @@ internal class SettingsRepositoryImpl @Inject constructor(
             dataSource.toggleLegacyNotificationUi()
         }
     }
-
 
     override fun isEntireScreenCaptureForced(): Boolean =
         _isEntireScreenCaptureForcedFlow.value
@@ -109,7 +105,6 @@ internal class SettingsRepositoryImpl @Inject constructor(
         }
     }
 
-
     override fun isInputBlockWorkaroundEnabled(): Boolean =
         _isInputBlockWorkaroundEnabledFlow.value
 
@@ -119,7 +114,6 @@ internal class SettingsRepositoryImpl @Inject constructor(
         }
     }
 
-
     override fun showOnLockScreen(): Boolean =
         _showOnLockScreenFlow.value
 
@@ -127,11 +121,6 @@ internal class SettingsRepositoryImpl @Inject constructor(
         coroutineScope.launch {
             dataSource.toggleShowOnLockScreen()
         }
-    }
-
-
-    override fun setProGraceReminderDismissedAt(timeMs: Long) {
-        coroutineScope.launch { dataSource.setProGraceReminderDismissedAt(timeMs) }
     }
 
     override fun setScenarioSortType(type: ScenarioSortType) {

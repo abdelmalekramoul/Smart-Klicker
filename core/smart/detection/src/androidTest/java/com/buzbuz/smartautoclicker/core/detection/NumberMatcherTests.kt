@@ -54,7 +54,7 @@ class NumberMatcherTests {
         assertTrue("OCR models failed to load", modelsLoaded)
 
         screenBitmap = context.loadTestBitmap(TestImage.NumberConditionsScreen)
-        testedDetector.setScreenBitmap(screenBitmap, "")
+        testedDetector.setScreenBitmap(screenBitmap)
     }
 
     @After

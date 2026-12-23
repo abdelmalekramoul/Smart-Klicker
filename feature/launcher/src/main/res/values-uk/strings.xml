@@ -98,7 +98,6 @@
     <string name="item_desc_dumb_scenario">Звичайний досвід автоклікера.\nПросто розміщуйте натискання та жести на екрані.</string>
     <string name="item_desc_dumb_scenario_max_duration">Зупинка через %1$s</string>
     <string name="item_desc_smart_scenario">Використовуйте виявлення зображень для створення складних випадків використання.</string>
-    <string name="item_desc_smart_scenario_pro_mode">Потрібно переглянути рекламу або купити про-режим</string>
     <string name="message_empty_scenario_list">Створіть свій перший сценарій і почніть автоматизувати завдання на своєму телефоні</string>
     <string name="message_scenario_smart_empty">Запустіть його, щоб створити першу подію.</string>
     <string name="message_scenario_dumb_empty">Запустіть його, щоб створити першу дію.</string>
@@ -125,7 +124,6 @@
     <string name="field_show_on_lock_screen_desc">Залишати плаваюче меню видимим, коли пристрій заблоковано.</string>
     <string name="field_input_block_workaround_title">Розблокувати сенсорний екран</string>
     <string name="field_input_block_workaround_desc">На пристроях Pixel з Android 15 використання автоклікера може заблокувати сенсорний екран.\nЩоб розблокувати його, потрібно доторкнутися до екрана кількома пальцями одночасно. Це налаштування намагається імітувати це кожні 10 секунд.</string>
-    <string name="field_privacy">Налаштування приватності</string>
     <string name="field_troubleshooting">Усунення несправностей</string>
     <string name="field_app_version">Версія застосунку</string>
     <string name="list_header_settings_permissions">Дозволи</string>

@@ -27,7 +27,6 @@ import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.OCRModelsRepo
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRAlphabet
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRModel
 import com.buzbuz.smartautoclicker.code.smart.detectionmodels.text.domain.OCRModelState
-import com.buzbuz.smartautoclicker.core.base.data.AppComponentsProvider
 import com.buzbuz.smartautoclicker.core.base.di.Dispatcher
 import com.buzbuz.smartautoclicker.core.base.di.HiltCoroutineDispatchers.IO
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
@@ -83,7 +82,6 @@ class DetectorEngine @Inject constructor(
     private val displayRecorder: DisplayRecorder,
     private val actionExecutor: AndroidActionExecutor,
     private val settingsRepository: SettingsRepository,
-    private val appComponentsProvider: AppComponentsProvider,
     private val debuggingListener: SmartProcessingListener,
     private val ocrModelsRepository: OCRModelsRepository,
     private val thirdPartyRepository: ThirdPartyRepository,
@@ -262,7 +260,6 @@ class DetectorEngine @Inject constructor(
 
             // Instantiate the processor and initialize its detection state.
             scenarioProcessor = ScenarioProcessor(
-                processingTag = appComponentsProvider.originalAppId,
                 imageDetector = detector,
                 scalingManager = scalingManager,
                 randomize = scenario.randomize,
