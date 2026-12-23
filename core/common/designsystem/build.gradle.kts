@@ -16,13 +16,13 @@
  */
 
 plugins {
-    alias(libs.plugins.buzbuz.androidLibrary)
-    alias(libs.plugins.buzbuz.androidCompose)
-    alias(libs.plugins.buzbuz.androidUnitTest)
+    alias(libs.plugins.smartklicker.androidLibrary)
+    alias(libs.plugins.smartklicker.androidCompose)
+    alias(libs.plugins.smartklicker.androidUnitTest)
 }
 
 android {
-    namespace = "com.buzbuz.smartautoclicker.core.common.designsystem"
+    namespace = "com.smartklicker.app.core.common.designsystem"
     resourcePrefix = "ds_"
 }
 

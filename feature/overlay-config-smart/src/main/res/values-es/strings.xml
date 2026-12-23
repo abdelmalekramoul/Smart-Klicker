@@ -145,7 +145,7 @@
     <string name="field_scenario_keep_screen_on_disabled">Usar el comportamiento normal de la pantalla del dispositivo.</string>
 
     <string name="field_scenario_quality_title">Resolución de detección</string>
-    <string name="field_scenario_quality_description">Para lograr una detección más rápida, Klick\'r reduce la escala de las imágenes antes de detectarlas.\n\nSi aumentas la resolución, la detección será más lenta, pero más precisa. Si disminuyes la resolución, la detección será más rápida, pero menos precisa. Busca el equilibrio entre la resolución de detección y los umbrales de condiciones para obtener lo mejor de tus escenarios.</string>
+    <string name="field_scenario_quality_description">Para lograr una detección más rápida, Smart Klicker reduce la escala de las imágenes antes de detectarlas.\n\nSi aumentas la resolución, la detección será más lenta, pero más precisa. Si disminuyes la resolución, la detección será más rápida, pero menos precisa. Busca el equilibrio entre la resolución de detección y los umbrales de condiciones para obtener lo mejor de tus escenarios.</string>
 
     <string name="field_show_debug_view_title">Mostrar vista de depuración</string>
     <string name="field_show_debug_view_desc">Muestra los eventos ejecutados durante la detección.</string>
@@ -269,7 +269,7 @@
     <string name="third_party_status_not_installed_desc">Instálalo para enviar o recibir sus eventos.</string>
     <string name="third_party_status_not_installed_button">Instalar</string>
     <string name="third_party_status_permission_title">Permiso necesario</string>
-    <string name="third_party_status_permission_desc">Klick\'r necesita el permiso de %1$s para enviarle solicitudes.</string>
+    <string name="third_party_status_permission_desc">Smart Klicker necesita el permiso de %1$s para enviarle solicitudes.</string>
     <string name="third_party_status_permission_button">Conceder</string>
     <string name="third_party_status_external_access_title">%1$s no acepta otras aplicaciones</string>
     <string name="third_party_status_external_access_desc">Activa %1$s y permite el acceso externo en sus preferencias.</string>
@@ -283,14 +283,14 @@
     <string name="third_party_tasker_sending_message_label">Tarea</string>
     <string name="third_party_tasker_sending_message_rule">El nombre de la tarea en Tasker</string>
     <string name="third_party_tasker_sending_extras_desc">Enviados como variables de la tarea</string>
-    <string name="third_party_tasker_reception_desc">Recibir un evento de Klick\'r enviado por una tarea</string>
+    <string name="third_party_tasker_reception_desc">Recibir un evento de Smart Klicker enviado por una tarea</string>
     <string name="third_party_tasker_reception_step_1">En Tasker, añade una acción &lt;b>Send Intent&lt;/b> a tu tarea</string>
     <string name="third_party_tasker_reception_step_2">Configura su destino como &lt;b>Broadcast Receiver&lt;/b></string>
     <string name="third_party_tasker_reception_step_3">Copia esto y pégalo como su acción:</string>
-    <string name="third_party_macrodroid_sending_desc">Enviar un evento de Klick\'r a una macro</string>
+    <string name="third_party_macrodroid_sending_desc">Enviar un evento de Smart Klicker a una macro</string>
     <string name="third_party_macrodroid_sending_step_1">En MacroDroid, añade un disparador &lt;b>Intent Received&lt;/b> a tu macro</string>
     <string name="third_party_macrodroid_sending_step_2">Copia esto y pégalo como su acción:</string>
-    <string name="third_party_macrodroid_reception_desc">Recibir un evento de Klick\'r enviado por una macro</string>
+    <string name="third_party_macrodroid_reception_desc">Recibir un evento de Smart Klicker enviado por una macro</string>
     <string name="third_party_macrodroid_reception_step_1">En MacroDroid, añade una acción &lt;b>Send Intent&lt;/b> a tu macro</string>
     <string name="third_party_macrodroid_reception_step_2">Configura su destino como &lt;b>Broadcast&lt;/b></string>
     <string name="third_party_macrodroid_reception_step_3">Copia esto y pégalo como su acción:</string>
@@ -511,8 +511,8 @@
 
 
     <string name="error_dialog_message_scenario_saving">Tu escenario no se puede guardar debido a un error interno.\n¿Quieres modificarlo o cancelar todos tus cambios?</string>
-    <string name="error_dialog_message_error_native_lib">Klick\'r está instalado incorrectamente y no puede iniciar la detección.\n\nSi lo instalaste desde una tienda de aplicaciones legítima, contáctanos en GitHub, ya que nos ayudará a solucionar este problema.</string>
-    <string name="error_dialog_message_screen_capture_unsupported">La pantalla de tu dispositivo no puede ser leída por Klick\'r debido a una limitación del controlador gráfico.\n\nDesafortunadamente, se trata de una restricción de hardware que no puede evitarse. Contáctanos en GitHub con el modelo de tu dispositivo para que podamos hacer un seguimiento de los dispositivos afectados.</string>
+    <string name="error_dialog_message_error_native_lib">Smart Klicker está instalado incorrectamente y no puede iniciar la detección.\n\nSi lo instalaste desde una tienda de aplicaciones legítima, contáctanos en GitHub, ya que nos ayudará a solucionar este problema.</string>
+    <string name="error_dialog_message_screen_capture_unsupported">La pantalla de tu dispositivo no puede ser leída por Smart Klicker debido a una limitación del controlador gráfico.\n\nDesafortunadamente, se trata de una restricción de hardware que no puede evitarse. Contáctanos en GitHub con el modelo de tu dispositivo para que podamos hacer un seguimiento de los dispositivos afectados.</string>
 
 
     <!-- Content description ======================================================================================= -->

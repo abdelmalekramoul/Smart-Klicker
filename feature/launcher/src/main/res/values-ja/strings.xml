@@ -104,7 +104,7 @@
     <string name="dialog_title_copy_scenario">シナリオのコピー</string>
     <string name="dialog_title_rename_scenario">シナリオ名の変更</string>
     <string name="dialog_condition_migration_title">移行</string>
-    <string name="message_condition_migration_desc">Klick\'r の画像形式が変更されたため、シナリオの更新が必要です。移行する条件の数により、数分かかる場合があります。</string>
+    <string name="message_condition_migration_desc">Smart Klicker の画像形式が変更されたため、シナリオの更新が必要です。移行する条件の数により、数分かかる場合があります。</string>
     <plurals name="message_condition_migration_count">
         <item quantity="other">移行対象の画像条件：%1$d 件</item>
     </plurals>

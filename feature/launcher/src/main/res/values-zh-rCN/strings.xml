@@ -104,7 +104,7 @@
     <string name="dialog_title_copy_scenario">复制场景</string>
     <string name="dialog_title_rename_scenario">重命名场景</string>
     <string name="dialog_condition_migration_title">迁移</string>
-    <string name="message_condition_migration_desc">Klick\'r 的图像格式已变更，您的场景需要更新。所需时间取决于待迁移条件数量，可能需要数分钟。</string>
+    <string name="message_condition_migration_desc">Smart Klicker 的图像格式已变更，您的场景需要更新。所需时间取决于待迁移条件数量，可能需要数分钟。</string>
     <plurals name="message_condition_migration_count">
         <item quantity="other">待迁移图像条件：%1$d 项</item>
     </plurals>

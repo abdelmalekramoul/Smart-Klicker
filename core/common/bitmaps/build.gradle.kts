@@ -15,12 +15,12 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 plugins {
-    alias(libs.plugins.buzbuz.androidLibrary)
-    alias(libs.plugins.buzbuz.hilt)
+    alias(libs.plugins.smartklicker.androidLibrary)
+    alias(libs.plugins.smartklicker.hilt)
 }
 
 android {
-    namespace = "com.buzbuz.smartautoclicker.core.bitmaps"
+    namespace = "com.smartklicker.app.core.bitmaps"
 }
 
 dependencies {

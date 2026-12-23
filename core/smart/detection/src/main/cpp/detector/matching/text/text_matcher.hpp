@@ -14,8 +14,8 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-#ifndef KLICK_R_TEXT_MATCHER_HPP
-#define KLICK_R_TEXT_MATCHER_HPP
+#ifndef SMART_KLICKER_TEXT_MATCHER_HPP
+#define SMART_KLICKER_TEXT_MATCHER_HPP
 
 #include <opencv2/core/types.hpp>
 #include <map>
@@ -27,7 +27,7 @@
 #include "recognition/text_recognizer.hpp"
 #include "../../images/screen_image.hpp"
 
-namespace smartautoclicker {
+namespace smartklicker {
 
     /** How to interpret the decimal and thousands separators in a detected number string. */
     enum class NumberFormat {
@@ -170,4 +170,4 @@ namespace smartautoclicker {
     };
 }
 
-#endif //KLICK_R_TEXT_MATCHER_HPP
+#endif //SMART_KLICKER_TEXT_MATCHER_HPP

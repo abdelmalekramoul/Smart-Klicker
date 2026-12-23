@@ -15,15 +15,15 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 plugins {
-    alias(libs.plugins.buzbuz.androidLibrary)
-    alias(libs.plugins.buzbuz.androidCompose)
-    alias(libs.plugins.buzbuz.androidUnitTest)
-    alias(libs.plugins.buzbuz.hilt)
-    alias(libs.plugins.buzbuz.kotlinSerialization)
+    alias(libs.plugins.smartklicker.androidLibrary)
+    alias(libs.plugins.smartklicker.androidCompose)
+    alias(libs.plugins.smartklicker.androidUnitTest)
+    alias(libs.plugins.smartklicker.hilt)
+    alias(libs.plugins.smartklicker.kotlinSerialization)
 }
 
 android {
-    namespace = "com.buzbuz.smartautoclicker.feature.qstile"
+    namespace = "com.smartklicker.app.feature.qstile"
 
     // The unit test manifest merge can't resolve the obfuscated components placeholders: they are only provided by
     // the app module.

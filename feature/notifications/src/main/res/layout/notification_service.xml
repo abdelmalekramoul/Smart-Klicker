@@ -54,7 +54,7 @@
             android:textColor="@color/notification_text_secondary"
             android:maxLines="1"
             android:ellipsize="end"
-            tools:text="Klick'r · Stopped" />
+            tools:text="Smart Klicker · Stopped" />
 
     </LinearLayout>
 

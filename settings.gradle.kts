@@ -23,7 +23,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Klick'r"
+rootProject.name = "SmartKlicker"
 
 includeBuild("build-logic")
 
@@ -61,4 +61,4 @@ include(":feature:overlay-config-smart")
 include(":feature:overlay-debugging")
 include(":feature:tutorial")
 
-include(":smartautoclicker")
+include(":smartklicker")

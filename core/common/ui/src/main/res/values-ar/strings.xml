@@ -44,9 +44,9 @@
       - Messages.
       - Views handles any length here, so no limitations.
       -->
-    <string name="message_tutorial_volume_down_stop">إذا كان السيناريو ينقر بسرعة كبيرة، فقد يمنعك ذلك من استخدام قائمة Klick\'r لإيقافه.\n\nفي هذه الحالة، يمكنك الضغط على زر \"خفض مستوى الصوت\" في جهازك لإيقاف السيناريو الجاري.</string>
+    <string name="message_tutorial_volume_down_stop">إذا كان السيناريو ينقر بسرعة كبيرة، فقد يمنعك ذلك من استخدام قائمة Smart Klicker لإيقافه.\n\nفي هذه الحالة، يمكنك الضغط على زر \"خفض مستوى الصوت\" في جهازك لإيقاف السيناريو الجاري.</string>
     <string name="message_dont_show_again">لا تظهر هذه الرسالة مرة أخرى</string>
-    <string name="message_error_screen_capture_permission_dialog_not_found">جهازك لا يوفر مربع حوار إذن التقاط الشاشة القياسي لنظام Android. لن يتمكن Klick\'r من العمل عليه.</string>
+    <string name="message_error_screen_capture_permission_dialog_not_found">جهازك لا يوفر مربع حوار إذن التقاط الشاشة القياسي لنظام Android. لن يتمكن Smart Klicker من العمل عليه.</string>
 
     <string name="button_understood">مفهوم</string>
 
@@ -109,7 +109,7 @@
     <string name="content_desc_drag_and_drop">قم بالسحب والإفلات لإعادة ترتيب العناصر</string>
     <string name="content_desc_move_menu">حرك القائمة العائمة</string>
     <string name="content_desc_play_pause_scenario">قم بتشغيل السيناريو أو إيقافه مؤقتًا</string>
-    <string name="content_desc_stop_clicker">إيقاف Klick\'r</string>
+    <string name="content_desc_stop_clicker">إيقاف Smart Klicker</string>
     <string name="content_desc_confirm">تأكيد</string>
     <string name="content_desc_go_back">العودة إلى مربع الحوار</string>
     <string name="content_desc_toggle_overlay_visibility">إظهار أو إخفاء التراكب</string>

@@ -1,0 +1,30 @@
+/*
+ * Copyright (C) 2026 Kevin Buzeau
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+package com.smartklicker.app.feature.overlay.config.smart.ui.common.thirdparty.message
+
+import com.smartklicker.app.feature.overlay.config.smart.ui.common.thirdparty.ThirdPartyMessageGroup
+
+/**
+ * State of the [ThirdPartyMessageSelectionDialog].
+ *
+ * @param groups the messages found, by group.
+ * @param selectedMessage the message when the dialog is opened.
+ */
+data class ThirdPartyMessageSelectionUiState(
+    val groups: List<ThirdPartyMessageGroup>,
+    val selectedMessage: String,
+)

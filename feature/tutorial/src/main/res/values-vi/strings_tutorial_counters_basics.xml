@@ -48,7 +48,7 @@
     <string name="message_tutorial_counters_basics_step_24">Đặt điều kiện thành = và giá trị thành 0 để đặt lại bộ đếm sau mỗi lần xác thực. Sau đó lưu hành động và quay lại hộp thoại Sự kiện để tiếp tục.</string>
     <string name="message_tutorial_counters_basics_step_25">Sự kiện này sẽ nhấp vào mục tiêu màu đỏ và đặt lại bộ đếm mỗi khi đếm được 10 lần nhấp màu xanh.\n\nLưu Sự kiện để quay lại kịch bản.</string>
     <string name="message_tutorial_counters_basics_step_26">Sắp xong rồi! Trên mỗi khung màn hình, các Sự kiện được kiểm tra từ trên xuống dưới và theo mặc định, quá trình xử lý sẽ dừng ở Sự kiện đầu tiên có điều kiện được đáp ứng. Vì mục tiêu màu xanh luôn hiển thị, Sự kiện bộ đếm đặt sau nó sẽ không bao giờ được kiểm tra.\n\nDùng tay nắm kéo để di chuyển Sự kiện bộ đếm lên trên Sự kiện mục tiêu màu xanh, sau đó lưu kịch bản để áp dụng cấu hình.</string>
-    <string name="message_tutorial_counters_basics_step_27">Mọi thứ đã sẵn sàng! Bắt đầu kịch bản, sau đó khởi chạy trò chơi và xem Klick\'r xử lý việc đếm cho bạn.</string>
+    <string name="message_tutorial_counters_basics_step_27">Mọi thứ đã sẵn sàng! Bắt đầu kịch bản, sau đó khởi chạy trò chơi và xem Smart Klicker xử lý việc đếm cho bạn.</string>
     <string name="message_tutorial_counters_basics_step_28">Làm tốt! Bạn đã học cách sử dụng Bộ đếm để theo dõi giá trị trên nhiều Sự kiện.\n\nKết hợp với hành động Thay đổi bộ đếm và điều kiện Đã đạt đến bộ đếm, giờ đây bạn có thể xây dựng các quy trình tự động hóa phản ứng với các mẫu lặp lại.</string>
 
 </resources>

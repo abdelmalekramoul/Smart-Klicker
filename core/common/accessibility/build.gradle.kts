@@ -16,12 +16,12 @@
  */
 
 plugins {
-    alias(libs.plugins.buzbuz.androidLibrary)
-    alias(libs.plugins.buzbuz.hilt)
+    alias(libs.plugins.smartklicker.androidLibrary)
+    alias(libs.plugins.smartklicker.hilt)
 }
 
 android {
-    namespace = "com.buzbuz.smartautoclicker.core.common.accessibility"
+    namespace = "com.smartklicker.app.core.common.accessibility"
 }
 
 dependencies {

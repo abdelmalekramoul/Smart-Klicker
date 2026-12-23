@@ -75,7 +75,7 @@
 
     <string name="message_tutorial_counters_basics_step_26">快完成了！在每個螢幕幀中，事件會由上到下依序檢查，預設情況下，處理會在第一個條件滿足的事件處停止。由於藍色目標始終可見，放在它之後的計數器事件將永遠不會被檢查。\n\n使用拖曳控點將計數器事件移到藍色目標事件之上，然後儲存情境以套用設定。</string>
 
-    <string name="message_tutorial_counters_basics_step_27">一切準備就緒！啟動情境，然後開啟遊戲，看著Klick\'r替您自動計數。</string>
+    <string name="message_tutorial_counters_basics_step_27">一切準備就緒！啟動情境，然後開啟遊戲，看著Smart Klicker替您自動計數。</string>
 
     <string name="message_tutorial_counters_basics_step_28">做得好！您已學會如何使用計數器來追蹤多個事件之間的數值。\n\n結合「更改計數器」動作與「計數器達到時」條件，您現在可以建立能對重複模式做出反應的自動化情境了。</string>
 

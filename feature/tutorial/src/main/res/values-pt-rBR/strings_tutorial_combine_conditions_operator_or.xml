@@ -29,7 +29,7 @@
         \n\nInicie o jogo e veja como você se sai.</string>
 
     <string name="message_tutorial_combine_conditions_operator_or_step_2">Rápido demais para gerenciar manualmente,
-        então vamos usar o Klick\'r. \n\nAbra o menu de configuração do cenário, crie um novo Evento de Tela e comece
+        então vamos usar o Smart Klicker. \n\nAbra o menu de configuração do cenário, crie um novo Evento de Tela e comece
         a adicionar condições para os alvos do jogo.</string>
 
     <string name="message_tutorial_combine_conditions_operator_or_step_3">Precisamos de uma condição por alvo. Vamos
@@ -66,7 +66,7 @@
 
     <string name="message_tutorial_combine_conditions_operator_or_step_11">Queremos clicar no alvo que ativou o evento.
         Selecione o tipo de posição «Na Condição» e depois escolha «Primeira detectada». Com OU, as condições após a que
-        corresponde não são verificadas, então o Klick\'r clicará na localização do alvo que correspondeu. \n\nQuando
+        corresponde não são verificadas, então o Smart Klicker clicará na localização do alvo que correspondeu. \n\nQuando
         terminar, salve o clique, depois seu evento e cenário, e volte ao jogo.</string>
 
     <string name="message_tutorial_combine_conditions_operator_or_step_12">Inicie seu cenário e comece o jogo para
@@ -74,7 +74,7 @@
         clique está definida como 1 ms.</string>
 
     <string name="message_tutorial_combine_conditions_operator_or_step_13">Parabéns! Você aprendeu a usar o operador
-        OU e por que a prioridade das condições é importante. Ao colocar a condição vermelha primeiro, o Klick\'r
+        OU e por que a prioridade das condições é importante. Ao colocar a condição vermelha primeiro, o Smart Klicker
         sempre favorece o alvo de maior valor quando ambos estão visíveis ao mesmo tempo.</string>
 
 </resources>

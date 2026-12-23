@@ -21,7 +21,7 @@
     <string name="item_desc_tutorial_text_conditions_still_text">画面上の特定のテキストを検出し、それが現れたときにクリックする方法を学ぶ</string>
     <string name="message_game_tutorial_text_conditions_still_text">ボタンが \"Hello\" と表示したら、できるだけ速くクリックしてください</string>
 
-    <string name="message_tutorial_text_conditions_still_text_step_1">テキスト条件チュートリアルへようこそ！\n\nここでは、Klick\'r の助けを借りてゲームのハイスコアを更新してみます。\n\nまず「ゲームを開始」を押して試してみるか、直接シナリオの設定に進むことができます。</string>
+    <string name="message_tutorial_text_conditions_still_text_step_1">テキスト条件チュートリアルへようこそ！\n\nここでは、Smart Klicker の助けを借りてゲームのハイスコアを更新してみます。\n\nまず「ゲームを開始」を押して試してみるか、直接シナリオの設定に進むことができます。</string>
 
     <string name="message_tutorial_text_conditions_still_text_step_2">他の画面条件と同様に、まず画面イベントを作成する必要があります。</string>
 
@@ -35,7 +35,7 @@
     <string name="message_tutorial_text_conditions_still_text_step_secondary_6">「アルファベット」フィールドは、検出するテキストの文字体系を定義します。
         \"Hello\" はラテン文字を使用するため、デフォルト値を維持できますが、非ラテン文字のテキストを検出する場合は忘れずに変更してください。</string>
 
-    <string name="message_tutorial_text_conditions_still_text_step_7">次に、Klick\'r にテキストをどこで検索するかを指定する必要があります。\n\n
+    <string name="message_tutorial_text_conditions_still_text_step_7">次に、Smart Klicker にテキストをどこで検索するかを指定する必要があります。\n\n
         検出エリアセレクターをタップして定義してください。</string>
 
     <string name="message_tutorial_text_conditions_still_text_step_8">検出矩形を配置・サイズ変更して、ゲームのボタンを覆うようにしてください。そこに \"Hello\" が表示されます。エリアが正しければ、確定ボタンをタップして保存してください。</string>
@@ -71,7 +71,7 @@
 
     <string name="message_tutorial_text_conditions_still_text_step_20">ご覧のように、再生ボタンが使えるようになりました。シナリオが有効で検出に使用できることを意味します。\n\nタップして検出を開始してください。</string>
 
-    <string name="message_tutorial_text_conditions_still_text_step_21">動いているのに何も起こらない？\n\n正常です。ボタンが \"Hello\" と表示したときだけクリックすることを覚えていますか？シナリオを動かしたまま、「ゲームを開始」ボタンを押して、Klick\'r が代わりにゲームを攻略するのを見てください！</string>
+    <string name="message_tutorial_text_conditions_still_text_step_21">動いているのに何も起こらない？\n\n正常です。ボタンが \"Hello\" と表示したときだけクリックすることを覚えていますか？シナリオを動かしたまま、「ゲームを開始」ボタンを押して、Smart Klicker が代わりにゲームを攻略するのを見てください！</string>
 
     <string name="message_tutorial_text_conditions_still_text_step_22">おめでとうございます！\n\n画面に表示されたテキストを検出する方法を学びました。\n他のチュートリアルも見て、さらに多くのユースケースを発見してください。</string>
 </resources>

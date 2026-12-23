@@ -20,7 +20,7 @@
 #include <opencv2/imgproc.hpp>
 #include <fstream>
 
-using namespace smartautoclicker;
+using namespace smartklicker;
 
 bool TextRecognizer::init(const std::map<std::string, std::string>& models) {
     alphabetRecognizers.clear();

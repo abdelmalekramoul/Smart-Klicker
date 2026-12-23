@@ -134,7 +134,7 @@
     <string name="dialog_title_copy_scenario">Копіювати сценарій</string>
     <string name="dialog_title_rename_scenario">Перейменувати сценарій</string>
     <string name="dialog_condition_migration_title">Міграція</string>
-    <string name="message_condition_migration_desc">Формат зображень Klick\'r змінився, і ваш сценарій потрібно оновити. Це може зайняти кілька хвилин, залежно від кількості умов, які потрібно перенести.</string>
+    <string name="message_condition_migration_desc">Формат зображень Smart Klicker змінився, і ваш сценарій потрібно оновити. Це може зайняти кілька хвилин, залежно від кількості умов, які потрібно перенести.</string>
     <plurals name="message_condition_migration_count">
         <item quantity="one">%1$d Умови зображення для міграції.</item>
         <item quantity="few">%1$d Умови зображення для міграції.</item>

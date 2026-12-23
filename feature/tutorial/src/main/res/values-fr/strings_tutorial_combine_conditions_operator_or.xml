@@ -29,7 +29,7 @@
         vite possible. \n\nLancez le jeu et voyez comment vous vous en sortez.</string>
 
     <string name="message_tutorial_combine_conditions_operator_or_step_2">Trop rapide à gérer manuellement, alors
-        utilisons Klick\'r. \n\nOuvrez le menu de configuration du scénario, créez un nouvel Évènement d\'écran et
+        utilisons Smart Klicker. \n\nOuvrez le menu de configuration du scénario, créez un nouvel Évènement d\'écran et
         commencez à ajouter des conditions pour les cibles du jeu.</string>
 
     <string name="message_tutorial_combine_conditions_operator_or_step_3">Nous avons besoin d\'une condition par cible.
@@ -67,7 +67,7 @@
 
     <string name="message_tutorial_combine_conditions_operator_or_step_11">Nous voulons cliquer sur la cible qui a
         déclenché l\'évènement. Sélectionnez le type de position « Sur condition », puis choisissez « Première détectée
-        ». Avec OR, les conditions situées après celle qui correspond ne sont pas vérifiées, donc Klick\'r cliquera à
+        ». Avec OR, les conditions situées après celle qui correspond ne sont pas vérifiées, donc Smart Klicker cliquera à
         l\'emplacement de la cible qui a correspondu. \n\nUne fois terminé, enregistrez le clic, puis votre évènement et
         votre scénario, et revenez au jeu.</string>
 
@@ -77,6 +77,6 @@
 
     <string name="message_tutorial_combine_conditions_operator_or_step_13">Félicitations ! Vous avez appris à utiliser
         l\'opérateur OR et l\'importance de la priorité des conditions. En plaçant la condition rouge en premier,
-        Klick\'r favorise toujours la cible à plus haute valeur quand les deux sont visibles en même temps.</string>
+        Smart Klicker favorise toujours la cible à plus haute valeur quand les deux sont visibles en même temps.</string>
 
 </resources>

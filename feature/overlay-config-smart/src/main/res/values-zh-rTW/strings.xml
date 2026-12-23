@@ -74,7 +74,7 @@
     <string name="third_party_status_not_installed_desc">安裝後即可傳送或接收它的事件。</string>
     <string name="third_party_status_not_installed_button">安裝</string>
     <string name="third_party_status_permission_title">需要權限</string>
-    <string name="third_party_status_permission_desc">Klick\'r 需要 %1$s 權限才能向它傳送要求。</string>
+    <string name="third_party_status_permission_desc">Smart Klicker 需要 %1$s 權限才能向它傳送要求。</string>
     <string name="third_party_status_permission_button">授予</string>
     <string name="third_party_status_external_access_title">%1$s 未允許其他應用程式存取</string>
     <string name="third_party_status_external_access_desc">請開啟 %1$s，並在其偏好設定中允許外部存取。</string>
@@ -88,14 +88,14 @@
     <string name="third_party_tasker_sending_message_label">任務</string>
     <string name="third_party_tasker_sending_message_rule">Tasker 中的任務名稱</string>
     <string name="third_party_tasker_sending_extras_desc">以任務變數傳送</string>
-    <string name="third_party_tasker_reception_desc">接收由任務傳送的 Klick\'r 事件</string>
+    <string name="third_party_tasker_reception_desc">接收由任務傳送的 Smart Klicker 事件</string>
     <string name="third_party_tasker_reception_step_1">在 Tasker 中，為您的任務新增 &lt;b>Send Intent&lt;/b> 動作</string>
     <string name="third_party_tasker_reception_step_2">將其目標設為 &lt;b>Broadcast Receiver&lt;/b></string>
     <string name="third_party_tasker_reception_step_3">複製以下內容，並貼到其 Action 中：</string>
-    <string name="third_party_macrodroid_sending_desc">將 Klick\'r 事件傳送給巨集</string>
+    <string name="third_party_macrodroid_sending_desc">將 Smart Klicker 事件傳送給巨集</string>
     <string name="third_party_macrodroid_sending_step_1">在 MacroDroid 中，為您的巨集新增 &lt;b>Intent Received&lt;/b> 觸發器</string>
     <string name="third_party_macrodroid_sending_step_2">複製以下內容，並貼到其 Action 中：</string>
-    <string name="third_party_macrodroid_reception_desc">接收由巨集傳送的 Klick\'r 事件</string>
+    <string name="third_party_macrodroid_reception_desc">接收由巨集傳送的 Smart Klicker 事件</string>
     <string name="third_party_macrodroid_reception_step_1">在 MacroDroid 中，為您的巨集新增 &lt;b>Send Intent&lt;/b> 動作</string>
     <string name="third_party_macrodroid_reception_step_2">將其目標設為 &lt;b>Broadcast&lt;/b></string>
     <string name="third_party_macrodroid_reception_step_3">複製以下內容，並貼到其 Action 中：</string>
@@ -254,8 +254,8 @@
     <string name="warning_dialog_message_close_without_saving">存在未儲存的更改，是否放棄？</string>
 
     <string name="error_dialog_message_scenario_saving">由於內部錯誤，情境無法儲存。要繼續編輯還是放棄所有更改？</string>
-    <string name="error_dialog_message_error_native_lib">Klick\'r 安裝錯誤，無法啟動偵測。\n\n如果您是從合法的應用程式商店安裝的，請在 GitHub 上聯繫我們，這將有助於我們修復此問題。</string>
-    <string name="error_dialog_message_screen_capture_unsupported">由於圖形驅動程式的限制，Klick\'r 無法讀取您裝置的螢幕。\n\n遺憾的是，這是一個無法繞過的硬體限制。請在 GitHub 上聯繫我們並提供您的裝置型號，以便我們追蹤受影響的裝置。</string>
+    <string name="error_dialog_message_error_native_lib">Smart Klicker 安裝錯誤，無法啟動偵測。\n\n如果您是從合法的應用程式商店安裝的，請在 GitHub 上聯繫我們，這將有助於我們修復此問題。</string>
+    <string name="error_dialog_message_screen_capture_unsupported">由於圖形驅動程式的限制，Smart Klicker 無法讀取您裝置的螢幕。\n\n遺憾的是，這是一個無法繞過的硬體限制。請在 GitHub 上聯繫我們並提供您的裝置型號，以便我們追蹤受影響的裝置。</string>
 
     <!--
       - Section titles.
@@ -292,7 +292,7 @@
       - TextButton content.
       - Should be short and concise.
       -->
-    <string name="field_scenario_quality_description">為了加快偵測速度，Klick\'r 會在偵測前降低圖像的解析度。\n\n如果提高解析度，偵測會更慢，但更準確。如果降低解析度，偵測速度會更快，但準確性會降低。找到偵測解析度和條件閾值之間的最佳比例，以獲得最佳平衡！</string>
+    <string name="field_scenario_quality_description">為了加快偵測速度，Smart Klicker 會在偵測前降低圖像的解析度。\n\n如果提高解析度，偵測會更慢，但更準確。如果降低解析度，偵測速度會更快，但準確性會降低。找到偵測解析度和條件閾值之間的最佳比例，以獲得最佳平衡！</string>
 
     <!--
       - Text input fields labels and error messages.

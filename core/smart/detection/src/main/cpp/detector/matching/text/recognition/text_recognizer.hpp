@@ -14,8 +14,8 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-#ifndef KLICK_R_TEXT_RECOGNIZER_HPP
-#define KLICK_R_TEXT_RECOGNIZER_HPP
+#ifndef SMART_KLICKER_TEXT_RECOGNIZER_HPP
+#define SMART_KLICKER_TEXT_RECOGNIZER_HPP
 
 #include <opencv2/core.hpp>
 #include <map>
@@ -25,7 +25,7 @@
 #include "alphabet_recognizer.hpp"
 #include "text_recognizer_result.hpp"
 
-namespace smartautoclicker {
+namespace smartklicker {
 
     /**
      * Handles the recognition of text (OCR) within detected text areas.
@@ -104,6 +104,6 @@ namespace smartautoclicker {
                 const ncnn::Mat& output);
     };
 
-} // smartautoclicker
+} // smartklicker
 
-#endif //KLICK_R_TEXT_RECOGNIZER_HPP
+#endif //SMART_KLICKER_TEXT_RECOGNIZER_HPP

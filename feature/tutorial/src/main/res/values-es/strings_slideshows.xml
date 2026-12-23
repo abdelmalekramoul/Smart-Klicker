@@ -98,7 +98,7 @@
     <string name="tutorial_slideshow_screen_condition_type_desc">Aprende cuál usar dependiendo de tu caso de uso</string>
 
     <string name="tutorial_slideshow_screen_condition_type_step_1_text">La condición de color es la forma más rápida de detectar
-        con Klick\'r. Simplemente verifica el color de un píxel en tu pantalla. \n\nEsta condición es conveniente cuando
+        con Smart Klicker. Simplemente verifica el color de un píxel en tu pantalla. \n\nEsta condición es conveniente cuando
         intentas detectar elementos de interfaz de usuario simples como el color de un botón o la finalización de una barra de
         progreso, o cambios pequeños.</string>
 
@@ -117,7 +117,7 @@
     <string name="tutorial_slideshow_screen_condition_threshold_title">Confianza de detección</string>
     <string name="tutorial_slideshow_screen_condition_threshold_desc">Consejos sobre la confianza de detección</string>
 
-    <string name="tutorial_slideshow_screen_condition_threshold_step_1_text">Klick\'r realiza mucho preprocesamiento antes de
+    <string name="tutorial_slideshow_screen_condition_threshold_step_1_text">Smart Klicker realiza mucho preprocesamiento antes de
         buscar tu condición de pantalla para acelerar el proceso y reducir el impacto en la batería. Esto genera
         incertidumbres y aproximaciones en los resultados que se expresan como la puntuación de confianza. \n\nPara asegurarte de que
         tus condiciones funcionan como se espera, puedes probarlas individualmente presionando el botón de flecha de reproducción
@@ -128,7 +128,7 @@
         eliminar falsos positivos o ser más flexible con los resultados permitidos.</string>
 
     <string name="tutorial_slideshow_screen_condition_threshold_step_3_text">Los resultados de detección también se ven afectados por la
-        resolución de detección. Disponible en el diálogo de Escenario, te permite cambiar cuánto Klick\'r reduce la escala del contenido
+        resolución de detección. Disponible en el diálogo de Escenario, te permite cambiar cuánto Smart Klicker reduce la escala del contenido
         de tu pantalla antes de procesarlo. \n\nEsto puede impactar la puntuación de confianza de todas tus condiciones de pantalla,
         con mayor resolución significando mejor detección, pero también mayor tiempo de ejecución.</string>
 
@@ -140,7 +140,7 @@
 
     <string name="tutorial_slideshow_broadcast_received_step_1_text">En Android, cuando las aplicaciones quieren compartir su
         estado con otras apps, usan un Broadcast Intent. \n\nCon la condición \"Al recibir un Broadcast\", puedes
-        monitorear esos estados y reaccionar con una acción en Klick\'r. Se proporcionan algunos valores predeterminados para el
+        monitorear esos estados y reaccionar con una acción en Smart Klicker. Se proporcionan algunos valores predeterminados para el
         estado del sistema Android, pero ten en cuenta que las condiciones de broadcast están más orientadas a desarrolladores,
         ya que dominarlas requiere conocimientos de desarrollo Android.</string>
 
@@ -162,7 +162,7 @@
         una duración configurada: durante ese tiempo, no se ejecuta ninguna acción y no se realiza ninguna detección
         de pantalla.\n\nUn caso de uso muy habitual es añadir una Espera al final de tu lista de acciones. Cuando
         pulsas en algún lugar, la aplicación necesita tiempo para procesar el clic y mostrar el resultado — y
-        normalmente querrás esperar ese momento antes de que Klick\'r vuelva a analizar la pantalla.\n\nUna espera
+        normalmente querrás esperar ese momento antes de que Smart Klicker vuelva a analizar la pantalla.\n\nUna espera
         entre dos acciones también es válida, pero añadir una al final de la lista suele ser la necesidad más
         importante.</string>
 
@@ -196,7 +196,7 @@
         el operador AND, todas las condiciones deben cumplirse, por lo que cada Condición de imagen tiene una
         posición disponible. Puedes elegir libremente cualquiera y refinarla con un desplazamiento.</string>
     <string name="tutorial_slideshow_click_action_target_step_4_text">Con el operador OR, solo se evalúa la primera
-        condición cumplida y las demás se omiten. Por ello, Klick\'r no puede saber de antemano cuál se detectará.
+        condición cumplida y las demás se omiten. Por ello, Smart Klicker no puede saber de antemano cuál se detectará.
         \n\nEn consecuencia, con el operador OR no puedes elegir una condición específica como objetivo: el clic
         siempre se aplicará en la primera detectada, sea cual sea en tiempo de ejecución.</string>
 
@@ -246,7 +246,7 @@
         donde solo uno está activo a la vez.</string>
 
     <string name="tutorial_slideshow_events_state_basics_step_3_text">Cuando <b>todos los eventos del escenario están
-        desactivados</b>, el escenario se para solo. No hay nada más que hacer, así que Klick\'r se detiene
+        desactivados</b>, el escenario se para solo. No hay nada más que hacer, así que Smart Klicker se detiene
         automáticamente.\n\nEsta es una forma sencilla de terminar un escenario: haz que tu último evento desactive a
         todos los demás una vez cumplido su objetivo, y todo se para por sí solo.</string>
 
@@ -261,7 +261,7 @@
     <string name="tutorial_slideshow_actions_list_step_2_text">Intenta mantener tus listas de acciones cortas. Un autoclicker normal realiza una acción
         por evento — ese es el modelo a seguir. Si te encuentras añadiendo muchas acciones a un solo evento, normalmente
         es señal de que el trabajo debería dividirse en varios eventos, cada uno reaccionando a lo que realmente se
-        muestra en pantalla. Esta es la filosofía ver-y-actuar de Klick\'r: detectar primero, luego actuar.</string>
+        muestra en pantalla. Esta es la filosofía ver-y-actuar de Smart Klicker: detectar primero, luego actuar.</string>
 
     <!-- Write Text Action slideshow -->
     <string name="tutorial_slideshow_write_text_action_title">Acción Escribir texto</string>
@@ -312,7 +312,7 @@
         controla la intrusividad con la que se presenta. Los niveles más altos pueden mostrar un banner emergente y
         reproducir un sonido, mientras que los más bajos se entregan silenciosamente en el cajón de notificaciones.
         \n\nEl comportamiento exacto depende del dispositivo y puede personalizarse en la configuración de
-        notificaciones de Android para Klick\'r.</string>
+        notificaciones de Android para Smart Klicker.</string>
 
     <!-- Toggle Event Action slideshow -->
     <string name="tutorial_slideshow_toggle_event_action_title">Acción Cambiar el estado del evento</string>
@@ -346,7 +346,7 @@
         los Intents.\n\nMás plantillas listas para usar se añadirán en futuras actualizaciones para facilitar los
         casos de uso comunes sin necesidad de recurrir a las opciones avanzadas.</string>
 
-    <string name="tutorial_slideshow_intent_action_step_3_text">Klick\'r también puede trabajar junto con aplicaciones de automatización de terceros. Actualmente
+    <string name="tutorial_slideshow_intent_action_step_3_text">Smart Klicker también puede trabajar junto con aplicaciones de automatización de terceros. Actualmente
         son compatibles Tasker y MacroDroid: tu escenario puede ejecutar una tarea de Tasker o enviar un evento a una
         macro de MacroDroid, y reaccionar a los eventos que estas le devuelvan.\n\nEstas aplicaciones solo aparecen en el
         diálogo de la acción Intent, en Aplicaciones de terceros, si están instaladas en tu dispositivo.</string>
@@ -356,9 +356,9 @@
     <string name="tutorial_slideshow_events_priority_title">Prioridad de eventos</string>
     <string name="tutorial_slideshow_events_priority_desc">Aprende cómo el orden de los eventos en tu lista afecta cuáles se ejecutan</string>
     <string name="tutorial_slideshow_events_priority_step_1_text">Cada fotograma capturado desde tu pantalla se procesa verificando tus eventos <b>uno a uno, de arriba a abajo</b>.\n\nLa posición de un evento en tu lista determina cuándo tiene la oportunidad de ejecutarse. Por defecto, en cuanto se cumplen las condiciones de un evento y se ejecutan sus acciones, <b>el fotograma se considera procesado</b>. El procesamiento se detiene para ese fotograma y el siguiente comienza desde el primer evento de la lista.\n\nEsto significa que por defecto solo un evento puede ejecutarse por fotograma.</string>
-    <string name="tutorial_slideshow_events_priority_step_2_text">Tus eventos están organizados en <b>grupos de eventos</b>. Un grupo reúne eventos que funcionan juntos, por ejemplo todos los eventos que manejan una misma pantalla de una aplicación.\n\nEn cada fotograma, Klick\'r recorre tus grupos <b>en el orden de la lista</b>. Comprueba los eventos del primer grupo de arriba abajo, luego pasa al grupo siguiente, y así sucesivamente. Por defecto, en cuanto se ejecuta un evento, el siguiente fotograma vuelve a empezar desde el primer evento del primer grupo.\n\nLos grupos se pueden <b>reordenar igual que los eventos</b>: arrastra el asa junto a un grupo para subirlo o bajarlo. Un grupo situado más arriba en la lista tiene su oportunidad de ejecutarse antes que los demás.</string>
+    <string name="tutorial_slideshow_events_priority_step_2_text">Tus eventos están organizados en <b>grupos de eventos</b>. Un grupo reúne eventos que funcionan juntos, por ejemplo todos los eventos que manejan una misma pantalla de una aplicación.\n\nEn cada fotograma, Smart Klicker recorre tus grupos <b>en el orden de la lista</b>. Comprueba los eventos del primer grupo de arriba abajo, luego pasa al grupo siguiente, y así sucesivamente. Por defecto, en cuanto se ejecuta un evento, el siguiente fotograma vuelve a empezar desde el primer evento del primer grupo.\n\nLos grupos se pueden <b>reordenar igual que los eventos</b>: arrastra el asa junto a un grupo para subirlo o bajarlo. Un grupo situado más arriba en la lista tiene su oportunidad de ejecutarse antes que los demás.</string>
 
-    <string name="tutorial_slideshow_events_priority_step_3_text">Puedes elegir qué ocurre después de que se ejecute un evento con el campo <b>Después de la ejecución</b> en los ajustes del evento. Indica a Klick\'r qué hacer una vez que el evento se ha ejecutado:\n\n• <b>Romper fotograma</b>: se detiene aquí para este fotograma. El siguiente fotograma vuelve a empezar desde el principio de la lista. Es la opción predeterminada.\n\n• <b>Romper grupo</b>: se saltan los demás eventos del mismo grupo y se pasa al grupo siguiente.\n\n• <b>Continuar</b>: se sigue con el siguiente evento de la lista, así varios eventos pueden ejecutarse en el mismo fotograma.\n\n<b>Ejemplo:</b> tu lista contiene el Evento A seguido del Evento B. Si el Evento A se encuentra en cada fotograma y está en <b>Romper fotograma</b>, se ejecuta siempre y el Evento B nunca tiene su oportunidad. Pon el Evento A en <b>Continuar</b> y ambos eventos se comprobarán en cada fotograma.\n\nTambién hay un tutorial interactivo disponible para practicar estos conceptos.</string>
+    <string name="tutorial_slideshow_events_priority_step_3_text">Puedes elegir qué ocurre después de que se ejecute un evento con el campo <b>Después de la ejecución</b> en los ajustes del evento. Indica a Smart Klicker qué hacer una vez que el evento se ha ejecutado:\n\n• <b>Romper fotograma</b>: se detiene aquí para este fotograma. El siguiente fotograma vuelve a empezar desde el principio de la lista. Es la opción predeterminada.\n\n• <b>Romper grupo</b>: se saltan los demás eventos del mismo grupo y se pasa al grupo siguiente.\n\n• <b>Continuar</b>: se sigue con el siguiente evento de la lista, así varios eventos pueden ejecutarse en el mismo fotograma.\n\n<b>Ejemplo:</b> tu lista contiene el Evento A seguido del Evento B. Si el Evento A se encuentra en cada fotograma y está en <b>Romper fotograma</b>, se ejecuta siempre y el Evento B nunca tiene su oportunidad. Pon el Evento A en <b>Continuar</b> y ambos eventos se comprobarán en cada fotograma.\n\nTambién hay un tutorial interactivo disponible para practicar estos conceptos.</string>
 
 
     <!-- Events reloading slideshow -->

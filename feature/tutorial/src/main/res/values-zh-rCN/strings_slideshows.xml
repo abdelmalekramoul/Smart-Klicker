@@ -81,7 +81,7 @@
     <string name="tutorial_slideshow_screen_condition_type_title">屏幕条件类型</string>
     <string name="tutorial_slideshow_screen_condition_type_desc">根据您的使用场景了解选择哪种类型</string>
 
-    <string name="tutorial_slideshow_screen_condition_type_step_1_text">颜色条件是使用 Klick\'r 检测最快的方式。它仅验证屏幕上某个
+    <string name="tutorial_slideshow_screen_condition_type_step_1_text">颜色条件是使用 Smart Klicker 检测最快的方式。它仅验证屏幕上某个
         像素的颜色。\n\n当尝试检测简单的 UI 元素（如按钮颜色或进度条完成情况）或微小变化时，此条件非常方便。</string>
 
     <string name="tutorial_slideshow_screen_condition_type_step_2_text">图像条件比颜色条件慢，但对屏幕内容检测提供了更多灵活性。
@@ -96,7 +96,7 @@
     <string name="tutorial_slideshow_screen_condition_threshold_title">检测置信度</string>
     <string name="tutorial_slideshow_screen_condition_threshold_desc">关于检测置信度的提示</string>
 
-    <string name="tutorial_slideshow_screen_condition_threshold_step_1_text">Klick\'r 在搜索您的屏幕条件之前会进行大量预处理，以加快
+    <string name="tutorial_slideshow_screen_condition_threshold_step_1_text">Smart Klicker 在搜索您的屏幕条件之前会进行大量预处理，以加快
         过程并减少电池消耗。这会在结果中产生不确定性和近似值，以置信度分数表示。\n\n为确保您的条件按预期工作，您可以在屏幕条件
         列表中聚焦某个条件时，按下播放箭头按钮来单独测试它们。</string>
 
@@ -104,7 +104,7 @@
         修改允许的差异，从而消除误报或对允许的结果更加灵活。</string>
 
     <string name="tutorial_slideshow_screen_condition_threshold_step_3_text">检测结果还受检测分辨率影响。在场景对话框中可用，它允许
-        您更改 Klick\'r 在处理之前对屏幕内容的缩小程度。\n\n这可能会影响所有屏幕条件的置信度分数，分辨率越高意味着检测越好，
+        您更改 Smart Klicker 在处理之前对屏幕内容的缩小程度。\n\n这可能会影响所有屏幕条件的置信度分数，分辨率越高意味着检测越好，
         但执行时间也越慢。</string>
 
 
@@ -114,7 +114,7 @@
     <string name="tutorial_slideshow_broadcast_received_desc">监听其他应用的广播</string>
 
     <string name="tutorial_slideshow_broadcast_received_step_1_text">在 Android 上，当应用想与其他应用共享状态时，
-        会使用 Broadcast Intent。\n\n通过"收到广播时"条件，您可以监听这些状态并在 Klick\'r 中触发相应操作。
+        会使用 Broadcast Intent。\n\n通过"收到广播时"条件，您可以监听这些状态并在 Smart Klicker 中触发相应操作。
         系统提供了一些 Android 系统状态的默认值，但请注意，广播条件更适合开发者，因为完全掌握它需要
         Android 开发知识。</string>
 
@@ -133,7 +133,7 @@
     <string name="tutorial_slideshow_pause_action_step_1_text">等待操作会将整个场景暂停设定的时间：在此期间，
         不会执行任何操作，也不会进行任何屏幕检测。\n\n非常常见的用法是在操作列表末尾添加一个等待。当您点击
         某个地方时，被点击的应用程序需要时间来处理点击并显示结果——通常您会希望等待这个时刻，然后再让
-        Klick\'r 重新开始分析屏幕。\n\n在两个操作之间添加等待也是有效的，但在列表末尾添加等待通常是更重要的
+        Smart Klicker 重新开始分析屏幕。\n\n在两个操作之间添加等待也是有效的，但在列表末尾添加等待通常是更重要的
         需求。</string>
 
     <!-- Gesture Action slideshow -->
@@ -161,7 +161,7 @@
         条件的中心，无论目标出现在屏幕的哪个位置都会跟踪它。\n\n使用 AND 运算符时，所有条件都必须满足，因此
         每个图像条件都有一个可用位置。您可以自由选择任意一个并通过偏移量进行微调。</string>
     <string name="tutorial_slideshow_click_action_target_step_4_text">使用 OR 运算符时，只有第一个满足的条件会被
-        评估，其余条件将被忽略。因此，Klick\'r 无法提前知道哪个条件会被检测到。\n\n因此，使用 OR 运算符时无法
+        评估，其余条件将被忽略。因此，Smart Klicker 无法提前知道哪个条件会被检测到。\n\n因此，使用 OR 运算符时无法
         选择特定条件作为目标：点击始终会应用于运行时第一个检测到的条件，无论它是哪个。</string>
 
     <!-- Conditions List slideshow -->
@@ -193,7 +193,7 @@
         换一个或多个事件的状态。\n\n这开启了很多可能性：一个接一个相互开启的事件、运行一次后自动关闭的事件，或者同一时间只有一个处于活动状态的事件组。</string>
 
     <string name="tutorial_slideshow_events_state_basics_step_3_text">当<b>场景中的所有事件都被禁用</b>时，场景会自动停止。没有更多事情要做，因此
-        Klick\'r 会自动停止。\n\n这是结束场景的简单方法：让最后一个事件在完成任务后禁用所有其他事件，一切都会自动停止。</string>
+        Smart Klicker 会自动停止。\n\n这是结束场景的简单方法：让最后一个事件在完成任务后禁用所有其他事件，一切都会自动停止。</string>
 
 
     <!-- Actions List slideshow -->
@@ -204,7 +204,7 @@
         按钮更改操作的顺序，或直接点击其索引框。</string>
     <string name="tutorial_slideshow_actions_list_step_2_text">请尽量保持操作列表简短。普通自动点击器每个事件只执行一个操作——这就是
         应该遵循的模式。如果您发现自己在单个事件中添加了很多操作，通常说明应该将工作拆分为多个事件，每个事件响应屏幕上
-        实际显示的内容。这就是 Klick\'r 的"看见即行动"理念：先检测，再行动。</string>
+        实际显示的内容。这就是 Smart Klicker 的"看见即行动"理念：先检测，再行动。</string>
 
     <!-- Write Text Action slideshow -->
     <string name="tutorial_slideshow_write_text_action_title">输入文字操作</string>
@@ -242,7 +242,7 @@
         替换为计数器的值——例如，"我有 {苹果} 个苹果"变为"我有 18 个苹果"。</string>
     <string name="tutorial_slideshow_notification_action_step_2_text">通知重要性级别控制通知显示的显眼程度。较高的重要性
         级别可能显示横幅并播放声音，而较低级别则静默地发送到通知抽屉。\n\n确切行为取决于设备，可在 Android 通知设置中针对
-        Klick\'r 进一步自定义。</string>
+        Smart Klicker 进一步自定义。</string>
 
     <!-- Toggle Event Action slideshow -->
     <string name="tutorial_slideshow_toggle_event_action_title">更改事件状态操作</string>
@@ -267,7 +267,7 @@
         类别、数据和 extras。这不建议普通用户使用——面向已了解 Intent 工作原理的 Android 开发者。\n\n未来更新中将添加更多
         开箱即用的模板，以便在不使用高级选项的情况下更轻松地设置常见用例。</string>
 
-    <string name="tutorial_slideshow_intent_action_step_3_text">Klick\'r 还可以与第三方自动化应用协同工作。目前支持 Tasker 和 MacroDroid：您的场景可以运行 Tasker 任务或向
+    <string name="tutorial_slideshow_intent_action_step_3_text">Smart Klicker 还可以与第三方自动化应用协同工作。目前支持 Tasker 和 MacroDroid：您的场景可以运行 Tasker 任务或向
         MacroDroid 宏发送事件，并对它们回传的事件做出响应。\n\n只有当这些应用已安装在您的设备上时，它们才会出现在 Intent
         操作对话框的“第三方应用”中。</string>
 
@@ -276,9 +276,9 @@
     <string name="tutorial_slideshow_events_priority_title">事件优先级</string>
     <string name="tutorial_slideshow_events_priority_desc">了解列表中事件的顺序如何影响哪些事件运行</string>
     <string name="tutorial_slideshow_events_priority_step_1_text">从屏幕捕获的每一帧都通过<b>从上到下逐一</b>检查事件来处理。\n\n事件在列表中的位置决定了它何时有机会运行。默认情况下，一旦事件的条件满足并执行了其操作，<b>该帧即视为处理完毕</b>。该帧的处理停止，下一帧从列表中的第一个事件重新开始。\n\n这意味着默认情况下每帧只能运行一个事件。</string>
-    <string name="tutorial_slideshow_events_priority_step_2_text">你的事件被整理在<b>事件组</b>中。一个组把协同工作的事件放在一起，例如处理某个应用同一界面的所有事件。\n\n在每一帧中，Klick\'r <b>按照列表顺序</b>依次处理你的组。它从上到下检查第一个组的事件，然后转到下一个组，依此类推。默认情况下，一旦有事件运行，下一帧会从第一个组的第一个事件重新开始。\n\n组可以<b>像事件一样重新排序</b>：拖动组旁边的手柄即可将其上移或下移。在列表中位置越靠上的组，越先获得运行的机会。</string>
+    <string name="tutorial_slideshow_events_priority_step_2_text">你的事件被整理在<b>事件组</b>中。一个组把协同工作的事件放在一起，例如处理某个应用同一界面的所有事件。\n\n在每一帧中，Smart Klicker <b>按照列表顺序</b>依次处理你的组。它从上到下检查第一个组的事件，然后转到下一个组，依此类推。默认情况下，一旦有事件运行，下一帧会从第一个组的第一个事件重新开始。\n\n组可以<b>像事件一样重新排序</b>：拖动组旁边的手柄即可将其上移或下移。在列表中位置越靠上的组，越先获得运行的机会。</string>
 
-    <string name="tutorial_slideshow_events_priority_step_3_text">你可以通过事件设置中的<b>执行后</b>字段选择事件运行后发生什么。它告诉 Klick\'r 在事件运行后该做什么：\n\n• <b>中断帧</b>：本帧的处理到此为止。下一帧从列表顶部重新开始。这是默认选项。\n\n• <b>中断组</b>：跳过同一组中的其余事件，继续处理下一个组。\n\n• <b>继续</b>：继续处理列表中的下一个事件，这样多个事件可以在同一帧中运行。\n\n<b>示例：</b>你的列表中事件 A 排在事件 B 前面。如果每一帧都能找到事件 A，并且它设置为<b>中断帧</b>，那么它每次都会运行，事件 B 永远没有机会。将事件 A 设置为<b>继续</b>，两个事件在每一帧都会被检查。\n\n还提供了交互式教程，供你练习这些概念。</string>
+    <string name="tutorial_slideshow_events_priority_step_3_text">你可以通过事件设置中的<b>执行后</b>字段选择事件运行后发生什么。它告诉 Smart Klicker 在事件运行后该做什么：\n\n• <b>中断帧</b>：本帧的处理到此为止。下一帧从列表顶部重新开始。这是默认选项。\n\n• <b>中断组</b>：跳过同一组中的其余事件，继续处理下一个组。\n\n• <b>继续</b>：继续处理列表中的下一个事件，这样多个事件可以在同一帧中运行。\n\n<b>示例：</b>你的列表中事件 A 排在事件 B 前面。如果每一帧都能找到事件 A，并且它设置为<b>中断帧</b>，那么它每次都会运行，事件 B 永远没有机会。将事件 A 设置为<b>继续</b>，两个事件在每一帧都会被检查。\n\n还提供了交互式教程，供你练习这些概念。</string>
 
 
     <!-- Events reloading slideshow -->

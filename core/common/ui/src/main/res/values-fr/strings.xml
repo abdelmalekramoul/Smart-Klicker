@@ -45,10 +45,10 @@
       - Views handles any length here, so no limitations.
       -->
     <string name="message_tutorial_volume_down_stop">Si votre scénario clique trop vite, cela peut
-        vous empêcher d\'utiliser le menu de Klick\'r pour l\'arrêter.\n\nSi cela arrive, vous pouvez appuyer sur le bouton physique
+        vous empêcher d\'utiliser le menu de Smart Klicker pour l\'arrêter.\n\nSi cela arrive, vous pouvez appuyer sur le bouton physique
         \"Volume bas\" de votre appareil afin d\'arrêter le scénario.</string>
     <string name="message_dont_show_again">Ne plus afficher ce message</string>
-    <string name="message_error_screen_capture_permission_dialog_not_found">Votre appareil ne propose pas la fenêtre Android standard pour autoriser la capture d\'écran. Klick\'r ne pourra pas fonctionner dessus.</string>
+    <string name="message_error_screen_capture_permission_dialog_not_found">Votre appareil ne propose pas la fenêtre Android standard pour autoriser la capture d\'écran. Smart Klicker ne pourra pas fonctionner dessus.</string>
 
     <string name="button_understood">Compris</string>
 
@@ -111,7 +111,7 @@
     <string name="content_desc_drag_and_drop">Glisser-déposer pour changer l\'ordre des éléments</string>
     <string name="content_desc_move_menu">Déplacer le menu flottant</string>
     <string name="content_desc_play_pause_scenario">Démarrer ou mettre en pause le scénario</string>
-    <string name="content_desc_stop_clicker">Arrêter Klick\'r</string>
+    <string name="content_desc_stop_clicker">Arrêter Smart Klicker</string>
     <string name="content_desc_confirm">Confirmer</string>
     <string name="content_desc_go_back">Retour à la fenêtre</string>
     <string name="content_desc_toggle_overlay_visibility">Afficher ou masquer la superposition</string>

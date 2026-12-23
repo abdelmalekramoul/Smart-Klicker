@@ -74,7 +74,7 @@
     <string name="third_party_status_not_installed_desc">安装后即可发送或接收它的事件。</string>
     <string name="third_party_status_not_installed_button">安装</string>
     <string name="third_party_status_permission_title">需要权限</string>
-    <string name="third_party_status_permission_desc">Klick\'r 需要 %1$s 权限才能向其发送请求。</string>
+    <string name="third_party_status_permission_desc">Smart Klicker 需要 %1$s 权限才能向其发送请求。</string>
     <string name="third_party_status_permission_button">授予</string>
     <string name="third_party_status_external_access_title">%1$s 未允许其他应用访问</string>
     <string name="third_party_status_external_access_desc">请开启 %1$s，并在其偏好设置中允许外部访问。</string>
@@ -88,14 +88,14 @@
     <string name="third_party_tasker_sending_message_label">任务</string>
     <string name="third_party_tasker_sending_message_rule">Tasker 中的任务名称</string>
     <string name="third_party_tasker_sending_extras_desc">作为任务变量发送</string>
-    <string name="third_party_tasker_reception_desc">接收由任务发送的 Klick\'r 事件</string>
+    <string name="third_party_tasker_reception_desc">接收由任务发送的 Smart Klicker 事件</string>
     <string name="third_party_tasker_reception_step_1">在 Tasker 中，为您的任务添加 &lt;b>Send Intent&lt;/b> 操作</string>
     <string name="third_party_tasker_reception_step_2">将其目标设置为 &lt;b>Broadcast Receiver&lt;/b></string>
     <string name="third_party_tasker_reception_step_3">复制以下内容，并粘贴到其 Action 中：</string>
-    <string name="third_party_macrodroid_sending_desc">向宏发送 Klick\'r 事件</string>
+    <string name="third_party_macrodroid_sending_desc">向宏发送 Smart Klicker 事件</string>
     <string name="third_party_macrodroid_sending_step_1">在 MacroDroid 中，为您的宏添加 &lt;b>Intent Received&lt;/b> 触发器</string>
     <string name="third_party_macrodroid_sending_step_2">复制以下内容，并粘贴到其 Action 中：</string>
-    <string name="third_party_macrodroid_reception_desc">接收由宏发送的 Klick\'r 事件</string>
+    <string name="third_party_macrodroid_reception_desc">接收由宏发送的 Smart Klicker 事件</string>
     <string name="third_party_macrodroid_reception_step_1">在 MacroDroid 中，为您的宏添加 &lt;b>Send Intent&lt;/b> 操作</string>
     <string name="third_party_macrodroid_reception_step_2">将其目标设置为 &lt;b>Broadcast&lt;/b></string>
     <string name="third_party_macrodroid_reception_step_3">复制以下内容，并粘贴到其 Action 中：</string>
@@ -254,8 +254,8 @@
     <string name="warning_dialog_message_close_without_saving">存在未保存的更改，是否放弃？</string>
 
     <string name="error_dialog_message_scenario_saving">由于内部错误，场景无法保存。要继续编辑还是放弃所有更改？</string>
-    <string name="error_dialog_message_error_native_lib">Klick\'r 安装错误，无法启动检测。\n\n如果您是从合法的应用程序商店安装的，请在 GitHub 上联系我们，这将有助于我们修复此问题。</string>
-    <string name="error_dialog_message_screen_capture_unsupported">由于图形驱动程序的限制，Klick\'r 无法读取您设备的屏幕。\n\n遗憾的是，这是一个硬件限制，无法绕过。请在 GitHub 上联系我们并提供您的设备型号，以便我们追踪受影响的设备。</string>
+    <string name="error_dialog_message_error_native_lib">Smart Klicker 安装错误，无法启动检测。\n\n如果您是从合法的应用程序商店安装的，请在 GitHub 上联系我们，这将有助于我们修复此问题。</string>
+    <string name="error_dialog_message_screen_capture_unsupported">由于图形驱动程序的限制，Smart Klicker 无法读取您设备的屏幕。\n\n遗憾的是，这是一个硬件限制，无法绕过。请在 GitHub 上联系我们并提供您的设备型号，以便我们追踪受影响的设备。</string>
 
     <!--
       - Section titles.
@@ -292,7 +292,7 @@
       - TextButton content.
       - Should be short and concise.
       -->
-    <string name="field_scenario_quality_description">为了加快检测速度，Klick\'r 会在检测前降低图像的分辨率。\n\n如果提高分辨率，检测会更慢，但更准确。如果降低分辨率，检测速度会更快，但准确性会降低。 找到检测分辨率和条件阈值之间的最佳比例，以获得最佳方案！</string>
+    <string name="field_scenario_quality_description">为了加快检测速度，Smart Klicker 会在检测前降低图像的分辨率。\n\n如果提高分辨率，检测会更慢，但更准确。如果降低分辨率，检测速度会更快，但准确性会降低。 找到检测分辨率和条件阈值之间的最佳比例，以获得最佳方案！</string>
 
     <!--
       - Text input fields labels and error messages.

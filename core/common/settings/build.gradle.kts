@@ -16,13 +16,13 @@
  */
 
 plugins {
-    alias(libs.plugins.buzbuz.androidLibrary)
-    alias(libs.plugins.buzbuz.androidUnitTest)
-    alias(libs.plugins.buzbuz.hilt)
+    alias(libs.plugins.smartklicker.androidLibrary)
+    alias(libs.plugins.smartklicker.androidUnitTest)
+    alias(libs.plugins.smartklicker.hilt)
 }
 
 android {
-    namespace = "com.buzbuz.smartautoclicker.core.common.settings"
+    namespace = "com.smartklicker.app.core.common.settings"
     buildFeatures.viewBinding = true
 }
 

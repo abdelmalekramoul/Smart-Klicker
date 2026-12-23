@@ -151,7 +151,7 @@
     <string name="field_scenario_keep_screen_on_disabled">استخدم سلوك شاشة الجهاز العادي.</string>
 
     <string name="field_scenario_quality_title">دقة الكشف</string>
-    <string name="field_scenario_quality_description">لتحقيق اكتشاف أسرع، يقوم Klick\'r بتصغير حجم الصور قبل الكشف.\n\nإذا قمت بزيادة الدقة، فسيكون الاكتشاف أبطأ، ولكنه أكثر دقة. إذا قمت بتقليل الدقة، فسيكون الاكتشاف أسرع، ولكن أقل دقة. ابحث عن النسبة الجيدة بين دقة الكشف وحدود الشروط للحصول على أفضل السيناريوهات الخاصة بك!</string>
+    <string name="field_scenario_quality_description">لتحقيق اكتشاف أسرع، يقوم Smart Klicker بتصغير حجم الصور قبل الكشف.\n\nإذا قمت بزيادة الدقة، فسيكون الاكتشاف أبطأ، ولكنه أكثر دقة. إذا قمت بتقليل الدقة، فسيكون الاكتشاف أسرع، ولكن أقل دقة. ابحث عن النسبة الجيدة بين دقة الكشف وحدود الشروط للحصول على أفضل السيناريوهات الخاصة بك!</string>
 
     <string name="field_show_debug_view_title">إظهار عرض التصحيح</string>
     <string name="field_show_debug_view_desc">عرض الأحداث التي تم إطلاقها أثناء الكشف.</string>
@@ -275,7 +275,7 @@
     <string name="third_party_status_not_installed_desc">ثبّته لإرسال أحداثه أو استقبالها.</string>
     <string name="third_party_status_not_installed_button">تثبيت</string>
     <string name="third_party_status_permission_title">الإذن مطلوب</string>
-    <string name="third_party_status_permission_desc">يحتاج Klick\'r إلى إذن %1$s لإرسال الطلبات إليه.</string>
+    <string name="third_party_status_permission_desc">يحتاج Smart Klicker إلى إذن %1$s لإرسال الطلبات إليه.</string>
     <string name="third_party_status_permission_button">منح</string>
     <string name="third_party_status_external_access_title">%1$s لا يقبل التطبيقات الأخرى</string>
     <string name="third_party_status_external_access_desc">شغّل %1$s، واسمح بالوصول الخارجي في تفضيلاته.</string>
@@ -289,14 +289,14 @@
     <string name="third_party_tasker_sending_message_label">المهمة</string>
     <string name="third_party_tasker_sending_message_rule">اسم المهمة في Tasker</string>
     <string name="third_party_tasker_sending_extras_desc">تُرسل كمتغيرات للمهمة</string>
-    <string name="third_party_tasker_reception_desc">استقبال حدث Klick\'r مُرسل من مهمة</string>
+    <string name="third_party_tasker_reception_desc">استقبال حدث Smart Klicker مُرسل من مهمة</string>
     <string name="third_party_tasker_reception_step_1">في Tasker، أضف إجراء &lt;b>Send Intent&lt;/b> إلى مهمتك</string>
     <string name="third_party_tasker_reception_step_2">اضبط هدفه على &lt;b>Broadcast Receiver&lt;/b></string>
     <string name="third_party_tasker_reception_step_3">انسخ هذا، والصقه في حقل Action الخاص به:</string>
-    <string name="third_party_macrodroid_sending_desc">إرسال حدث Klick\'r إلى ماكرو</string>
+    <string name="third_party_macrodroid_sending_desc">إرسال حدث Smart Klicker إلى ماكرو</string>
     <string name="third_party_macrodroid_sending_step_1">في MacroDroid، أضف مشغّل &lt;b>Intent Received&lt;/b> إلى الماكرو</string>
     <string name="third_party_macrodroid_sending_step_2">انسخ هذا، والصقه في حقل Action الخاص به:</string>
-    <string name="third_party_macrodroid_reception_desc">استقبال حدث Klick\'r مُرسل من ماكرو</string>
+    <string name="third_party_macrodroid_reception_desc">استقبال حدث Smart Klicker مُرسل من ماكرو</string>
     <string name="third_party_macrodroid_reception_step_1">في MacroDroid، أضف إجراء &lt;b>Send Intent&lt;/b> إلى الماكرو</string>
     <string name="third_party_macrodroid_reception_step_2">اضبط هدفه على &lt;b>Broadcast&lt;/b></string>
     <string name="third_party_macrodroid_reception_step_3">انسخ هذا، والصقه في حقل Action الخاص به:</string>
@@ -531,8 +531,8 @@
 
 
     <string name="error_dialog_message_scenario_saving">لا يمكن حفظ السيناريو الخاص بك بسبب خطأ داخلي.\nهل تريد تعديله أو إلغاء كافة التعديلات؟</string>
-    <string name="error_dialog_message_error_native_lib">تم تثبيت Klick\'r بشكل غير صحيح ولا يمكنه بدء الاكتشاف.\n\nإذا قمت بتثبيته من متجر تطبيقات شرعي، فيرجى الاتصال بنا على GitHub، حيث سيساعدنا ذلك في حل هذه المشكلة.</string>
-    <string name="error_dialog_message_screen_capture_unsupported">لا يمكن لـ Klick\'r قراءة شاشة جهازك بسبب قيود في برنامج تشغيل الرسومات.\n\nللأسف، هذا قيد مرتبط بالأجهزة ولا يمكن تجاوزه. يُرجى التواصل معنا على GitHub مع ذكر طراز جهازك حتى نتمكن من تتبع الأجهزة المتأثرة.</string>
+    <string name="error_dialog_message_error_native_lib">تم تثبيت Smart Klicker بشكل غير صحيح ولا يمكنه بدء الاكتشاف.\n\nإذا قمت بتثبيته من متجر تطبيقات شرعي، فيرجى الاتصال بنا على GitHub، حيث سيساعدنا ذلك في حل هذه المشكلة.</string>
+    <string name="error_dialog_message_screen_capture_unsupported">لا يمكن لـ Smart Klicker قراءة شاشة جهازك بسبب قيود في برنامج تشغيل الرسومات.\n\nللأسف، هذا قيد مرتبط بالأجهزة ولا يمكن تجاوزه. يُرجى التواصل معنا على GitHub مع ذكر طراز جهازك حتى نتمكن من تتبع الأجهزة المتأثرة.</string>
 
 
     <!-- Content description ======================================================================================= -->

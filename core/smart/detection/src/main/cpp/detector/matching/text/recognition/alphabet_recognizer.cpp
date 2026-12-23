@@ -19,7 +19,7 @@
 
 #include <fstream>
 
-using namespace smartautoclicker;
+using namespace smartklicker;
 
 bool AlphabetRecognizer::loadModel(const std::string& modelId, const std::string& modelPath) {
     ncnnRecognizer->opt.num_threads = 1;

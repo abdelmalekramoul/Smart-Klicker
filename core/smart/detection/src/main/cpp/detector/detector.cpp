@@ -24,7 +24,7 @@
 #include "detector.hpp"
 
 using namespace cv;
-using namespace smartautoclicker;
+using namespace smartklicker;
 
 
 bool Detector::loadModels(const std::string& detectionModelPath, const std::map<std::string, std::string>& recognitionModels) {

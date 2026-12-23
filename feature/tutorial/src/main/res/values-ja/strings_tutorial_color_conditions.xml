@@ -21,7 +21,7 @@
     <string name="item_desc_tutorial_color_conditions">画面上の特定の色を検出し、それが現れたときにクリックする方法を学ぶ</string>
     <string name="message_game_tutorial_color_conditions">できるだけ速く青いボタンをクリックしてください</string>
 
-    <string name="message_tutorial_color_conditions_step_1">色の条件チュートリアルへようこそ！\n\nここでは、Klick\'r の助けを借りてゲームのハイスコアを更新してみます。\n\nまず「ゲームを開始」を押して試してみるか、直接シナリオの設定に進むことができます。</string>
+    <string name="message_tutorial_color_conditions_step_1">色の条件チュートリアルへようこそ！\n\nここでは、Smart Klicker の助けを借りてゲームのハイスコアを更新してみます。\n\nまず「ゲームを開始」を押して試してみるか、直接シナリオの設定に進むことができます。</string>
 
     <string name="message_tutorial_color_conditions_step_2">他の画面条件と同様に、まず画面イベントを作成する必要があります。</string>
 
@@ -69,7 +69,7 @@
 
     <string name="message_tutorial_color_conditions_step_20">ご覧のように、再生ボタンが使えるようになりました。シナリオが有効で検出に使用できることを意味します。\n\nタップして検出を開始してください。</string>
 
-    <string name="message_tutorial_color_conditions_step_21">動いているのに何も起こらない？\n\n正常です。青いボタンが見えたときだけクリックすることを覚えていますか？シナリオを動かしたまま、「ゲームを開始」ボタンを押して、Klick\'r が代わりにゲームを攻略するのを見てください！</string>
+    <string name="message_tutorial_color_conditions_step_21">動いているのに何も起こらない？\n\n正常です。青いボタンが見えたときだけクリックすることを覚えていますか？シナリオを動かしたまま、「ゲームを開始」ボタンを押して、Smart Klicker が代わりにゲームを攻略するのを見てください！</string>
 
-    <string name="message_tutorial_color_conditions_step_22">おめでとうございます！\n\nKlick\'r の基本を学びましたが、すべてのユースケースがこのゲームほど単純ではありません。\n他のチュートリアルも見て、さらに多くのユースケースを発見してください。</string>
+    <string name="message_tutorial_color_conditions_step_22">おめでとうございます！\n\nSmart Klicker の基本を学びましたが、すべてのユースケースがこのゲームほど単純ではありません。\n他のチュートリアルも見て、さらに多くのユースケースを発見してください。</string>
 </resources>

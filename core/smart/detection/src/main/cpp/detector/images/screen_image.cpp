@@ -18,7 +18,7 @@
 #include <opencv2/imgproc/imgproc.hpp>
 #include "screen_image.hpp"
 
-using namespace smartautoclicker;
+using namespace smartklicker;
 
 
 void ScreenImage::processNewData(std::unique_ptr<cv::Mat> newData) {

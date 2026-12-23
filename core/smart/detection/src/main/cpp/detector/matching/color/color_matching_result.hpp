@@ -15,13 +15,13 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef KLICK_R_COLOR_MATCHING_RESULT_HPP
-#define KLICK_R_COLOR_MATCHING_RESULT_HPP
+#ifndef SMART_KLICKER_COLOR_MATCHING_RESULT_HPP
+#define SMART_KLICKER_COLOR_MATCHING_RESULT_HPP
 
 #include <opencv2/core/types.hpp>
 #include "../../detection_result.hpp"
 
-namespace smartautoclicker {
+namespace smartklicker {
 
     class ColorMatchingResult: public DetectionResult {
     private:
@@ -44,6 +44,6 @@ namespace smartautoclicker {
         [[nodiscard]] int getResultAreaWidth() const override;
         [[nodiscard]] int getResultAreaHeight() const override;
     };
-} // smartautoclicker
+} // smartklicker
 
-#endif //KLICK_R_COLOR_MATCHING_RESULT_HPP
+#endif //SMART_KLICKER_COLOR_MATCHING_RESULT_HPP

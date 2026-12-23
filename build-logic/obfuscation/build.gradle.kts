@@ -22,7 +22,7 @@ plugins {
     `kotlin-dsl`
 }
 
-group = "com.buzbuz.gradle.buildlogic.obfuscation"
+group = "com.smartklicker.gradle.buildlogic.obfuscation"
 
 // Configure the build-logic plugins to target JDK 17
 // This matches the JDK used to build the project, and is not related to what is running on device.
@@ -52,8 +52,8 @@ tasks {
 gradlePlugin {
     plugins {
         register("obfuscation") {
-            id = "com.buzbuz.gradle.obfuscation"
-            implementationClass = "com.buzbuz.gradle.obfuscation.ObfuscationPlugin"
+            id = "com.smartklicker.gradle.obfuscation"
+            implementationClass = "com.smartklicker.gradle.obfuscation.ObfuscationPlugin"
         }
     }
 }

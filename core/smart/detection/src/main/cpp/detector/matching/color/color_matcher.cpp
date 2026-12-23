@@ -23,7 +23,7 @@
 #include "../../../utils/roi.h"
 
 
-using namespace smartautoclicker;
+using namespace smartklicker;
 
 
 void ColorMatcher::reset() {

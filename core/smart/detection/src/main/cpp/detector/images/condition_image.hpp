@@ -16,12 +16,12 @@
  */
 
 
-#ifndef KLICK_R_CONDITION_IMAGE_HPP
-#define KLICK_R_CONDITION_IMAGE_HPP
+#ifndef SMART_KLICKER_CONDITION_IMAGE_HPP
+#define SMART_KLICKER_CONDITION_IMAGE_HPP
 
 #include "detection_image.hpp"
 
-namespace smartautoclicker {
+namespace smartklicker {
 
     class ConditionImage : public DetectionImage {
 
@@ -30,4 +30,4 @@ namespace smartautoclicker {
     };
 }
 
-#endif //KLICK_R_CONDITION_IMAGE_HPP
+#endif //SMART_KLICKER_CONDITION_IMAGE_HPP

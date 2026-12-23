@@ -21,20 +21,20 @@ IF(WITH_BUILD_ID MATCHES OFF)
 ENDIF()
 
 # Declares and names the project.
-project("smartautoclicker")
+project("smartklicker")
 
 # Creates and names a library, sets it as either STATIC
 # or SHARED, and provides the relative paths to its source code.
 # You can define multiple libraries, and CMake builds them for you.
 # Gradle automatically packages shared libraries with your APK.
 add_library( # Sets the name of the library.
-        smartautoclicker
+        smartklicker
 
         # Sets the library as a shared library.
         SHARED
 
         # Provides a relative path to your source file(s).
-        main/cpp/smartautoclicker.cpp
+        main/cpp/smartklicker.cpp
         main/cpp/detector/detection_result.hpp
         main/cpp/detector/detector.cpp
         main/cpp/detector/detector.hpp
@@ -94,7 +94,7 @@ find_library( # Sets the name of the path variable.
         android )
 
 # Third-party libraries are always optimized, even in debug, to keep detection performances usable while debugging.
-# Targets created before this call (smartautoclicker) are not affected.
+# Targets created before this call (smartklicker) are not affected.
 IF(CMAKE_BUILD_TYPE MATCHES Debug)
     add_compile_options(-O2 -DNDEBUG)
 ENDIF()
@@ -108,7 +108,7 @@ IF(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/release/opencv")
     # For a reason I'm missing, we have to set the correct output for opencv_core
     set_target_properties( opencv_core PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_LIBRARY_OUTPUT_DIRECTORY} )
 
-    target_include_directories(smartautoclicker PUBLIC
+    target_include_directories(smartklicker PUBLIC
             ${SOURCE_OPENCV_PATH}/modules/core/include
             ${SOURCE_OPENCV_PATH}/modules/imgproc/include)
 
@@ -122,15 +122,15 @@ IF(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/release/ncnn")
     # Adds the CMakeLists.txt file located in the specified directory as a build dependency.
     add_subdirectory(${SOURCE_NCNN_PATH})
 
-    target_include_directories(smartautoclicker PUBLIC
+    target_include_directories(smartklicker PUBLIC
             ${SOURCE_NCNN_PATH}/src
             ${CMAKE_CURRENT_BINARY_DIR}/release/ncnn/src )
 ENDIF()
 
-target_link_libraries(smartautoclicker opencv_core opencv_imgproc ncnn -ljnigraphics ${android-lib} ${log-lib} )
+target_link_libraries(smartklicker opencv_core opencv_imgproc ncnn -ljnigraphics ${android-lib} ${log-lib} )
 
 # Only built when imgcodecs is added to OpenCV BUILD_LIST, required by VISUAL_DEBUG in text_matcher_debugger.hpp
 IF(TARGET opencv_imgcodecs)
-    target_include_directories(smartautoclicker PUBLIC ${SOURCE_OPENCV_PATH}/modules/imgcodecs/include)
-    target_link_libraries(smartautoclicker opencv_imgcodecs)
+    target_include_directories(smartklicker PUBLIC ${SOURCE_OPENCV_PATH}/modules/imgcodecs/include)
+    target_link_libraries(smartklicker opencv_imgcodecs)
 ENDIF()

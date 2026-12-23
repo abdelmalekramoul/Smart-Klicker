@@ -16,13 +16,13 @@
  */
 
 plugins {
-    alias(libs.plugins.buzbuz.androidLibrary)
-    alias(libs.plugins.buzbuz.hilt)
-    alias(libs.plugins.buzbuz.kotlinSerialization)
+    alias(libs.plugins.smartklicker.androidLibrary)
+    alias(libs.plugins.smartklicker.hilt)
+    alias(libs.plugins.smartklicker.kotlinSerialization)
 }
 
 android {
-    namespace = "com.buzbuz.smartautoclicker.core.common.navigation"
+    namespace = "com.smartklicker.app.core.common.navigation"
 }
 
 dependencies {

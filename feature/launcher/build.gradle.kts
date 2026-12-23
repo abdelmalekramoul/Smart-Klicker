@@ -16,15 +16,15 @@
  */
 
 plugins {
-    alias(libs.plugins.buzbuz.androidLibrary)
-    alias(libs.plugins.buzbuz.androidCompose)
-    alias(libs.plugins.buzbuz.androidUnitTest)
-    alias(libs.plugins.buzbuz.hilt)
-    alias(libs.plugins.buzbuz.kotlinSerialization)
+    alias(libs.plugins.smartklicker.androidLibrary)
+    alias(libs.plugins.smartklicker.androidCompose)
+    alias(libs.plugins.smartklicker.androidUnitTest)
+    alias(libs.plugins.smartklicker.hilt)
+    alias(libs.plugins.smartklicker.kotlinSerialization)
 }
 
 android {
-    namespace = "com.buzbuz.smartautoclicker.feature.launcher"
+    namespace = "com.smartklicker.app.feature.launcher"
 }
 
 dependencies {

@@ -15,12 +15,12 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef KLICK_R_DETECTION_IMAGE_HPP
-#define KLICK_R_DETECTION_IMAGE_HPP
+#ifndef SMART_KLICKER_DETECTION_IMAGE_HPP
+#define SMART_KLICKER_DETECTION_IMAGE_HPP
 
 #include <opencv2/core/types.hpp>
 
-namespace smartautoclicker {
+namespace smartklicker {
 
     class DetectionImage {
 
@@ -43,4 +43,4 @@ namespace smartautoclicker {
     };
 }
 
-#endif //KLICK_R_DETECTION_IMAGE_HPP
+#endif //SMART_KLICKER_DETECTION_IMAGE_HPP

@@ -166,7 +166,7 @@
     <string name="field_scenario_keep_screen_on_disabled">Використовуйте звичайну поведінку екрану пристрою.</string>
 
     <string name="field_scenario_quality_title">Роздільна здатність виявлення</string>
-    <string name="field_scenario_quality_description">Для швидшого виявлення Klick\'r зменшує масштаб зображень перед виявленням.\n\nЯкщо ви збільшите роздільну здатність, виявлення буде повільнішим, але точнішим. Якщо ви зменшите роздільну здатність, виявлення буде швидшим, але менш точним. Знайдіть хороше співвідношення між роздільною здатністю виявлення та порогами умов, щоб отримати найкраще з ваших сценаріїв!</string>
+    <string name="field_scenario_quality_description">Для швидшого виявлення Smart Klicker зменшує масштаб зображень перед виявленням.\n\nЯкщо ви збільшите роздільну здатність, виявлення буде повільнішим, але точнішим. Якщо ви зменшите роздільну здатність, виявлення буде швидшим, але менш точним. Знайдіть хороше співвідношення між роздільною здатністю виявлення та порогами умов, щоб отримати найкраще з ваших сценаріїв!</string>
 
     <string name="field_show_debug_view_title">Показати режим налагодження</string>
     <string name="field_show_debug_view_desc">Відобразити події, що спрацьовують під час виявлення.</string>
@@ -293,7 +293,7 @@
     <string name="third_party_status_not_installed_desc">Встановіть її, щоб надсилати або отримувати її події.</string>
     <string name="third_party_status_not_installed_button">Встановити</string>
     <string name="third_party_status_permission_title">Потрібен дозвіл</string>
-    <string name="third_party_status_permission_desc">Klick\'r потрібен дозвіл %1$s, щоб надсилати їй запити.</string>
+    <string name="third_party_status_permission_desc">Smart Klicker потрібен дозвіл %1$s, щоб надсилати їй запити.</string>
     <string name="third_party_status_permission_button">Надати</string>
     <string name="third_party_status_external_access_title">%1$s не приймає запити від інших програм</string>
     <string name="third_party_status_external_access_desc">Увімкніть %1$s і дозвольте зовнішній доступ у її налаштуваннях.</string>
@@ -307,14 +307,14 @@
     <string name="third_party_tasker_sending_message_label">Завдання</string>
     <string name="third_party_tasker_sending_message_rule">Назва завдання в Tasker</string>
     <string name="third_party_tasker_sending_extras_desc">Передаються як змінні завдання</string>
-    <string name="third_party_tasker_reception_desc">Отримати подію Klick\'r, надіслану завданням</string>
+    <string name="third_party_tasker_reception_desc">Отримати подію Smart Klicker, надіслану завданням</string>
     <string name="third_party_tasker_reception_step_1">У Tasker додайте до завдання дію &lt;b>Send Intent&lt;/b></string>
     <string name="third_party_tasker_reception_step_2">Укажіть для неї ціль &lt;b>Broadcast Receiver&lt;/b></string>
     <string name="third_party_tasker_reception_step_3">Скопіюйте це та вставте як її дію (Action):</string>
-    <string name="third_party_macrodroid_sending_desc">Надіслати подію Klick\'r до макросу</string>
+    <string name="third_party_macrodroid_sending_desc">Надіслати подію Smart Klicker до макросу</string>
     <string name="third_party_macrodroid_sending_step_1">У MacroDroid додайте до макросу тригер &lt;b>Intent Received&lt;/b></string>
     <string name="third_party_macrodroid_sending_step_2">Скопіюйте це та вставте як його дію (Action):</string>
-    <string name="third_party_macrodroid_reception_desc">Отримати подію Klick\'r, надіслану макросом</string>
+    <string name="third_party_macrodroid_reception_desc">Отримати подію Smart Klicker, надіслану макросом</string>
     <string name="third_party_macrodroid_reception_step_1">У MacroDroid додайте до макросу дію &lt;b>Send Intent&lt;/b></string>
     <string name="third_party_macrodroid_reception_step_2">Укажіть для неї ціль &lt;b>Broadcast&lt;/b></string>
     <string name="third_party_macrodroid_reception_step_3">Скопіюйте це та вставте як її дію (Action):</string>
@@ -525,8 +525,8 @@
 
 
     <string name="error_dialog_message_scenario_saving">Ваш сценарій не може бути збережений через внутрішню помилку.\nЧи хочете ви змінити його або скасувати всі ваші зміни?</string>
-    <string name="error_dialog_message_error_native_lib">Klick\'r встановлено неправильно і не може запустити виявлення.\n\nЯкщо ви встановили його з легітимного магазину програм, будь ласка, зв\'яжіться з нами на GitHub, оскільки це допоможе нам виправити цю проблему.</string>
-    <string name="error_dialog_message_screen_capture_unsupported">Екран вашого пристрою не може бути зчитаний Klick\'r через обмеження графічного драйвера.\n\nНа жаль, це апаратне обмеження, яке неможливо обійти. Будь ласка, зв\'яжіться з нами на GitHub із зазначенням моделі вашого пристрою, щоб ми могли відстежувати уражені пристрої.</string>
+    <string name="error_dialog_message_error_native_lib">Smart Klicker встановлено неправильно і не може запустити виявлення.\n\nЯкщо ви встановили його з легітимного магазину програм, будь ласка, зв\'яжіться з нами на GitHub, оскільки це допоможе нам виправити цю проблему.</string>
+    <string name="error_dialog_message_screen_capture_unsupported">Екран вашого пристрою не може бути зчитаний Smart Klicker через обмеження графічного драйвера.\n\nНа жаль, це апаратне обмеження, яке неможливо обійти. Будь ласка, зв\'яжіться з нами на GitHub із зазначенням моделі вашого пристрою, щоб ми могли відстежувати уражені пристрої.</string>
 
 
     <!-- Content description ======================================================================================= -->

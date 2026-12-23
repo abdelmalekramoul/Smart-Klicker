@@ -129,16 +129,16 @@ jetbrainsKotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 jetbrainsKotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 
 # Plugins defined by this project
-buzbuz-androidApplication = { id = "com.buzbuz.gradle.android.application", version = "unspecified" }
-buzbuz-androidLibrary = { id = "com.buzbuz.gradle.android.library", version = "unspecified" }
-buzbuz-androidCompose = { id = "com.buzbuz.gradle.android.compose", version = "unspecified" }
-buzbuz-androidRoom = { id = "com.buzbuz.gradle.android.room", version = "unspecified" }
-buzbuz-androidUnitTest = { id = "com.buzbuz.gradle.android.unittest", version = "unspecified" }
-buzbuz-androidLocalTest = { id = "com.buzbuz.gradle.android.localtest", version = "unspecified" }
-buzbuz-androidSigning = { id = "com.buzbuz.gradle.android.signing", version = "unspecified" }
-buzbuz-obfuscation = { id = "com.buzbuz.gradle.obfuscation", version = "unspecified" }
-buzbuz-buildParameters = { id = "com.buzbuz.gradle.build.parameters", version = "unspecified" }
-buzbuz-hilt = { id = "com.buzbuz.gradle.android.hilt", version = "unspecified" }
-buzbuz-kotlinSerialization = { id = "com.buzbuz.gradle.android.kotlin.serialization", version = "unspecified" }
-buzbuz-protobuf = { id = "com.buzbuz.gradle.protobuf", version = "unspecified" }
-buzbuz-sourceDownload = { id = "com.buzbuz.gradle.build.sourcedl", version = "unspecified" }
+smartklicker-androidApplication = { id = "com.smartklicker.gradle.android.application", version = "unspecified" }
+smartklicker-androidLibrary = { id = "com.smartklicker.gradle.android.library", version = "unspecified" }
+smartklicker-androidCompose = { id = "com.smartklicker.gradle.android.compose", version = "unspecified" }
+smartklicker-androidRoom = { id = "com.smartklicker.gradle.android.room", version = "unspecified" }
+smartklicker-androidUnitTest = { id = "com.smartklicker.gradle.android.unittest", version = "unspecified" }
+smartklicker-androidLocalTest = { id = "com.smartklicker.gradle.android.localtest", version = "unspecified" }
+smartklicker-androidSigning = { id = "com.smartklicker.gradle.android.signing", version = "unspecified" }
+smartklicker-obfuscation = { id = "com.smartklicker.gradle.obfuscation", version = "unspecified" }
+smartklicker-buildParameters = { id = "com.smartklicker.gradle.build.parameters", version = "unspecified" }
+smartklicker-hilt = { id = "com.smartklicker.gradle.android.hilt", version = "unspecified" }
+smartklicker-kotlinSerialization = { id = "com.smartklicker.gradle.android.kotlin.serialization", version = "unspecified" }
+smartklicker-protobuf = { id = "com.smartklicker.gradle.protobuf", version = "unspecified" }
+smartklicker-sourceDownload = { id = "com.smartklicker.gradle.build.sourcedl", version = "unspecified" }

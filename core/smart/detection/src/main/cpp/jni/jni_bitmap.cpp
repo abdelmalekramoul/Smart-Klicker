@@ -18,7 +18,7 @@
 #include "../logs/log.h"
 #include "jni.hpp"
 
-using namespace smartautoclicker;
+using namespace smartklicker;
 
 std::unique_ptr<cv::Mat> loadMatFromRGBA8888Bitmap(JNIEnv *env, jobject bitmap) {
     try {

@@ -22,7 +22,7 @@
     <string name="backup_home_export_desc">Choisissez les scénarios à enregistrer, puis l\'emplacement du fichier.</string>
     <string name="backup_home_export_button">Choisir les scénarios</string>
     <string name="backup_home_import_title">Importer des scénarios</string>
-    <string name="backup_home_import_desc">Ouvrez une sauvegarde Klick\'r, vérifiez son contenu, puis ajoutez-le à votre liste.</string>
+    <string name="backup_home_import_desc">Ouvrez une sauvegarde Smart Klicker, vérifiez son contenu, puis ajoutez-le à votre liste.</string>
     <string name="backup_home_import_button">Choisir un fichier de sauvegarde</string>
     <string name="backup_home_size_note">Les images des conditions sont incluses : les scénarios intelligents peuvent produire des sauvegardes volumineuses.</string>
     <string name="backup_export_select_all">Tout sélectionner</string>
@@ -39,7 +39,7 @@
     <string name="backup_export_step_images">Ajout des images des conditions · %1$s sur %2$s</string>
     <string name="backup_export_done_scenarios">%1$s sur %2$s scénarios écrits</string>
     <string name="backup_export_done_images">%1$s sur %2$s images de conditions ajoutées</string>
-    <string name="backup_keep_open_export">Gardez Klick\'r ouvert jusqu\'à la fin de l\'exportation.</string>
+    <string name="backup_keep_open_export">Gardez Smart Klicker ouvert jusqu\'à la fin de l\'exportation.</string>
     <string name="backup_export_success">Sauvegarde enregistrée</string>
     <string name="backup_share">Partager</string>
     <string name="backup_done">Terminé</string>
@@ -54,7 +54,7 @@
     <string name="backup_import_reading_desc">Progression de la lecture</string>
     <string name="backup_import_select_all">Tout sélectionner</string>
     <string name="backup_import_deselect_all">Tout désélectionner</string>
-    <string name="backup_import_newer_version">Créé avec une version plus récente de Klick\'r</string>
+    <string name="backup_import_newer_version">Créé avec une version plus récente de Smart Klicker</string>
     <string name="backup_import_damaged">Ce scénario ne peut pas être lu</string>
     <string name="backup_import_unnamed">Scénario sans nom</string>
     <string name="backup_screen_size_mismatch">Taille d\'écran différente</string>
@@ -77,17 +77,17 @@
     <string name="backup_import_status_importing">Importation…</string>
     <string name="backup_import_status_imported">Importé</string>
     <string name="backup_import_status_failed">Non importé</string>
-    <string name="backup_keep_open_import">Gardez Klick\'r ouvert jusqu\'à la fin de l\'importation.</string>
+    <string name="backup_keep_open_import">Gardez Smart Klicker ouvert jusqu\'à la fin de l\'importation.</string>
     <string name="backup_import_success">Importation terminée</string>
     <string name="backup_screen_size_warning">Certains scénarios ont été créés sur un appareil avec une taille d\'écran différente. Vérifiez la position de leurs conditions et actions avant de les utiliser.</string>
     <string name="backup_import_read_error_title">Impossible d\'ouvrir cette sauvegarde</string>
     <string name="backup_import_error_title">Échec de l\'importation</string>
     <string name="backup_export_error_title">Échec de l\'exportation</string>
     <string name="backup_error_unreadable">Le fichier ne peut pas être lu.</string>
-    <string name="backup_error_not_a_backup">Ce fichier n\'est pas une sauvegarde Klick\'r.</string>
+    <string name="backup_error_not_a_backup">Ce fichier n\'est pas une sauvegarde Smart Klicker.</string>
     <string name="backup_error_write_failed">Le fichier ne peut pas être écrit.</string>
     <string name="backup_error_no_space">Il n\'y a pas assez d\'espace pour écrire le fichier.</string>
-    <string name="backup_error_permission_lost">Klick\'r n\'a plus accès au fichier.</string>
+    <string name="backup_error_permission_lost">Smart Klicker n\'a plus accès au fichier.</string>
     <plurals name="backup_export_selected_count">
         <item quantity="one">%1$s sélectionné</item>
         <item quantity="many">%1$s sélectionnés</item>

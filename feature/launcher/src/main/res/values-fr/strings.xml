@@ -124,7 +124,7 @@
     <string name="dialog_title_copy_scenario">Copier le scénario</string>
     <string name="dialog_title_rename_scenario">Renommer le scénario</string>
     <string name="dialog_condition_migration_title">Migration</string>
-    <string name="message_condition_migration_desc">Le format des images Klick\'r a changé et votre scénario doit être mis à jour. Cela peut prendre quelques minutes selon le nombre de conditions à migrer.</string>
+    <string name="message_condition_migration_desc">Le format des images Smart Klicker a changé et votre scénario doit être mis à jour. Cela peut prendre quelques minutes selon le nombre de conditions à migrer.</string>
     <plurals name="message_condition_migration_count">
         <item quantity="one">%1$d condition d\'image à migrer.</item>
         <item quantity="many">%1$d conditions d\'image à migrer.</item>

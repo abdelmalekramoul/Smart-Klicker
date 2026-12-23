@@ -19,7 +19,7 @@
 #include <opencv2/imgproc/imgproc.hpp>
 #include "text_matching_result.hpp"
 
-using namespace smartautoclicker;
+using namespace smartklicker;
 
 
 void TextMatchingResult::updateResults(

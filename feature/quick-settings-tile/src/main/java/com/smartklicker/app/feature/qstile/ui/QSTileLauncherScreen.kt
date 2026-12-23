@@ -1,0 +1,86 @@
+/*
+ * Copyright (C) 2026 Kevin Buzeau
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+package com.smartklicker.app.feature.qstile.ui
+
+import android.widget.Toast
+
+import androidx.activity.compose.LocalActivity
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalContext
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
+import com.smartklicker.app.core.ui.R as UiR
+import com.smartklicker.app.core.ui.errors.NoMediaProjectionDialog
+
+/**
+ * Starts the scenario of the Quick Settings tile: requests the missing permissions and the screen capture, if needed.
+ * There is no content, only the permission screens and dialogs, displayed over the translucent activity.
+ *
+ * @param onScenarioStarted closes the launcher and the other activities of the application, once the scenario is
+ * started.
+ * @param onFinished closes the launcher, when the scenario can't be started.
+ * @param launchScreenCapture shows the screen capture permission screen, returns false if it can't be displayed. Its
+ * result is given to the [viewModel] by the activity.
+ */
+@Composable
+internal fun QSTileLauncherScreen(
+    onScenarioStarted: () -> Unit,
+    onFinished: () -> Unit,
+    launchScreenCapture: (forceEntireScreen: Boolean) -> Boolean,
+    viewModel: QSTileLauncherViewModel = hiltViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val activity = LocalActivity.current as? ComponentActivity
+    val context = LocalContext.current
+    val currentOnScenarioStarted by rememberUpdatedState(onScenarioStarted)
+    val currentOnFinished by rememberUpdatedState(onFinished)
+
+    LaunchedEffect(uiState) {
+        when (val state = uiState) {
+            QSTileLauncherUiState.RequestPermissions ->
+                if (activity != null) viewModel.startPermissionFlow(activity)
+                else currentOnFinished()
+
+            is QSTileLauncherUiState.RequestMediaProjection ->
+                if (launchScreenCapture(state.forceEntireScreen)) {
+                    viewModel.onMediaProjectionRequested()
+                } else {
+                    viewModel.onMediaProjectionUnavailable()
+                }
+
+            QSTileLauncherUiState.MediaProjectionDenied -> {
+                Toast.makeText(context, UiR.string.toast_denied_screen_sharing_permission, Toast.LENGTH_SHORT).show()
+                currentOnFinished()
+            }
+
+            QSTileLauncherUiState.ScenarioStarted -> currentOnScenarioStarted()
+            QSTileLauncherUiState.Finished -> currentOnFinished()
+
+            QSTileLauncherUiState.WaitingMediaProjection,
+            QSTileLauncherUiState.UnsupportedDevice -> Unit
+        }
+    }
+
+    if (uiState == QSTileLauncherUiState.UnsupportedDevice) {
+        NoMediaProjectionDialog(onDismissed = viewModel::onUnsupportedDeviceDialogDismissed)
+    }
+}

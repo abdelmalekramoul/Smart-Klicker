@@ -29,7 +29,7 @@
         possibile. \n\nAvvia il gioco e vedi come te la cavi.</string>
 
     <string name="message_tutorial_combine_conditions_operator_or_step_2">Troppo veloce da gestire manualmente, quindi
-        usiamo Klick\'r. \n\nApri il menu di configurazione dello scenario, crea un nuovo Evento Schermo e inizia ad
+        usiamo Smart Klicker. \n\nApri il menu di configurazione dello scenario, crea un nuovo Evento Schermo e inizia ad
         aggiungere condizioni per gli obiettivi del gioco.</string>
 
     <string name="message_tutorial_combine_conditions_operator_or_step_3">Abbiamo bisogno di una condizione per ogni
@@ -68,7 +68,7 @@
 
     <string name="message_tutorial_combine_conditions_operator_or_step_11">Vogliamo toccare l\'obiettivo che ha attivato
         l\'evento. Seleziona il tipo di posizione «Su condizione», poi scegli «Prima rilevata». Con OR, le condizioni
-        dopo quella che corrisponde non vengono verificate, quindi Klick\'r toccherà la posizione dell\'obiettivo che ha
+        dopo quella che corrisponde non vengono verificate, quindi Smart Klicker toccherà la posizione dell\'obiettivo che ha
         corrisposto. \n\nQuando hai finito, salva il tocco, poi il tuo evento e scenario, e torna al gioco.</string>
 
     <string name="message_tutorial_combine_conditions_operator_or_step_12">Avvia il tuo scenario e lancia il gioco per
@@ -77,7 +77,7 @@
 
     <string name="message_tutorial_combine_conditions_operator_or_step_13">Congratulazioni! Hai imparato a usare
         l\'operatore OR e perché la priorità delle condizioni è importante. Mettendo la condizione rossa per prima,
-        Klick\'r favorisce sempre l\'obiettivo di valore più alto quando entrambi sono visibili allo stesso
+        Smart Klicker favorisce sempre l\'obiettivo di valore più alto quando entrambi sono visibili allo stesso
         tempo.</string>
 
 </resources>

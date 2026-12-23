@@ -2,12 +2,12 @@
 // Created by kevin on 28/06/2025.
 //
 
-#ifndef KLICK_R_ROI_H
-#define KLICK_R_ROI_H
+#ifndef SMART_KLICKER_ROI_H
+#define SMART_KLICKER_ROI_H
 
 #include <opencv2/core/types.hpp>
 
-namespace smartautoclicker {
+namespace smartklicker {
 
     /** Verify if the roi size is bigger than the other roi size. */
     inline bool isRoiBiggerOrEquals(const cv::Rect& roi, const cv::Rect& other) {
@@ -26,4 +26,4 @@ namespace smartautoclicker {
     }
 }
 
-#endif //KLICK_R_ROI_H
+#endif //SMART_KLICKER_ROI_H

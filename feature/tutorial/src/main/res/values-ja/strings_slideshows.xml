@@ -65,7 +65,7 @@
     <string name="tutorial_slideshow_screen_condition_type_title">画面条件の種類</string>
     <string name="tutorial_slideshow_screen_condition_type_desc">用途に応じてどれを使うか学ぶ</string>
 
-    <string name="tutorial_slideshow_screen_condition_type_step_1_text">カラー条件はKlick\'rで最も速く検出する方法です。画面上のピクセルの色を確認するだけです。\n\nこの条件は、ボタンの色や進捗バーの完了などのシンプルなUI要素、または小さな変化を検出しようとするときに便利です。</string>
+    <string name="tutorial_slideshow_screen_condition_type_step_1_text">カラー条件はSmart Klickerで最も速く検出する方法です。画面上のピクセルの色を確認するだけです。\n\nこの条件は、ボタンの色や進捗バーの完了などのシンプルなUI要素、または小さな変化を検出しようとするときに便利です。</string>
 
     <string name="tutorial_slideshow_screen_condition_type_step_2_text">画像条件はカラー条件より遅いですが、画面コンテンツの検出に柔軟性があります。小さなエリアで検出する場合の実行時間は非常に短いですが、エリアが大きくなると大幅に増加する可能性があります。\n\nこの条件は、カードのコンテンツやアイコンなど、明確な形状と色を検出しようとするときに便利です。</string>
 
@@ -76,11 +76,11 @@
     <string name="tutorial_slideshow_screen_condition_threshold_title">検出の信頼性</string>
     <string name="tutorial_slideshow_screen_condition_threshold_desc">検出の信頼性に関するヒント</string>
 
-    <string name="tutorial_slideshow_screen_condition_threshold_step_1_text">Klick\'rはプロセスを高速化し、バッテリーへの影響を軽減するために、画面条件を検索する前に多くの前処理を行います。これにより、信頼性スコアとして表される結果の不確実性と近似値が生じます。\n\n条件が期待通りに機能していることを確認するには、画面条件リストで条件にフォーカスしながら再生矢印ボタンを押して個別にテストできます。</string>
+    <string name="tutorial_slideshow_screen_condition_threshold_step_1_text">Smart Klickerはプロセスを高速化し、バッテリーへの影響を軽減するために、画面条件を検索する前に多くの前処理を行います。これにより、信頼性スコアとして表される結果の不確実性と近似値が生じます。\n\n条件が期待通りに機能していることを確認するには、画面条件リストで条件にフォーカスしながら再生矢印ボタンを押して個別にテストできます。</string>
 
     <string name="tutorial_slideshow_screen_condition_threshold_step_2_text">画面条件をテストすると、検出の信頼性スコアが表示され、ここで許容差を直接変更することができます。これにより、誤検知を排除したり、許容される結果をより柔軟に設定したりできます。</string>
 
-    <string name="tutorial_slideshow_screen_condition_threshold_step_3_text">検出結果は検出解像度にも影響されます。シナリオダイアログで利用可能なこの設定では、Klick\'rが処理前に画面コンテンツをどれだけダウンスケールするかを変更できます。
+    <string name="tutorial_slideshow_screen_condition_threshold_step_3_text">検出結果は検出解像度にも影響されます。シナリオダイアログで利用可能なこの設定では、Smart Klickerが処理前に画面コンテンツをどれだけダウンスケールするかを変更できます。
         \n\nこれはすべての画面条件の信頼性スコアに影響を与える可能性があり、解像度が高いほど検出が良くなりますが、実行時間も遅くなります。</string>
 
 
@@ -90,7 +90,7 @@
     <string name="tutorial_slideshow_broadcast_received_desc">他のアプリからのブロードキャストを受け取る</string>
 
     <string name="tutorial_slideshow_broadcast_received_step_1_text">Androidでは、アプリが自身の状態を他のアプリと共有したいとき、
-        Broadcast Intentを使用します。\n\n「ブロードキャスト受信時」条件を使うと、それらの状態を監視してKlick\'rのアクションで反応することができます。Androidシステムの状態に関するデフォルト値がいくつか提供されていますが、ブロードキャスト条件は
+        Broadcast Intentを使用します。\n\n「ブロードキャスト受信時」条件を使うと、それらの状態を監視してSmart Klickerのアクションで反応することができます。Androidシステムの状態に関するデフォルト値がいくつか提供されていますが、ブロードキャスト条件は
         Android開発の知識が必要なため、主に開発者向けであることに注意してください。</string>
 
     <!-- Counter Reached slideshow -->
@@ -103,7 +103,7 @@
     <string name="tutorial_slideshow_pause_action_title">待機アクション</string>
     <string name="tutorial_slideshow_pause_action_desc">待機がアクションの実行と検出に与える影響を学ぶ</string>
     <string name="tutorial_slideshow_pause_action_step_1_text">待機アクションはシナリオ全体を設定した時間だけ一時停止します。その間、アクションは実行されず、画面の検出も行われません。\n\nよくある使い方は、アクション
-        リストの末尾に待機を追加することです。どこかをタップすると、タップされたアプリがそれを処理して結果を表示するまでに時間がかかります。Klick\'r が再び画面を分析し始める前に、その瞬間を待ちたいことが多いでしょう。
+        リストの末尾に待機を追加することです。どこかをタップすると、タップされたアプリがそれを処理して結果を表示するまでに時間がかかります。Smart Klicker が再び画面を分析し始める前に、その瞬間を待ちたいことが多いでしょう。
         \n\n2つのアクションの間に待機を入れることも有効ですが、リストの末尾に追加することの方が重要なケースが多いです。</string>
 
     <!-- Gesture Action slideshow -->
@@ -126,7 +126,7 @@
     <string name="tutorial_slideshow_click_action_target_step_2_text">固定位置の場合、クリックは画面に何が表示されているかに関係なく、常に同じ正確な座標で発生します。\n\nこれらの座標は回転に敏感であることに注意してください：
         デバイスが回転すると、クリックが予期しない位置に当たったり、画面の端を超えてしまうことがあります。</string>
     <string name="tutorial_slideshow_click_action_target_step_3_text">条件の位置の場合、クリックは検出された画像条件の中心に適用され、画面上のどこに表示されてもターゲットを追跡します。\n\nANDオペレーターでは、すべての条件が満たされる必要があるため、各画像条件には利用可能な位置があります。自由にどれかを選んでオフセットで調整できます。</string>
-    <string name="tutorial_slideshow_click_action_target_step_4_text">ORオペレーターでは、最初に満たされた条件のみが評価され、残りは無視されます。そのため、Klick\'r はどの条件が検出されるかを事前に知ることができません。
+    <string name="tutorial_slideshow_click_action_target_step_4_text">ORオペレーターでは、最初に満たされた条件のみが評価され、残りは無視されます。そのため、Smart Klicker はどの条件が検出されるかを事前に知ることができません。
         \n\n結果として、ORオペレーターでは特定の条件をターゲットとして選ぶことができません：クリックは常に実行時に最初に検出された条件に適用されます。</string>
 
     <!-- Conditions List slideshow -->
@@ -156,7 +156,7 @@
 
     <string name="tutorial_slideshow_events_state_basics_step_2_text">シナリオの実行中は、<b>イベント状態を変更</b>アクションを使って任意のイベントの状態を変更できます。このアクションにより、1つ以上のイベントを有効化・無効化、または切り替えることができます。\n\nこれにより多くのことが可能になります：次々とお互いをオンにするイベント、一度実行されたら自分でオフになるイベント、または同時に1つだけがアクティブなイベントのグループ。</string>
 
-    <string name="tutorial_slideshow_events_state_basics_step_3_text"><b>シナリオ内のすべてのイベントが無効になった</b>とき、シナリオは自動的に停止します。やることが何もなくなるため、Klick\'rが自動的に停止します。\n\nこれはシナリオを終了するシンプルな方法です：最後のイベントが役割を果たした後に他のすべてを無効にすれば、すべてが自動的に停止します。</string>
+    <string name="tutorial_slideshow_events_state_basics_step_3_text"><b>シナリオ内のすべてのイベントが無効になった</b>とき、シナリオは自動的に停止します。やることが何もなくなるため、Smart Klickerが自動的に停止します。\n\nこれはシナリオを終了するシンプルな方法です：最後のイベントが役割を果たした後に他のすべてを無効にすれば、すべてが自動的に停止します。</string>
 
 
     <!-- Actions List slideshow -->
@@ -164,7 +164,7 @@
     <string name="tutorial_slideshow_actions_list_desc">アクションリストの実行方法を学ぶ</string>
     <string name="tutorial_slideshow_actions_list_step_1_text">アクションは順番に、一つずつ実行されます。画面上のどこでも左/右にスワイプすると、次/前のアクションを表示できます。\n\n&lt;&lt; と &gt;&gt;
         ボタンを使うか、インデックスボックスを直接タップしてアクションの順序を変更できます。</string>
-    <string name="tutorial_slideshow_actions_list_step_2_text">アクションリストは短く保つようにしましょう。通常のオートクリッカーはイベントごとに一か所をタップします——それが従うべきモデルです。一つのイベントに多くのアクションを追加していると感じたら、それは作業を複数のイベントに分割すべきサインです。各イベントが実際に画面に表示されているものに反応するようにしましょう。これが Klick\'r の「見て動く」哲学です：まず検出、それからアクション。</string>
+    <string name="tutorial_slideshow_actions_list_step_2_text">アクションリストは短く保つようにしましょう。通常のオートクリッカーはイベントごとに一か所をタップします——それが従うべきモデルです。一つのイベントに多くのアクションを追加していると感じたら、それは作業を複数のイベントに分割すべきサインです。各イベントが実際に画面に表示されているものに反応するようにしましょう。これが Smart Klicker の「見て動く」哲学です：まず検出、それからアクション。</string>
 
     <!-- Write Text Action slideshow -->
     <string name="tutorial_slideshow_write_text_action_title">テキスト入力アクション</string>
@@ -190,7 +190,7 @@
     <string name="tutorial_slideshow_notification_action_desc">シナリオ中に通知を表示する方法を学ぶ</string>
     <string name="tutorial_slideshow_notification_action_step_1_text">通知アクションは、お好みのタイトルとメッセージで
         Android 通知を表示します。\n\n「カウンターを追加」ボタンを使うか、プレースホルダー <b>{カウンター名}</b> を直接入力することで、通知テキストにカウンターの現在値を挿入できます。実行時にはカウンターの値に置き換えられます——例えば、「りんごが{りんご}個あります」は「りんごが18個あります」になります。</string>
-    <string name="tutorial_slideshow_notification_action_step_2_text">通知の重要度レベルは、通知がどれほど目立つ形で表示されるかを制御します。高い重要度レベルではヘッドアップバナーが表示されたり音が鳴ったりしますが、低いものは通知トレイに静かに届きます。\n\n正確な動作はデバイスによって異なり、Klick\'r の Android 通知設定でさらにカスタマイズできます。</string>
+    <string name="tutorial_slideshow_notification_action_step_2_text">通知の重要度レベルは、通知がどれほど目立つ形で表示されるかを制御します。高い重要度レベルではヘッドアップバナーが表示されたり音が鳴ったりしますが、低いものは通知トレイに静かに届きます。\n\n正確な動作はデバイスによって異なり、Smart Klicker の Android 通知設定でさらにカスタマイズできます。</string>
 
     <!-- Toggle Event Action slideshow -->
     <string name="tutorial_slideshow_toggle_event_action_title">イベント状態変更アクション</string>
@@ -209,16 +209,16 @@
         Intent アクションを使うと、シナリオから直接このシステムを活用できます。\n\n使いやすくするための定義済みテンプレートが用意されています。最も一般的なのは「アプリを起動」で、ランチャーからアイコンをタップしたときと全く同じように、デバイス上の別のアプリを起動します。</string>
     <string name="tutorial_slideshow_intent_action_step_2_text">「詳細設定」タブでは、生の Intent を手動で定義し、アクション、カテゴリ、データ、extras を完全に制御できます。これは一般ユーザーには推奨されません——Intent の仕組みをすでに知っている Android 開発者向けです。\n\n将来のアップデートでは、詳細設定に頼らずに一般的なユースケースを簡単に設定できるよう、すぐに使えるテンプレートが追加される予定です。</string>
 
-    <string name="tutorial_slideshow_intent_action_step_3_text">Klick\'r はサードパーティの自動化アプリと連携することもできます。現在 Tasker と MacroDroid に対応しています。シナリオから Tasker のタスクを実行したり、MacroDroid のマクロにイベントを送信したりでき、それらから送り返されたイベントに反応することもできます。\n\nこれらのアプリは、端末にインストールされている場合にのみ、Intent アクションのダイアログの「サードパーティアプリ」に表示されます。</string>
+    <string name="tutorial_slideshow_intent_action_step_3_text">Smart Klicker はサードパーティの自動化アプリと連携することもできます。現在 Tasker と MacroDroid に対応しています。シナリオから Tasker のタスクを実行したり、MacroDroid のマクロにイベントを送信したりでき、それらから送り返されたイベントに反応することもできます。\n\nこれらのアプリは、端末にインストールされている場合にのみ、Intent アクションのダイアログの「サードパーティアプリ」に表示されます。</string>
 
 
     <!-- Event priority slideshow -->
     <string name="tutorial_slideshow_events_priority_title">イベントの優先順位</string>
     <string name="tutorial_slideshow_events_priority_desc">リスト内のイベントの順序が実行されるイベントに与える影響を学びます</string>
     <string name="tutorial_slideshow_events_priority_step_1_text">画面からキャプチャされた各フレームは、イベントを<b>上から下に1つずつ</b>確認することで処理されます。\n\nイベントリスト内のイベントの位置が、そのイベントが実行される機会を得るタイミングを決定します。デフォルトでは、イベントの条件が満たされてアクションが実行されると、<b>そのフレームは処理済みとみなされます</b>。そのフレームの処理は停止し、次のフレームはリストの最初のイベントから再開します。\n\nつまり、デフォルトでは1フレームにつき1つのイベントしか実行できません。</string>
-    <string name="tutorial_slideshow_events_priority_step_2_text">イベントは<b>イベントグループ</b>にまとめられています。グループは一緒に動くイベントをまとめたもので、たとえばアプリの同じ画面を扱うイベントをすべてまとめることができます。\n\nフレームごとに、Klick\'r は<b>リストの順番どおりに</b>グループを処理します。最初のグループのイベントを上から下へ確認し、次のグループへ進み、これを繰り返します。初期設定では、イベントが実行されると、次のフレームは最初のグループの最初のイベントからやり直します。\n\nグループも<b>イベントと同じように並べ替え</b>できます。グループの横にあるハンドルをドラッグして上下に移動します。リストの上にあるグループほど、他のグループより先に実行される機会があります。</string>
+    <string name="tutorial_slideshow_events_priority_step_2_text">イベントは<b>イベントグループ</b>にまとめられています。グループは一緒に動くイベントをまとめたもので、たとえばアプリの同じ画面を扱うイベントをすべてまとめることができます。\n\nフレームごとに、Smart Klicker は<b>リストの順番どおりに</b>グループを処理します。最初のグループのイベントを上から下へ確認し、次のグループへ進み、これを繰り返します。初期設定では、イベントが実行されると、次のフレームは最初のグループの最初のイベントからやり直します。\n\nグループも<b>イベントと同じように並べ替え</b>できます。グループの横にあるハンドルをドラッグして上下に移動します。リストの上にあるグループほど、他のグループより先に実行される機会があります。</string>
 
-    <string name="tutorial_slideshow_events_priority_step_3_text">イベント実行後に何をするかは、イベント設定の<b>実行後</b>フィールドで変更できます。イベントが実行された後に Klick\'r がどうするかを決めます：\n\n• <b>フレームを中断</b>：このフレームの処理はここで終わります。次のフレームはリストの先頭からやり直します。これが初期設定です。\n\n• <b>グループを中断</b>：同じグループの残りのイベントをスキップし、次のグループへ進みます。\n\n• <b>続行</b>：リストの次のイベントへ進みます。同じフレームで複数のイベントを実行できます。\n\n<b>例：</b>リストにイベントAの次にイベントBがあるとします。イベントAが毎フレーム見つかり、<b>フレームを中断</b>に設定されている場合、イベントAが毎回実行され、イベントBには一度も出番が回ってきません。イベントAを<b>続行</b>に設定すると、両方のイベントが毎フレーム確認されます。\n\nこれらの概念を練習するためのインタラクティブなチュートリアルも利用できます。</string>
+    <string name="tutorial_slideshow_events_priority_step_3_text">イベント実行後に何をするかは、イベント設定の<b>実行後</b>フィールドで変更できます。イベントが実行された後に Smart Klicker がどうするかを決めます：\n\n• <b>フレームを中断</b>：このフレームの処理はここで終わります。次のフレームはリストの先頭からやり直します。これが初期設定です。\n\n• <b>グループを中断</b>：同じグループの残りのイベントをスキップし、次のグループへ進みます。\n\n• <b>続行</b>：リストの次のイベントへ進みます。同じフレームで複数のイベントを実行できます。\n\n<b>例：</b>リストにイベントAの次にイベントBがあるとします。イベントAが毎フレーム見つかり、<b>フレームを中断</b>に設定されている場合、イベントAが毎回実行され、イベントBには一度も出番が回ってきません。イベントAを<b>続行</b>に設定すると、両方のイベントが毎フレーム確認されます。\n\nこれらの概念を練習するためのインタラクティブなチュートリアルも利用できます。</string>
 
 
     <!-- Events reloading slideshow -->

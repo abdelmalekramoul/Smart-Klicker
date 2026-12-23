@@ -16,12 +16,12 @@
  */
 
 
-#ifndef KLICK_R_SCREEN_IMAGE_HPP
-#define KLICK_R_SCREEN_IMAGE_HPP
+#ifndef SMART_KLICKER_SCREEN_IMAGE_HPP
+#define SMART_KLICKER_SCREEN_IMAGE_HPP
 
 #include "detection_image.hpp"
 
-namespace smartautoclicker {
+namespace smartklicker {
 
     class ScreenImage : public DetectionImage {
 
@@ -37,4 +37,4 @@ namespace smartautoclicker {
     };
 }
 
-#endif //KLICK_R_SCREEN_IMAGE_HPP
+#endif //SMART_KLICKER_SCREEN_IMAGE_HPP

@@ -16,10 +16,10 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <resources>
-    <string name="qs_tile_slot_1_label" translatable="false">Klick\'r 1</string>
-    <string name="qs_tile_slot_2_label" translatable="false">Klick\'r 2</string>
-    <string name="qs_tile_slot_3_label" translatable="false">Klick\'r 3</string>
-    <string name="qs_tile_slot_4_label" translatable="false">Klick\'r 4</string>
+    <string name="qs_tile_slot_1_label" translatable="false">Smart Klicker 1</string>
+    <string name="qs_tile_slot_2_label" translatable="false">Smart Klicker 2</string>
+    <string name="qs_tile_slot_3_label" translatable="false">Smart Klicker 3</string>
+    <string name="qs_tile_slot_4_label" translatable="false">Smart Klicker 4</string>
 
     <string name="dialog_title_scenario_tile">Quick Settings tile</string>
     <string name="message_scenario_tile">Start %1$s from a tile of the Quick Settings panel.</string>

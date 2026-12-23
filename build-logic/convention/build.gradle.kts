@@ -22,7 +22,7 @@ plugins {
     `kotlin-dsl`
 }
 
-group = "com.buzbuz.gradle.buildlogic.convention"
+group = "com.smartklicker.gradle.buildlogic.convention"
 
 // Configure the build-logic plugins to target JDK 17
 // This matches the JDK used to build the project, and is not related to what is running on device.
@@ -53,58 +53,58 @@ tasks {
 gradlePlugin {
     plugins {
         register("buildParameters") {
-            id = "com.buzbuz.gradle.build.parameters"
-            implementationClass = "com.buzbuz.gradle.convention.plugins.BuildParametersPlugin"
+            id = "com.smartklicker.gradle.build.parameters"
+            implementationClass = "com.smartklicker.gradle.convention.plugins.BuildParametersPlugin"
         }
 
         register("androidApplication") {
-            id = "com.buzbuz.gradle.android.application"
-            implementationClass = "com.buzbuz.gradle.convention.plugins.AndroidApplicationConventionPlugin"
+            id = "com.smartklicker.gradle.android.application"
+            implementationClass = "com.smartklicker.gradle.convention.plugins.AndroidApplicationConventionPlugin"
         }
 
         register("androidLibrary") {
-            id = "com.buzbuz.gradle.android.library"
-            implementationClass = "com.buzbuz.gradle.convention.plugins.AndroidLibraryConventionPlugin"
+            id = "com.smartklicker.gradle.android.library"
+            implementationClass = "com.smartklicker.gradle.convention.plugins.AndroidLibraryConventionPlugin"
         }
 
         register("androidRoom") {
-            id = "com.buzbuz.gradle.android.room"
-            implementationClass = "com.buzbuz.gradle.convention.plugins.AndroidRoomConventionPlugin"
+            id = "com.smartklicker.gradle.android.room"
+            implementationClass = "com.smartklicker.gradle.convention.plugins.AndroidRoomConventionPlugin"
         }
 
         register("androidUnitTest") {
-            id = "com.buzbuz.gradle.android.unittest"
-            implementationClass = "com.buzbuz.gradle.convention.plugins.AndroidUnitTestConventionPlugin"
+            id = "com.smartklicker.gradle.android.unittest"
+            implementationClass = "com.smartklicker.gradle.convention.plugins.AndroidUnitTestConventionPlugin"
         }
 
         register("androidLocalTest") {
-            id = "com.buzbuz.gradle.android.localtest"
-            implementationClass = "com.buzbuz.gradle.convention.plugins.AndroidLocalTestConventionPlugin"
+            id = "com.smartklicker.gradle.android.localtest"
+            implementationClass = "com.smartklicker.gradle.convention.plugins.AndroidLocalTestConventionPlugin"
         }
 
         register("androidSigning") {
-            id = "com.buzbuz.gradle.android.signing"
-            implementationClass = "com.buzbuz.gradle.convention.plugins.AndroidSigningConvention"
+            id = "com.smartklicker.gradle.android.signing"
+            implementationClass = "com.smartklicker.gradle.convention.plugins.AndroidSigningConvention"
         }
 
         register("protobuf") {
-            id = "com.buzbuz.gradle.protobuf"
-            implementationClass = "com.buzbuz.gradle.convention.plugins.ProtobufConventionPlugin"
+            id = "com.smartklicker.gradle.protobuf"
+            implementationClass = "com.smartklicker.gradle.convention.plugins.ProtobufConventionPlugin"
         }
 
         register("androidHilt") {
-            id = "com.buzbuz.gradle.android.hilt"
-            implementationClass = "com.buzbuz.gradle.convention.plugins.HiltConventionPlugin"
+            id = "com.smartklicker.gradle.android.hilt"
+            implementationClass = "com.smartklicker.gradle.convention.plugins.HiltConventionPlugin"
         }
 
         register("androidCompose") {
-            id = "com.buzbuz.gradle.android.compose"
-            implementationClass = "com.buzbuz.gradle.convention.plugins.ComposeConventionPlugin"
+            id = "com.smartklicker.gradle.android.compose"
+            implementationClass = "com.smartklicker.gradle.convention.plugins.ComposeConventionPlugin"
         }
 
         register("kotlinSerialization") {
-            id = "com.buzbuz.gradle.android.kotlin.serialization"
-            implementationClass = "com.buzbuz.gradle.convention.plugins.KotlinSerializationConventionPlugin"
+            id = "com.smartklicker.gradle.android.kotlin.serialization"
+            implementationClass = "com.smartklicker.gradle.convention.plugins.KotlinSerializationConventionPlugin"
         }
     }
 }

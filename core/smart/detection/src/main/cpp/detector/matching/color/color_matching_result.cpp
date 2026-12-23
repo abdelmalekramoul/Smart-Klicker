@@ -19,7 +19,7 @@
 #include <opencv2/imgproc/imgproc.hpp>
 #include "color_matching_result.hpp"
 
-using namespace smartautoclicker;
+using namespace smartklicker;
 
 
 void ColorMatchingResult::updateResults(

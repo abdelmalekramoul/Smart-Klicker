@@ -14,8 +14,8 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-#ifndef KLICK_R_TEXT_DETECTOR_HPP
-#define KLICK_R_TEXT_DETECTOR_HPP
+#ifndef SMART_KLICKER_TEXT_DETECTOR_HPP
+#define SMART_KLICKER_TEXT_DETECTOR_HPP
 
 #include <opencv2/core/types.hpp>
 #include <utility>
@@ -25,7 +25,7 @@
 #include "../../../images/screen_image.hpp"
 
 
-namespace smartautoclicker {
+namespace smartklicker {
 
     /**
      * Handles the detection of text areas within an image.
@@ -160,4 +160,4 @@ namespace smartautoclicker {
 }
 
 
-#endif //KLICK_R_TEXT_DETECTOR_HPP
+#endif //SMART_KLICKER_TEXT_DETECTOR_HPP

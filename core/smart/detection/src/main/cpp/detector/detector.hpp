@@ -15,8 +15,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef KLICK_R_DETECTOR_HPP
-#define KLICK_R_DETECTOR_HPP
+#ifndef SMART_KLICKER_DETECTOR_HPP
+#define SMART_KLICKER_DETECTOR_HPP
 
 #include <opencv2/imgproc/imgproc.hpp>
 #include <map>
@@ -30,7 +30,7 @@
 #include "images/condition_image.hpp"
 #include "images/screen_image.hpp"
 
-namespace smartautoclicker {
+namespace smartklicker {
 
     class Detector {
 
@@ -71,4 +71,4 @@ namespace smartautoclicker {
     };
 }
 
-#endif //KLICK_R_DETECTOR_HPP
+#endif //SMART_KLICKER_DETECTOR_HPP

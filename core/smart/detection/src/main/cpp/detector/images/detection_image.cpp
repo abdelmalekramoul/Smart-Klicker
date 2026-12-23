@@ -18,7 +18,7 @@
 #include <opencv2/imgproc/imgproc.hpp>
 #include "detection_image.hpp"
 
-using namespace smartautoclicker;
+using namespace smartklicker;
 
 
 const cv::Mat& DetectionImage::getColorMat() const {

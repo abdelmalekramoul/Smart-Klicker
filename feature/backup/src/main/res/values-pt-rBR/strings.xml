@@ -22,7 +22,7 @@
     <string name="backup_home_export_desc">Escolha os cenários a salvar e depois onde o arquivo será salvo.</string>
     <string name="backup_home_export_button">Escolher cenários</string>
     <string name="backup_home_import_title">Importar cenários</string>
-    <string name="backup_home_import_desc">Abra um backup do Klick\'r, revise o conteúdo e adicione-o à sua lista.</string>
+    <string name="backup_home_import_desc">Abra um backup do Smart Klicker, revise o conteúdo e adicione-o à sua lista.</string>
     <string name="backup_home_import_button">Selecionar um arquivo de backup</string>
     <string name="backup_home_size_note">As imagens das condições são incluídas, então cenários inteligentes podem gerar backups grandes.</string>
     <string name="backup_export_select_all">Selecionar tudo</string>
@@ -39,7 +39,7 @@
     <string name="backup_export_step_images">Compactando imagens das condições · %1$s de %2$s</string>
     <string name="backup_export_done_scenarios">%1$s de %2$s cenários gravados</string>
     <string name="backup_export_done_images">%1$s de %2$s imagens das condições compactadas</string>
-    <string name="backup_keep_open_export">Mantenha o Klick\'r aberto até o fim da exportação.</string>
+    <string name="backup_keep_open_export">Mantenha o Smart Klicker aberto até o fim da exportação.</string>
     <string name="backup_export_success">Backup salvo</string>
     <string name="backup_share">Compartilhar</string>
     <string name="backup_done">Concluído</string>
@@ -54,7 +54,7 @@
     <string name="backup_import_reading_desc">Progresso da leitura</string>
     <string name="backup_import_select_all">Selecionar tudo</string>
     <string name="backup_import_deselect_all">Desmarcar tudo</string>
-    <string name="backup_import_newer_version">Criado com uma versão mais recente do Klick\'r</string>
+    <string name="backup_import_newer_version">Criado com uma versão mais recente do Smart Klicker</string>
     <string name="backup_import_damaged">Este cenário não pode ser lido</string>
     <string name="backup_import_unnamed">Cenário sem nome</string>
     <string name="backup_screen_size_mismatch">Tamanho de tela diferente</string>
@@ -77,17 +77,17 @@
     <string name="backup_import_status_importing">Importando…</string>
     <string name="backup_import_status_imported">Importado</string>
     <string name="backup_import_status_failed">Não importado</string>
-    <string name="backup_keep_open_import">Mantenha o Klick\'r aberto até o fim da importação.</string>
+    <string name="backup_keep_open_import">Mantenha o Smart Klicker aberto até o fim da importação.</string>
     <string name="backup_import_success">Importação concluída</string>
     <string name="backup_screen_size_warning">Alguns cenários foram criados em um dispositivo com um tamanho de tela diferente. Verifique a posição das condições e ações antes de usá-los.</string>
     <string name="backup_import_read_error_title">Não é possível abrir este backup</string>
     <string name="backup_import_error_title">Falha na importação</string>
     <string name="backup_export_error_title">Falha na exportação</string>
     <string name="backup_error_unreadable">O arquivo não pode ser lido.</string>
-    <string name="backup_error_not_a_backup">Este arquivo não é um backup do Klick\'r.</string>
+    <string name="backup_error_not_a_backup">Este arquivo não é um backup do Smart Klicker.</string>
     <string name="backup_error_write_failed">O arquivo não pode ser gravado.</string>
     <string name="backup_error_no_space">Não há espaço suficiente para gravar o arquivo.</string>
-    <string name="backup_error_permission_lost">O Klick\'r não pode mais acessar o arquivo.</string>
+    <string name="backup_error_permission_lost">O Smart Klicker não pode mais acessar o arquivo.</string>
     <plurals name="backup_export_selected_count">
         <item quantity="one">%1$s selecionado</item>
         <item quantity="many">%1$s selecionados</item>

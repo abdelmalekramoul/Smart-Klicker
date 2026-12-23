@@ -15,8 +15,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef KLICK_R_TEMPLATE_MATCHER_HPP
-#define KLICK_R_TEMPLATE_MATCHER_HPP
+#ifndef SMART_KLICKER_TEMPLATE_MATCHER_HPP
+#define SMART_KLICKER_TEMPLATE_MATCHER_HPP
 
 #include <opencv2/core/types.hpp>
 
@@ -24,7 +24,7 @@
 #include "../../images/screen_image.hpp"
 #include "template_matching_result.hpp"
 
-namespace smartautoclicker {
+namespace smartklicker {
 
     class TemplateMatcher {
 
@@ -58,4 +58,4 @@ namespace smartautoclicker {
     };
 }
 
-#endif //KLICK_R_TEMPLATE_MATCHER_HPP
+#endif //SMART_KLICKER_TEMPLATE_MATCHER_HPP

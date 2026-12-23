@@ -1,0 +1,56 @@
+/*
+ * Copyright (C) 2026 Kevin Buzeau
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+package com.smartklicker.app.feature.qstile.navigation
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.compose.dialog
+
+import com.smartklicker.app.core.common.designsystem.components.dialogs.SheetDialogContainer
+import com.smartklicker.app.core.common.designsystem.components.dialogs.SheetDialogProperties
+import com.smartklicker.app.core.common.navigation.ScenarioTileRoute
+import com.smartklicker.app.core.common.navigation.ScreenEntries
+import com.smartklicker.app.feature.qstile.ui.binding.ScenarioTileScreen
+import com.smartklicker.app.feature.qstile.ui.binding.ScenarioTileViewModel
+
+import kotlinx.coroutines.flow.map
+
+import javax.inject.Inject
+
+/** The sheet binding a scenario to a Quick Settings tile slot, entered with [ScenarioTileRoute]. */
+internal class ScenarioTileScreenEntries @Inject constructor() : ScreenEntries {
+
+    override fun NavGraphBuilder.register(navController: NavController) {
+        dialog<ScenarioTileRoute>(dialogProperties = SheetDialogProperties) {
+            val viewModel: ScenarioTileViewModel = hiltViewModel()
+            val isLoaded by remember { viewModel.uiState.map { it != null } }.collectAsStateWithLifecycle(false)
+
+            // The sheet slides in from its height when composed: it must wait for its content to be loaded
+            if (!isLoaded) return@dialog
+            SheetDialogContainer {
+                ScenarioTileScreen(
+                    onDismiss = { navController.popBackStack<ScenarioTileRoute>(inclusive = true) },
+                    viewModel = viewModel,
+                )
+            }
+        }
+    }
+}

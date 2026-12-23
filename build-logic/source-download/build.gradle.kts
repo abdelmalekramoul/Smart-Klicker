@@ -21,7 +21,7 @@ plugins {
     `kotlin-dsl`
 }
 
-group = "com.buzbuz.gradle.buildlogic.convention"
+group = "com.smartklicker.gradle.buildlogic.convention"
 
 // Configure the build-logic plugins to target JDK 17
 // This matches the JDK used to build the project, and is not related to what is running on device.
@@ -49,8 +49,8 @@ tasks {
 gradlePlugin {
     plugins {
         register("sourceDownload") {
-            id = "com.buzbuz.gradle.build.sourcedl"
-            implementationClass = "com.buzbuz.gradle.sourcedl.SourceDownloadPlugin"
+            id = "com.smartklicker.gradle.build.sourcedl"
+            implementationClass = "com.smartklicker.gradle.sourcedl.SourceDownloadPlugin"
         }
     }
 }

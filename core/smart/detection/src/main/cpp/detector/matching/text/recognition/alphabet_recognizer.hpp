@@ -15,14 +15,14 @@
  * along with this program.  See <http://www.gnu.org/licenses/>.
  */
 
-#ifndef KLICK_R_ALPHABET_RECOGNIZER_HPP
-#define KLICK_R_ALPHABET_RECOGNIZER_HPP
+#ifndef SMART_KLICKER_ALPHABET_RECOGNIZER_HPP
+#define SMART_KLICKER_ALPHABET_RECOGNIZER_HPP
 
 #include <memory>
 #include <net.h>
 #include <string>
 
-namespace smartautoclicker {
+namespace smartklicker {
 
     class AlphabetRecognizer {
     public:
@@ -52,4 +52,4 @@ namespace smartautoclicker {
 }
 
 
-#endif //KLICK_R_ALPHABET_RECOGNIZER_HPP
+#endif //SMART_KLICKER_ALPHABET_RECOGNIZER_HPP

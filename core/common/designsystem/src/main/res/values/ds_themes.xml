@@ -17,7 +17,7 @@
 -->
 <resources>
 
-    <!-- Activity window theme, drawn before KlickrTheme takes over. It also resolves the theme attributes of the
+    <!-- Activity window theme, drawn before SmartKlickerTheme takes over. It also resolves the theme attributes of the
          vector drawables. -->
     <style name="DsAppTheme" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/ds_primary</item>

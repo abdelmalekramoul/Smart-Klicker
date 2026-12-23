@@ -18,10 +18,10 @@
 */
 
 plugins {
-    alias(libs.plugins.buzbuz.androidLibrary)
-    alias(libs.plugins.buzbuz.androidLocalTest)
-    alias(libs.plugins.buzbuz.buildParameters)
-    alias(libs.plugins.buzbuz.sourceDownload)
+    alias(libs.plugins.smartklicker.androidLibrary)
+    alias(libs.plugins.smartklicker.androidLocalTest)
+    alias(libs.plugins.smartklicker.buildParameters)
+    alias(libs.plugins.smartklicker.sourceDownload)
 }
 
 sourceDownload {
@@ -47,7 +47,7 @@ sourceDownload {
 }
 
 android {
-    namespace = "com.buzbuz.smartautoclicker.core.detection"
+    namespace = "com.smartklicker.app.core.detection"
 
     androidResources {
         noCompress += listOf("bin", "param")

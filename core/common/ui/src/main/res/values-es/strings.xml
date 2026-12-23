@@ -44,9 +44,9 @@
       - Messages.
       - Views handles any length here, so no limitations.
       -->
-    <string name="message_tutorial_volume_down_stop">Si tu escenario hace clic demasiado rápido, puede impedirte usar el menú de Klick\'r para detenerlo.\n\nEn ese caso, puedes pulsar el botón físico \"Bajar volumen\" de tu dispositivo para detener el escenario en ejecución.</string>
+    <string name="message_tutorial_volume_down_stop">Si tu escenario hace clic demasiado rápido, puede impedirte usar el menú de Smart Klicker para detenerlo.\n\nEn ese caso, puedes pulsar el botón físico \"Bajar volumen\" de tu dispositivo para detener el escenario en ejecución.</string>
     <string name="message_dont_show_again">No mostrar este mensaje nuevamente</string>
-    <string name="message_error_screen_capture_permission_dialog_not_found">Tu dispositivo no ofrece el diálogo estándar de Android para permitir la captura de pantalla. Klick\'r no podrá funcionar en él.</string>
+    <string name="message_error_screen_capture_permission_dialog_not_found">Tu dispositivo no ofrece el diálogo estándar de Android para permitir la captura de pantalla. Smart Klicker no podrá funcionar en él.</string>
 
     <string name="button_understood">Entendido</string>
 
@@ -109,7 +109,7 @@
     <string name="content_desc_drag_and_drop">Arrastra y suelta para reordenar los elementos.</string>
     <string name="content_desc_move_menu">Mover el menú flotante</string>
     <string name="content_desc_play_pause_scenario">Reproducir o pausar el escenario</string>
-    <string name="content_desc_stop_clicker">Detener Klick\'r</string>
+    <string name="content_desc_stop_clicker">Detener Smart Klicker</string>
     <string name="content_desc_confirm">Confirmar</string>
     <string name="content_desc_go_back">Volver al diálogo</string>
     <string name="content_desc_toggle_overlay_visibility">Mostrar u ocultar la superposición</string>

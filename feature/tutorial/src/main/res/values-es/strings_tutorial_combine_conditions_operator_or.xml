@@ -29,7 +29,7 @@
         posible. \n\nInicia el juego y comprueba cómo te va.</string>
 
     <string name="message_tutorial_combine_conditions_operator_or_step_2">Demasiado rápido para manejarlo manualmente,
-        así que usemos Klick\'r. \n\nAbre el menú de configuración del escenario, crea un nuevo Evento de Pantalla y
+        así que usemos Smart Klicker. \n\nAbre el menú de configuración del escenario, crea un nuevo Evento de Pantalla y
         empieza a añadir condiciones para los objetivos del juego.</string>
 
     <string name="message_tutorial_combine_conditions_operator_or_step_3">Necesitamos una condición por objetivo.
@@ -66,7 +66,7 @@
 
     <string name="message_tutorial_combine_conditions_operator_or_step_11">Queremos hacer clic en el objetivo que activó
         el evento. Selecciona el tipo de posición «En condición» y luego elige «Primera detectada». Con OR, las
-        condiciones situadas después de la que coincide no se comprueban, así que Klick\'r hará clic en la ubicación del
+        condiciones situadas después de la que coincide no se comprueban, así que Smart Klicker hará clic en la ubicación del
         objetivo que coincidió. \n\nCuando hayas terminado, guarda el clic, luego tu evento y escenario, y vuelve al
         juego.</string>
 
@@ -74,7 +74,7 @@
         ganar! \n\nSi no funciona, comprueba que tus condiciones estén capturadas correctamente y que la duración del
         clic esté ajustada a 1 ms.</string>
 
-    <string name="message_tutorial_combine_conditions_operator_or_step_13">¡Enhorabuena! Has aprendido a usar el operador OR y por qué importa la prioridad de las condiciones. Al colocar la condición roja primero, Klick\'r
+    <string name="message_tutorial_combine_conditions_operator_or_step_13">¡Enhorabuena! Has aprendido a usar el operador OR y por qué importa la prioridad de las condiciones. Al colocar la condición roja primero, Smart Klicker
         siempre prioriza el objetivo de mayor valor cuando ambos son visibles al mismo tiempo.</string>
 
 </resources>

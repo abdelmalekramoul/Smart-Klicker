@@ -24,7 +24,7 @@
     <string name="backup_home_export_desc">Pick the scenarios to save, then choose where the file goes.</string>
     <string name="backup_home_export_button">Choose scenarios</string>
     <string name="backup_home_import_title">Import scenarios</string>
-    <string name="backup_home_import_desc">Open a Klick\'r backup, review its content, then add it to your list.</string>
+    <string name="backup_home_import_desc">Open a Smart Klicker backup, review its content, then add it to your list.</string>
     <string name="backup_home_import_button">Select a backup file</string>
     <string name="backup_home_size_note">Condition images are included, so smart scenarios can make large backups.</string>
 
@@ -60,7 +60,7 @@
     <string name="backup_export_done_images">%1$s of %2$s condition images packed</string>
     <!-- %1$s is a number of scenarios ("3 scenarios"), %2$s a file size ("14 MB") -->
     <string name="backup_export_summary" translatable="false">%1$s · %2$s</string>
-    <string name="backup_keep_open_export">Keep Klick\'r open until the export is finished.</string>
+    <string name="backup_keep_open_export">Keep Smart Klicker open until the export is finished.</string>
     <string name="backup_export_success">Backup saved</string>
     <string name="backup_share">Share</string>
     <string name="backup_done">Done</string>
@@ -84,7 +84,7 @@
     </plurals>
     <string name="backup_import_select_all">Select all</string>
     <string name="backup_import_deselect_all">Deselect all</string>
-    <string name="backup_import_newer_version">Made with a newer Klick\'r version</string>
+    <string name="backup_import_newer_version">Made with a newer Smart Klicker version</string>
     <string name="backup_import_damaged">This scenario can\'t be read</string>
     <string name="backup_import_unnamed">Unnamed scenario</string>
     <string name="backup_screen_size_mismatch">Different screen size</string>
@@ -120,7 +120,7 @@
     <string name="backup_import_status_importing">Importing…</string>
     <string name="backup_import_status_imported">Imported</string>
     <string name="backup_import_status_failed">Not imported</string>
-    <string name="backup_keep_open_import">Keep Klick\'r open until the import is finished.</string>
+    <string name="backup_keep_open_import">Keep Smart Klicker open until the import is finished.</string>
     <string name="backup_import_success">Import completed</string>
     <plurals name="backup_import_imported_count">
         <item quantity="one">%1$s scenario imported</item>
@@ -133,9 +133,9 @@
     <string name="backup_import_error_title">Import failed</string>
     <string name="backup_export_error_title">Export failed</string>
     <string name="backup_error_unreadable">The file can\'t be read.</string>
-    <string name="backup_error_not_a_backup">This file is not a Klick\'r backup.</string>
+    <string name="backup_error_not_a_backup">This file is not a Smart Klicker backup.</string>
     <string name="backup_error_write_failed">The file can\'t be written.</string>
     <string name="backup_error_no_space">There is not enough space to write the file.</string>
-    <string name="backup_error_permission_lost">Klick\'r can no longer access the file.</string>
+    <string name="backup_error_permission_lost">Smart Klicker can no longer access the file.</string>
 
 </resources>

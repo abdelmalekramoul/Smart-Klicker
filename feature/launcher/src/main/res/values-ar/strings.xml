@@ -154,7 +154,7 @@
     <string name="dialog_title_copy_scenario">نسخ السيناريو</string>
     <string name="dialog_title_rename_scenario">إعادة تسمية السيناريو</string>
     <string name="dialog_condition_migration_title">الترحيل</string>
-    <string name="message_condition_migration_desc">تغير تنسيق صور Klick\'r ويحتاج السيناريو الخاص بك إلى تحديث. قد يستغرق هذا بضع دقائق حسب عدد الشروط المراد ترحيلها.</string>
+    <string name="message_condition_migration_desc">تغير تنسيق صور Smart Klicker ويحتاج السيناريو الخاص بك إلى تحديث. قد يستغرق هذا بضع دقائق حسب عدد الشروط المراد ترحيلها.</string>
     <plurals name="message_condition_migration_count">
         <item quantity="zero">عدد شروط الصور المراد ترحيلها: %1$d.</item>
         <item quantity="one">عدد شروط الصور المراد ترحيلها: %1$d.</item>

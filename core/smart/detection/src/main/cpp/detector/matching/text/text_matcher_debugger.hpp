@@ -15,8 +15,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef KLICK_R_TEXT_MATCHER_DEBUGGER_HPP
-#define KLICK_R_TEXT_MATCHER_DEBUGGER_HPP
+#ifndef SMART_KLICKER_TEXT_MATCHER_DEBUGGER_HPP
+#define SMART_KLICKER_TEXT_MATCHER_DEBUGGER_HPP
 
 #include <opencv2/core.hpp>
 #include "detection/text_detector_result.hpp"
@@ -30,7 +30,7 @@
 inline void saveScoreMap(const cv::Mat& scoreMap) {}
 inline void saveBinaryMap(const cv::Mat& binary) {}
 inline void saveVisualDebug(const cv::Mat& roi, const std::vector<std::vector<cv::Point>>& contours, float scaleX, float scaleY) {}
-inline void saveCrops(const std::vector<smartautoclicker::TextDetectorResult>& results) {}
+inline void saveCrops(const std::vector<smartklicker::TextDetectorResult>& results) {}
 
 #else
 
@@ -68,7 +68,7 @@ inline void saveVisualDebug(
     cv::imwrite("/sdcard/Download/ocr_boxes.png", debugImage);
 }
 
-inline void saveCrops(const std::vector<smartautoclicker::TextDetectorResult>& results) {
+inline void saveCrops(const std::vector<smartklicker::TextDetectorResult>& results) {
     for (size_t i = 0; i < results.size(); i++) {
         std::string cropPath ="/sdcard/Download/crop_" +std::to_string(i) +".png";
         cv::imwrite(cropPath, results[i].crop);
@@ -76,4 +76,4 @@ inline void saveCrops(const std::vector<smartautoclicker::TextDetectorResult>& r
 }
 #endif // NDEBUG
 
-#endif //KLICK_R_TEXT_MATCHER_DEBUGGER_HPP
+#endif //SMART_KLICKER_TEXT_MATCHER_DEBUGGER_HPP

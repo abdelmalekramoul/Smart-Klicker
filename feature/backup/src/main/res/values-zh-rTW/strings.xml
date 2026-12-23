@@ -22,7 +22,7 @@
     <string name="backup_home_export_desc">選擇要儲存的情境，然後選擇檔案的儲存位置。</string>
     <string name="backup_home_export_button">選擇情境</string>
     <string name="backup_home_import_title">匯入情境</string>
-    <string name="backup_home_import_desc">開啟 Klick\'r 備份，檢查內容後再加入清單。</string>
+    <string name="backup_home_import_desc">開啟 Smart Klicker 備份，檢查內容後再加入清單。</string>
     <string name="backup_home_import_button">選擇備份檔案</string>
     <string name="backup_home_size_note">備份包含條件圖像，因此智慧情境的備份可能較大。</string>
     <string name="backup_export_select_all">全選</string>
@@ -39,7 +39,7 @@
     <string name="backup_export_step_images">正在封裝條件圖像 · %1$s / %2$s</string>
     <string name="backup_export_done_scenarios">已寫入 %1$s / %2$s 個情境</string>
     <string name="backup_export_done_images">已封裝 %1$s / %2$s 張條件圖像</string>
-    <string name="backup_keep_open_export">匯出完成前請保持 Klick\'r 開啟。</string>
+    <string name="backup_keep_open_export">匯出完成前請保持 Smart Klicker 開啟。</string>
     <string name="backup_export_success">備份已儲存</string>
     <string name="backup_share">分享</string>
     <string name="backup_done">完成</string>
@@ -54,7 +54,7 @@
     <string name="backup_import_reading_desc">讀取進度</string>
     <string name="backup_import_select_all">全選</string>
     <string name="backup_import_deselect_all">取消全選</string>
-    <string name="backup_import_newer_version">由較新版本的 Klick\'r 建立</string>
+    <string name="backup_import_newer_version">由較新版本的 Smart Klicker 建立</string>
     <string name="backup_import_damaged">無法讀取此情境</string>
     <string name="backup_import_unnamed">未命名情境</string>
     <string name="backup_screen_size_mismatch">螢幕尺寸不同</string>
@@ -77,17 +77,17 @@
     <string name="backup_import_status_importing">正在匯入…</string>
     <string name="backup_import_status_imported">已匯入</string>
     <string name="backup_import_status_failed">未匯入</string>
-    <string name="backup_keep_open_import">匯入完成前請保持 Klick\'r 開啟。</string>
+    <string name="backup_keep_open_import">匯入完成前請保持 Smart Klicker 開啟。</string>
     <string name="backup_import_success">匯入完成</string>
     <string name="backup_screen_size_warning">部分情境是在螢幕尺寸不同的裝置上建立的。使用前請檢查其條件與動作的位置。</string>
     <string name="backup_import_read_error_title">無法開啟此備份</string>
     <string name="backup_import_error_title">匯入失敗</string>
     <string name="backup_export_error_title">匯出失敗</string>
     <string name="backup_error_unreadable">無法讀取此檔案。</string>
-    <string name="backup_error_not_a_backup">此檔案不是 Klick\'r 備份。</string>
+    <string name="backup_error_not_a_backup">此檔案不是 Smart Klicker 備份。</string>
     <string name="backup_error_write_failed">無法寫入此檔案。</string>
     <string name="backup_error_no_space">空間不足，無法寫入檔案。</string>
-    <string name="backup_error_permission_lost">Klick\'r 已無法存取此檔案。</string>
+    <string name="backup_error_permission_lost">Smart Klicker 已無法存取此檔案。</string>
     <plurals name="backup_export_selected_count">
         <item quantity="other">已選取 %1$s 個</item>
     </plurals>

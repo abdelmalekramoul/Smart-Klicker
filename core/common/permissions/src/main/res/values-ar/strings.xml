@@ -31,11 +31,11 @@
       - Messages.
       - Views handles any length here, so no limitations.
       -->
-    <string name="message_permission_desc_overlay">إذن التراكب مطلوب لعرض واجهة Klick\'r فوق التطبيقات التي تريد أتمتتها، مما يسمح لك بإعداد السيناريو دون إغلاق التطبيق الآخر.</string>
-    <string name="message_permission_desc_accessibility">يسمح إذن خدمة إمكانية الوصول لـ Klick\'r بتنفيذ الإيماءات على شاشة جهازك. هذا الإذن مطلوب لتنفيذ النقرات والإيماءات التي ستنشئها في سيناريوهات الأتمتة الخاصة بك.\n\nلا يجمع Klick\'r أي بيانات.\n\nلمنح إذن خدمة إمكانية الوصول، انقر على الزر أدناه.</string>
+    <string name="message_permission_desc_overlay">إذن التراكب مطلوب لعرض واجهة Smart Klicker فوق التطبيقات التي تريد أتمتتها، مما يسمح لك بإعداد السيناريو دون إغلاق التطبيق الآخر.</string>
+    <string name="message_permission_desc_accessibility">يسمح إذن خدمة إمكانية الوصول لـ Smart Klicker بتنفيذ الإيماءات على شاشة جهازك. هذا الإذن مطلوب لتنفيذ النقرات والإيماءات التي ستنشئها في سيناريوهات الأتمتة الخاصة بك.\n\nلا يجمع Smart Klicker أي بيانات.\n\nلمنح إذن خدمة إمكانية الوصول، انقر على الزر أدناه.</string>
     <string name="message_permission_desc_notification">اختياري: يعرض إشعارًا أثناء عمل التطبيق للعودة بسهولة إلى شاشة اختيار السيناريو.</string>
-    <string name="message_permission_desc_tasker">يسمح إذن Tasker لـ Klick\'r بتشغيل مهام Tasker الخاصة بك. وهو مطلوب لتنفيذ الإجراءات التي تستهدف Tasker في سيناريوهاتك.</string>
-    <string name="message_permission_mandatory_denied">هذا الإذن إلزامي لـ Klick\'r.
+    <string name="message_permission_desc_tasker">يسمح إذن Tasker لـ Smart Klicker بتشغيل مهام Tasker الخاصة بك. وهو مطلوب لتنفيذ الإجراءات التي تستهدف Tasker في سيناريوهاتك.</string>
+    <string name="message_permission_mandatory_denied">هذا الإذن إلزامي لـ Smart Klicker.
         لن يتمكن من العمل بشكل صحيح بدونه.</string>
 
     <!--

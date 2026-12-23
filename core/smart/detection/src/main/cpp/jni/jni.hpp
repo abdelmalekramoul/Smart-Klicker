@@ -15,8 +15,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef KLICK_R_JNI_HPP
-#define KLICK_R_JNI_HPP
+#ifndef SMART_KLICKER_JNI_HPP
+#define SMART_KLICKER_JNI_HPP
 
 #include <android/bitmap.h>
 #include <jni.h>
@@ -26,7 +26,7 @@
 #include "../detector/detection_result.hpp"
 
 
-using namespace smartautoclicker;
+using namespace smartklicker;
 
 /**
  * This function is a helper providing the boiler plate code to return the native object from Java object.
@@ -42,4 +42,4 @@ jdoubleArray toJniResult(JNIEnv *env, DetectionResult* result);
 
 void throwRuntimeException(JNIEnv *env, const char *message);
 
-#endif //KLICK_R_JNI_HPP
+#endif //SMART_KLICKER_JNI_HPP

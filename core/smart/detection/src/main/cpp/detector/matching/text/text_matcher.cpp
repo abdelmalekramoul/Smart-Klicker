@@ -25,7 +25,7 @@
 #include "../../../logs/log.h"
 #include "../../../utils/roi.h"
 
-using namespace smartautoclicker;
+using namespace smartklicker;
 
 bool TextMatcher::init(const std::string& detectionModelPath, const std::map<std::string, std::string>& recognitionModels) {
     if (!recognitionModels.empty()) {

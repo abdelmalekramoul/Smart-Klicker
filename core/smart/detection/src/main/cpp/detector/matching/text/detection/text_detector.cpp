@@ -21,7 +21,7 @@
 #include "../text_matcher_debugger.hpp"
 #include "../../../../logs/log.h"
 
-using namespace smartautoclicker;
+using namespace smartklicker;
 
 bool TextDetector::init(const std::string& modelPath) {
 

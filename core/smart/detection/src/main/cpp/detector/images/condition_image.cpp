@@ -18,7 +18,7 @@
 #include <opencv2/imgproc/imgproc.hpp>
 #include "condition_image.hpp"
 
-using namespace smartautoclicker;
+using namespace smartklicker;
 
 void ConditionImage::processNewData(std::unique_ptr<cv::Mat> newData, int targetWidth, int targetHeight) {
     if (!newData || newData->empty()) return;

@@ -119,7 +119,7 @@
         del contatore sopra l\'Evento del bersaglio blu, poi salva lo scenario per applicare la configurazione.</string>
 
     <string name="message_tutorial_counters_basics_step_27">Tutto è pronto! Avvia lo scenario, poi lancia il gioco e
-        guarda Klick\'r gestire il conteggio per te.</string>
+        guarda Smart Klicker gestire il conteggio per te.</string>
 
     <string name="message_tutorial_counters_basics_step_28">Ben fatto! Hai imparato a usare i Contatori per tracciare
         valori attraverso più eventi. \n\nCombinati con l\'azione Modifica contatore e la condizione Valore del
