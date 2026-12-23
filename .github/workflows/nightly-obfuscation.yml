@@ -43,8 +43,8 @@ jobs:
 
       - name: Restore keystore
         run: |
-          echo "${{ secrets.RELEASE_KEYSTORE }}" > smartautoclicker.jks.asc
-          gpg -d --passphrase "${{ secrets.RELEASE_KEYSTORE_PASSPHRASE }}" --batch smartautoclicker.jks.asc > smartautoclicker/smartautoclicker.jks
+          echo "${{ secrets.RELEASE_KEYSTORE }}" > smartklicker.jks.asc
+          gpg -d --passphrase "${{ secrets.RELEASE_KEYSTORE_PASSPHRASE }}" --batch smartklicker.jks.asc > smartklicker/smartklicker.jks
 
       - name: Build with Gradle
         run: |
@@ -53,7 +53,7 @@ jobs:
             -PsigningStorePassword="${{ secrets.SIGNING_STORE_PASSWORD }}" \
             -PsigningKeyAlias="${{ secrets.SIGNING_KEY_ALIAS }}" \
             -PsigningKeyPassword="${{ secrets.SIGNING_KEY_PASSWORD }}" \
-            assembleFDroidRelease
+            assembleRelease
         env:
           JAVA_TOOL_OPTIONS: "-Djava.net.preferIPv4Stack=true"
 
@@ -61,7 +61,7 @@ jobs:
       - name: Upload release asset
         uses: softprops/action-gh-release@v2
         with:
-          files: smartautoclicker/build/outputs/apk/fDroid/release/*.apk
+          files: smartklicker/build/outputs/apk/release/*.apk
           tag_name: 'obfuscation-start'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

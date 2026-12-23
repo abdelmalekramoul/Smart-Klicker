@@ -1,0 +1,154 @@
+name: build and publish the release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ claude/project-thread-2bnr9a ]
+    paths-ignore:
+      - '**.md'
+      - 'documentation/**'
+      - 'fastlane/**'
+
+# Two releases can't be built at the same time, only the latest changes are published
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+
+  tests:
+    name: Tests
+    uses: ./.github/workflows/execute-tests.yml
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.apks.outputs.version }}
+      temporary_key: ${{ steps.keystore.outputs.temporary }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '21'
+
+      - name: Set up NDK
+        run: |
+          echo "ANDROID_NDK=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+
+      # Without the signing secrets, the APKs are signed with a key that only exists during this build. They can be
+      # installed, but can't update an application installed from another build.
+      - name: Prepare the signing key
+        id: keystore
+        env:
+          RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE }}
+          RELEASE_KEYSTORE_PASSPHRASE: ${{ secrets.RELEASE_KEYSTORE_PASSPHRASE }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          if [ -n "$RELEASE_KEYSTORE" ]; then
+            echo "$RELEASE_KEYSTORE" > "$RUNNER_TEMP/smartklicker.jks.asc"
+            gpg -d --batch --pinentry-mode loopback --passphrase "$RELEASE_KEYSTORE_PASSPHRASE" \
+              "$RUNNER_TEMP/smartklicker.jks.asc" > smartklicker/smartklicker.jks
+            temporary=false
+          else
+            echo "::warning::The signing secrets are not set, the APKs are signed with a temporary key."
+            SIGNING_STORE_PASSWORD="$(openssl rand -hex 24)"
+            SIGNING_KEY_PASSWORD="$SIGNING_STORE_PASSWORD"
+            SIGNING_KEY_ALIAS=temporary
+            echo "::add-mask::$SIGNING_STORE_PASSWORD"
+            keytool -genkeypair -keystore smartklicker/smartklicker.jks -storetype PKCS12 \
+              -alias "$SIGNING_KEY_ALIAS" -keyalg RSA -keysize 4096 -validity 10000 \
+              -storepass "$SIGNING_STORE_PASSWORD" -keypass "$SIGNING_KEY_PASSWORD" -dname "CN=Smart Klicker"
+            temporary=true
+          fi
+          {
+            echo "ORG_GRADLE_PROJECT_signingStorePassword=$SIGNING_STORE_PASSWORD"
+            echo "ORG_GRADLE_PROJECT_signingKeyAlias=$SIGNING_KEY_ALIAS"
+            echo "ORG_GRADLE_PROJECT_signingKeyPassword=$SIGNING_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+          echo "temporary=$temporary" >> "$GITHUB_OUTPUT"
+
+      # GitHub sometimes refuses those downloads with an HTTP 429 (too many requests)
+      - name: Download OpenCV and ncnn
+        run: |
+          for delay in 30 60 120 240 0; do
+            ./gradlew :core:smart:detection:downloadZipOpenCv :core:smart:detection:downloadZipNcnn && exit 0
+            sleep "$delay"
+          done
+          exit 1
+        env:
+          JAVA_TOOL_OPTIONS: "-Djava.net.preferIPv4Stack=true"
+
+      - name: Build the APKs
+        run: ./gradlew assembleRelease
+        env:
+          JAVA_TOOL_OPTIONS: "-Djava.net.preferIPv4Stack=true"
+
+      - name: Check and name the APKs
+        id: apks
+        run: |
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          mkdir dist
+          for apk in smartklicker/build/outputs/apk/release/*.apk; do
+            "$tools/apksigner" verify --print-certs "$apk"
+            "$tools/aapt2" dump badging "$apk" | grep -E "^(package|application-label|native-code)"
+            version="$("$tools/aapt2" dump badging "$apk" | sed -n "s/^package:.* versionName='\([^']*\)'.*/\1/p")"
+            abi="$(basename "$apk" -release.apk)"
+            cp "$apk" "dist/SmartKlicker-$version-${abi#smartklicker-}.apk"
+          done
+          ls -l dist
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: dist/*.apk
+          if-no-files-found: error
+
+  publish:
+    name: Publish
+    needs: [ tests, build ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: dist
+
+      - name: Write the release notes
+        env:
+          TEMPORARY_KEY: ${{ needs.build.outputs.temporary_key }}
+        run: |
+          {
+            echo "Download \`universal\` if you don't know which file to use, it works on every phone."
+            echo "\`arm64-v8a\` is smaller and works on most of the recent phones."
+            if [ "$TEMPORARY_KEY" = "true" ]; then
+              echo
+              echo "This version is signed with a temporary key: uninstall the previous version before installing it."
+              echo "Export your scenarios first, they are removed with the application."
+            fi
+          } > notes.md
+
+      - name: Publish the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.build.outputs.version }}-build.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: Smart Klicker ${{ needs.build.outputs.version }} (build ${{ github.run_number }})
+          body_path: notes.md
+          files: dist/*.apk
+          fail_on_unmatched_files: true
