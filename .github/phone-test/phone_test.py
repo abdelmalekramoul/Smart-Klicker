@@ -20,7 +20,7 @@ unlike the ones of the `adb shell input` command. Android writes the time and th
 the real values. The touch logger, a test application displayed below the overlays of Smart Klicker, writes what an
 application receives while recording and while playing.
 
-Usage: phone_test.py <smart_klicker.apk> <touch_logger.apk> <output folder>
+Usage: phone_test.py <smart_klicker.apk> <touch_logger.apk> <output folder>, with a single phone connected to adb.
 """
 import base64
 import io
