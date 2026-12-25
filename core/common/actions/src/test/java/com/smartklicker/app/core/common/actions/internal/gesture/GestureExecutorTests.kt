@@ -123,7 +123,7 @@ class GestureExecutorTests {
             executor.dispatchBuiltGesture(service, builtGesture(listOf(gesture()), held = heldPointer()))
         }
         runCurrent()
-        advanceTimeBy(200.milliseconds)
+        advanceTimeBy(600.milliseconds)
 
         assertFalse(result.await())
         assertNull("A timed out gesture tears down the held pointer", executor.getHeldPointer())
@@ -145,7 +145,7 @@ class GestureExecutorTests {
         verify(service).dispatchGesture(any(), callbackCaptor.capture(), any())
         val timedOutCallback = callbackCaptor.value
 
-        advanceTimeBy(200.milliseconds)
+        advanceTimeBy(600.milliseconds)
         assertFalse(timedOutResult.await())
 
         val nextResult = async { executor.dispatchBuiltGesture(service, builtGesture(listOf(gesture()))) }

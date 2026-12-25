@@ -71,9 +71,14 @@ internal class DumbScenarioRecorderViewModel @Inject constructor(
         DumbScenarioRecorderUiState(touchCount = actions.size, disturbedTouchCount = disturbedTouchCount)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, DumbScenarioRecorderUiState())
 
-    fun onFingerPressed(position: PointF, isFirst: Boolean) {
-        // Rounded as in the actions, this is where the finger will be injected
-        touchPerformer.onUserFingerPressed(Point(position.x.roundToInt(), position.y.roundToInt()), isFirst)
+    /** @param pressTimeMs when the finger was pressed, in the uptime base. */
+    fun onFingerPressed(position: PointF, isFirst: Boolean, pressTimeMs: Long) {
+        touchPerformer.onUserFingerPressed(
+            // Rounded as in the actions, this is where the finger will be injected
+            position = Point(position.x.roundToInt(), position.y.roundToInt()),
+            isFirst = isFirst,
+            pressTimeMs = pressTimeMs,
+        )
     }
 
     /**
@@ -94,11 +99,11 @@ internal class DumbScenarioRecorderViewModel @Inject constructor(
      */
     fun onTouchThroughOverlay(context: Context, isInjected: Boolean, pressTimeMs: Long) {
         if (isInjected) {
-            touchPerformer.onInjectedTouchThroughOverlay()
+            touchPerformer.onInjectedTouchThroughOverlay(pressTimeMs)
             return
         }
 
-        val position = touchPerformer.onUserTouchThroughOverlay() ?: return
+        val position = touchPerformer.onUserTouchThroughOverlay(pressTimeMs) ?: return
         addToRecording(
             context = context,
             touches = listOf(

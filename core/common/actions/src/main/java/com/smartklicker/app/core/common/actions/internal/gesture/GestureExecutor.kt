@@ -263,7 +263,8 @@ private fun List<GestureDescription>.timeoutDurationMs(): Long =
     (sumOf { gesture -> gesture.durationMs() } * GESTURE_CALLBACK_TIMEOUT_DURATION_RATIO_MS)
         .coerceIn(GESTURE_CALLBACK_TIMEOUT_MIN_MS, GESTURE_CALLBACK_TIMEOUT_MAX_MS)
 
-private const val GESTURE_CALLBACK_TIMEOUT_MIN_MS = 100L
+/** A slow phone can take a few hundred milliseconds to answer, even once the application has received the gesture. */
+private const val GESTURE_CALLBACK_TIMEOUT_MIN_MS = 500L
 private const val GESTURE_CALLBACK_TIMEOUT_MAX_MS = 65_000L
 private const val GESTURE_CALLBACK_TIMEOUT_DURATION_RATIO_MS = 2
 private const val UNBLOCK_GESTURE_DELAY_MS = 10000L

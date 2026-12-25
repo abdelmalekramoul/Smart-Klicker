@@ -68,7 +68,7 @@ import com.smartklicker.app.core.ui.model.RecordedTouch
  *
  * @param passThrough allows to let some touches reach the application below. They are not recorded.
  * @param message displayed at the top of the screen while [isMessageVisible] is true.
- * @param onFingerPressed called when the user puts a finger on the screen, with its screen position.
+ * @param onFingerPressed called when the user puts a finger on the screen, with its screen position and its time.
  * @param onTouchEnded called when the user has lifted all fingers, with what was recorded. Usually a single touch, and
  *                     nothing if it was cancelled by the system. Its positions are screen positions.
  * @param onTouchThroughOverlay called when [passThrough] has let a first finger reach the application below, with
@@ -81,7 +81,7 @@ fun TouchRecorderScreenOverlay(
     passThrough: ScreenOverlayPassThrough,
     message: String,
     isMessageVisible: Boolean,
-    onFingerPressed: (position: PointF, isFirst: Boolean) -> Unit,
+    onFingerPressed: (position: PointF, isFirst: Boolean, pressTimeMs: Long) -> Unit,
     onTouchEnded: (touches: List<RecordedTouch>) -> Unit,
     onTouchThroughOverlay: (isInjected: Boolean, pressTimeMs: Long) -> Unit,
     onInjectedTouchCaught: () -> Boolean,
@@ -107,7 +107,7 @@ fun TouchRecorderScreenOverlay(
             if (!isTouchIgnored) {
                 if (isFirstFingerPressed || event.actionMasked == MotionEvent.ACTION_POINTER_DOWN) {
                     val index = event.actionIndex
-                    onFingerPressed(PointF(event.getX(index), event.getY(index)), isFirstFingerPressed)
+                    onFingerPressed(PointF(event.getX(index), event.getY(index)), isFirstFingerPressed, event.eventTime)
                 }
                 fingerPaths.onTouchEvent(event)
                 recorder.processEvent(event)?.let(onTouchEnded)
@@ -121,7 +121,8 @@ fun TouchRecorderScreenOverlay(
                 .onSizeChanged { size ->
                     recorder.screenWidth = size.width
                     recorder.screenHeight = size.height
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    // Before Android 15, a complete swipe was never a back gesture for the system
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
                         val systemGestureInsets = context.getSystemGestureInsets()
                         recorder.backGestureLeftEdge = systemGestureInsets.left
                         recorder.backGestureRightEdge = systemGestureInsets.right

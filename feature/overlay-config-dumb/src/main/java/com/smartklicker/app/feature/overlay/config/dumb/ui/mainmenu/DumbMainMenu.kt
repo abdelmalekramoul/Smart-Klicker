@@ -41,9 +41,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.withResumed
 
 import com.smartklicker.app.core.base.isStopScenarioKey
 import com.smartklicker.app.core.common.designsystem.components.overlay.OverlayMenuButton
@@ -66,6 +70,8 @@ import com.smartklicker.app.feature.overlay.config.dumb.ui.brief.DumbScenarioBri
 import com.smartklicker.app.feature.overlay.config.dumb.ui.recorder.DumbScenarioRecorderDestination
 import com.smartklicker.app.feature.overlay.config.dumb.ui.scenario.DumbScenarioDestination
 
+import kotlinx.coroutines.launch
+
 /**
  * The menu displayed once a dumb scenario is started. It allows the user to play the scenario, as well as editing it.
  *
@@ -83,6 +89,7 @@ internal fun DumbMainMenuScreen(
     viewModel: DumbMainMenuModel = viewModel(),
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     OverlayKeyEventHandler { event ->
@@ -91,7 +98,7 @@ internal fun DumbMainMenuScreen(
 
     DumbMainMenu(
         uiState = uiState ?: DumbMainMenuUiState(isPlaying = false, isPlayButtonEnabled = false),
-        onPlayPauseClicked = dropUnlessResumed { onPlayPauseClicked(context, backStack, viewModel) },
+        onPlayPauseClicked = dropUnlessResumed { onPlayPauseClicked(context, lifecycleOwner, backStack, viewModel) },
         onStopClicked = dropUnlessResumed { onStopClicked() },
         onRecordClicked = dropUnlessResumed { recordScenario(backStack, viewModel) },
         onShowActionsClicked = dropUnlessResumed { showScenarioBrief(backStack, viewModel) },
@@ -99,10 +106,18 @@ internal fun DumbMainMenuScreen(
     )
 }
 
-private fun onPlayPauseClicked(context: Context, backStack: OverlayBackStack, viewModel: DumbMainMenuModel) {
+private fun onPlayPauseClicked(
+    context: Context,
+    lifecycleOwner: LifecycleOwner,
+    backStack: OverlayBackStack,
+    viewModel: DumbMainMenuModel,
+) {
     if (viewModel.shouldShowStopVolumeDownTutorialDialog()) {
         context.getTutorialNavigator().pushTip(backStack, Tip.STOP_WITH_VOLUME_DOWN) {
-            viewModel.toggleScenarioPlay()
+            // Until its exit animation is completed, the window of the tip would receive the first clicks
+            lifecycleOwner.lifecycleScope.launch {
+                lifecycleOwner.withResumed { viewModel.toggleScenarioPlay() }
+            }
         }
         return
     }

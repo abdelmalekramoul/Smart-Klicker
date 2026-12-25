@@ -20,6 +20,7 @@ import android.content.Context
 import android.graphics.Point
 import android.graphics.PointF
 import android.os.Build
+import android.os.SystemClock
 
 import com.smartklicker.app.core.display.config.DisplayConfigManager
 import com.smartklicker.app.core.dumb.domain.model.DumbAction
@@ -181,7 +182,7 @@ class DumbScenarioRecorderViewModelTest {
 
     @Test
     fun touchThroughTheOverlay_isRecordedButNotExecutedAgain() {
-        viewModel.onFingerPressed(PointF(100.4f, 200.6f), isFirst = true)
+        viewModel.onFingerPressed(PointF(100.4f, 200.6f), isFirst = true, pressTimeMs = SystemClock.uptimeMillis())
         viewModel.onTouchEnded(context, touches = emptyList())
         viewModel.onTouchThroughOverlay(context, isInjected = false, pressTimeMs = 1_000L)
         testDispatcher.scheduler.advanceUntilIdle()
@@ -193,7 +194,7 @@ class DumbScenarioRecorderViewModelTest {
 
     @Test
     fun overlay_isOpenWhereTheFingerIsPressed() {
-        viewModel.onFingerPressed(PointF(100.4f, 200.6f), isFirst = true)
+        viewModel.onFingerPressed(PointF(100.4f, 200.6f), isFirst = true, pressTimeMs = SystemClock.uptimeMillis())
         assertEquals(setOf(Point(100, 201)), viewModel.overlayPassThrough.positions)
 
         viewModel.onTouchEnded(context, touches = emptyList())
@@ -203,7 +204,7 @@ class DumbScenarioRecorderViewModelTest {
     private fun record(vararg touches: RecordedTouch) {
         // The time doesn't pass by itself: the end of a series of quick touches would never come
         ShadowSystemClock.advanceBy(Duration.ofSeconds(1))
-        viewModel.onFingerPressed(PointF(1f, 2f), isFirst = true)
+        viewModel.onFingerPressed(PointF(1f, 2f), isFirst = true, pressTimeMs = SystemClock.uptimeMillis())
         viewModel.onTouchEnded(context, touches.toList())
     }
 

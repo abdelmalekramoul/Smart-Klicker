@@ -96,13 +96,17 @@ internal class RecordedTouchPerformer(
     private var injectionTarget: CompletableDeferred<InjectionTarget>? = null
     /** The positions where the overlay is open, with the time at which it was requested. */
     private var openPositions: Map<Point, Long> = emptyMap()
-    /** Time for the system to apply a change of the overlay. It depends on the device. */
-    private var overlayUpdateDelayMs: Long = OVERLAY_UPDATE_MIN_DELAY_MS
+    /** When the finger of the current injection was pressed, null if it hasn't reached the application yet. */
+    private var injectionPressTimeMs: Long? = null
 
-    /** The user has put a finger on the overlay. */
-    fun onUserFingerPressed(position: Point, isFirst: Boolean) {
+    /**
+     * The user has put a finger on the overlay.
+     *
+     * @param pressTimeMs when it was pressed, in the base of [uptimeMs]. The event can be received much later.
+     */
+    fun onUserFingerPressed(position: Point, isFirst: Boolean, pressTimeMs: Long) {
         if (isFirst) {
-            onUserTouchStarted()
+            onUserTouchStarted(pressTimeMs)
             userPressPositions.clear()
             isUserTouching.value = true
         }
@@ -129,7 +133,8 @@ internal class RecordedTouchPerformer(
     }
 
     /** An injected finger has reached the application below. */
-    fun onInjectedTouchThroughOverlay() {
+    fun onInjectedTouchThroughOverlay(pressTimeMs: Long) {
+        if (injectionPressTimeMs == null) injectionPressTimeMs = pressTimeMs
         injectionTarget?.complete(InjectionTarget.APPLICATION)
     }
 
@@ -140,9 +145,11 @@ internal class RecordedTouchPerformer(
      *
      * @return the position of the tap. Null if it can't be known: the touch can't be recorded, and the user is warned.
      */
-    fun onUserTouchThroughOverlay(): Point? {
-        onUserTouchStarted()
-        userTouchEndMs = userTouchStartMs
+    fun onUserTouchThroughOverlay(pressTimeMs: Long): Point? {
+        onUserTouchStarted(pressTimeMs)
+        // Injecting a finger now would cancel this touch for the application
+        userTouchEndMs = uptimeMs()
+        isUserAhead = true
 
         val position = lastUserPressPosition.takeIf { isOpeningPrecise }
         if (position == null) {
@@ -160,8 +167,8 @@ internal class RecordedTouchPerformer(
     fun onInjectedTouchCaught(): Boolean =
         injectionTarget?.complete(InjectionTarget.OVERLAY) != null
 
-    private fun onUserTouchStarted() {
-        userTouchStartMs = uptimeMs()
+    private fun onUserTouchStarted(pressTimeMs: Long) {
+        userTouchStartMs = pressTimeMs
         userTouchCount++
         quickTouchCount = if (userTouchStartMs - userTouchEndMs <= QUICK_TOUCH_MAX_GAP_MS) quickTouchCount + 1 else 1
     }
@@ -183,6 +190,12 @@ internal class RecordedTouchPerformer(
 
             attemptCount++
             val result = inject(action)
+            if (result == InjectionResult.CAUGHT && attemptCount < ATTEMPTS_MAX_COUNT) {
+                // The overlay is still closed, it can only be known by trying
+                delay(OVERLAY_UPDATE_RETRY_DELAY_MS.milliseconds)
+                if (!isUserTouching.value) continue
+            }
+
             performedAction = null
             if (result == InjectionResult.INTERRUPTED) isUserAhead = true
             if (result == InjectionResult.DONE || attemptCount >= ATTEMPTS_MAX_COUNT) {
@@ -220,7 +233,7 @@ internal class RecordedTouchPerformer(
     private suspend fun waitForOpenOverlay(action: DumbAction): Boolean {
         val initialUserTouchCount = userTouchCount
         val openedAtMs = action.getPressPositions().maxOfOrNull { position -> openPositions.getValue(position) } ?: 0L
-        val remainingMs = openedAtMs + overlayUpdateDelayMs - uptimeMs()
+        val remainingMs = openedAtMs + OVERLAY_UPDATE_DELAY_MS - uptimeMs()
         if (remainingMs > 0L) delay(remainingMs.milliseconds)
 
         return userTouchCount == initialUserTouchCount
@@ -229,10 +242,11 @@ internal class RecordedTouchPerformer(
     private suspend fun inject(action: DumbAction): InjectionResult {
         val target = CompletableDeferred<InjectionTarget>()
         injectionTarget = target
+        injectionPressTimeMs = null
 
         val initialUserTouchCount = userTouchCount
         val injectedAction = action.withShortenedTap()
-        val startMs = uptimeMs()
+        val requestTimeMs = uptimeMs()
 
         try {
             return coroutineScope {
@@ -243,9 +257,7 @@ internal class RecordedTouchPerformer(
                 }
 
                 if (reachedTarget == InjectionTarget.OVERLAY) {
-                    Log.d(TAG, "The overlay was still closed after $overlayUpdateDelayMs ms")
-                    overlayUpdateDelayMs = (overlayUpdateDelayMs + OVERLAY_UPDATE_DELAY_STEP_MS)
-                        .coerceAtMost(OVERLAY_UPDATE_MAX_DELAY_MS)
+                    Log.d(TAG, "The overlay is still closed")
                     execution.cancel()
                     return@coroutineScope InjectionResult.CAUGHT
                 }
@@ -257,8 +269,10 @@ internal class RecordedTouchPerformer(
                 }
 
                 val isExecuted = execution.await()
+                // The system can answer that a gesture was completed, even if a touch of the user has cancelled it
+                val endMs = (injectionPressTimeMs ?: requestTimeMs) + injectedAction.getDurationMs()
                 val isInterrupted = userTouchCount != initialUserTouchCount
-                        && (!isExecuted || userTouchStartMs < startMs + injectedAction.getDurationMs())
+                        && (!isExecuted || userTouchStartMs < endMs)
                 if (!isInterrupted) return@coroutineScope InjectionResult.DONE
 
                 Log.d(TAG, "The recorded action has been interrupted by the user")
@@ -330,10 +344,10 @@ private fun DumbAction.getDurationMs(): Long =
 private const val NO_TIME = -100_000L
 
 /** Two frames: one for the application to request the change, the other for the system to apply it. */
-private const val OVERLAY_UPDATE_MIN_DELAY_MS = 32L
-private const val OVERLAY_UPDATE_DELAY_STEP_MS = 32L
-private const val OVERLAY_UPDATE_MAX_DELAY_MS = 256L
-private const val ATTEMPTS_MAX_COUNT = 6
+private const val OVERLAY_UPDATE_DELAY_MS = 32L
+/** A slow device can need more time. */
+private const val OVERLAY_UPDATE_RETRY_DELAY_MS = 16L
+private const val ATTEMPTS_MAX_COUNT = 40
 
 /** Same as the Android double tap timeout. */
 private const val QUICK_TOUCH_MAX_GAP_MS = 300L

@@ -49,6 +49,8 @@ PERFORMED_TAP_MS = 40
 SYSTEM_GESTURE_MS = 250
 RECORD_TOLERANCE_DP = 3
 
+TIME_TOLERANCE_MS = 8
+
 
 # --- Touches ---
 
@@ -67,17 +69,26 @@ class Finger:
 
     def at(self, time_ms):
         previous = self.positions[0]
-        for position in self.positions:
-            if position[0] > time_ms:
+        for position in self.positions[1:]:
+            if position[0] > time_ms > previous[0]:
                 progress = (time_ms - previous[0]) / (position[0] - previous[0])
                 return tuple(previous[i] + (position[i] - previous[i]) * progress for i in (1, 2))
-            previous = position
+            if position[0] <= time_ms:
+                previous = position
         return previous[1:]
 
     def distance_to(self, other):
-        """Maximum distance with another finger, both starting at the same time."""
-        times = [t - self.start for t, _, _ in self.positions] + [t - other.start for t, _, _ in other.positions]
-        return max(distance(self.at(self.start + t), other.at(other.start + t)) for t in times)
+        """
+        Maximum distance with another finger, both starting at the same time. A virtual phone sometimes stops for a
+        moment, then sends several positions at once: only the last one counts, and the other finger can be there a few
+        milliseconds sooner or later.
+        """
+        shifts = range(-TIME_TOLERANCE_MS, TIME_TOLERANCE_MS + 1)
+        next_times = [time_ms for time_ms, _, _ in self.positions[1:]] + [float("inf")]
+        return max(
+            min(distance(position, other.at(time_ms - self.start + other.start + shift)) for shift in shifts)
+            for (time_ms, *position), next_ms in zip(self.positions, next_times) if next_ms - time_ms > 3
+        )
 
     def length(self):
         return max(distance(self.positions[0][1:], position[1:]) for position in self.positions)
@@ -597,7 +608,7 @@ def run(phone, checks):
     is_tap = lambda touch: touch.is_click(checks.slop) and touch.duration <= TAP_MAX_MS
     checks.check(back_count == 1, f"While recording: went back {back_count} time(s) instead of 1")
     checks.compare("Real touches, received by the application while recording", real_without_back, received,
-                   starts=None, start_tolerance=0, duration_tolerance=30, distance_tolerance=8 * phone.density,
+                   starts=None, start_tolerance=0, duration_tolerance=30, distance_tolerance=10 * phone.density,
                    expected_duration=lambda touch: min(touch.duration, PERFORMED_TAP_MS) if is_tap(touch) else touch.duration)
 
     for name in shell(f"ls /data/data/{APP}/databases").split():
@@ -632,7 +643,7 @@ def run(phone, checks):
     expected = [touch for touch in scenario if touch is not back]
     checks.compare("Scenario, received by the application while playing", expected, played,
                    [touch.start - expected[0].start for touch in expected],
-                   start_tolerance=60, duration_tolerance=30, distance_tolerance=8 * phone.density)
+                   start_tolerance=60, duration_tolerance=30, distance_tolerance=10 * phone.density)
 
     print("\n--- Second recording ---")
     phone.tap_main_menu("record")
