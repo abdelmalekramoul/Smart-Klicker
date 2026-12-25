@@ -55,6 +55,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowSystemClock
+
+import java.time.Duration
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -178,6 +181,8 @@ class DumbScenarioRecorderViewModelTest {
     }
 
     private fun record(vararg touches: RecordedTouch) {
+        // The time doesn't pass by itself: the end of a series of quick touches would never come
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(1))
         viewModel.onTouchStarted()
         viewModel.onTouchEnded(context, touches.toList())
     }
