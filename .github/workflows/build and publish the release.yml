@@ -8,6 +8,8 @@ on:
       - '**.md'
       - 'documentation/**'
       - 'fastlane/**'
+      - '.github/phone-test/**'
+      - '.github/workflows/try on a virtual phone.yml'
 
 # Two releases can't be built at the same time, only the latest changes are published
 concurrency:

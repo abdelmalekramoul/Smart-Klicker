@@ -1,0 +1,68 @@
+name: try on a virtual phone
+
+# Records touches with the application on a virtual phone, plays the recording, and compares both with the real touches
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches: [ claude/project-thread-2bnr9a ]
+    paths:
+      - '.github/phone-test/**'
+      - '.github/workflows/try on a virtual phone.yml'
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+
+  phone:
+    name: Android API ${{ matrix.api-level }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [ 30, 34, 36 ]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The ones of the current build if there are any, or the last ones built from this branch
+      - name: Download the APKs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --name apks --dir dist && exit 0
+          run_id="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=apks&per_page=30" \
+            --jq "[.artifacts[] | select(.workflow_run.head_branch == \"$GITHUB_REF_NAME\" and (.expired | not))][0].workflow_run.id")"
+          echo "Using the APKs of the run $run_id"
+          gh run download "$run_id" --name apks --dir dist
+
+      - name: Build the touch logger
+        run: |
+          .github/phone-test/build_touch_logger.sh touch-logger.apk
+          pip install --quiet pillow || true
+
+      - name: Enable the hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Record and play touches
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: python3 .github/phone-test/phone_test.py dist/*universal.apk touch-logger.apk phone-output
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phone-${{ matrix.api-level }}
+          path: phone-output
