@@ -20,13 +20,13 @@ unlike the ones of the `adb shell input` command. Android writes the time and th
 the real values. The touch logger, a test application displayed below the overlays of Smart Klicker, writes what an
 application receives while recording and while playing.
 
-Usage: phone_test.py <smart_klicker.apk> <touch_logger.apk> <output folder>, with a single phone connected to adb.
+Usage: phone_test.py <smart_klicker.apk> <tools folder> <output folder>, with a single phone connected to adb. The tools
+are built by build_tools.sh.
 """
 import base64
 import io
 import re
 import sqlite3
-import struct
 import subprocess
 import sys
 import time
@@ -155,7 +155,7 @@ def read_logged_touches(log):
             back_count += 1
             continue
         positions = {p.split(",")[0]: tuple(float(v) for v in p.split(",")[1:]) for p in pointers}
-        if action == "DOWN":
+        if action in ("DOWN", "CANCEL"):
             fingers, active = [], {}
         if action == "DOWN" or action.startswith("POINTER_DOWN"):
             pointer = next(iter(positions)) if action == "DOWN" else action.split(":")[1]
@@ -330,16 +330,14 @@ class TouchScreen:
             int(re.search(rf"{code}\s*:.*?max (\d+)", self.description)[1])
             for code in ("ABS_MT_POSITION_X", "ABS_MT_POSITION_Y")
         )
-        self.commands, self.files, self.tracking_id, self.active = [], {}, 100, set()
+        self.events, self.time_ms, self.tracking_id, self.active = [], 0, 100, set()
 
     @property
     def scale(self):
         return self.phone.width / (self.max_x + 1), self.phone.height / (self.max_y + 1)
 
     def write(self, *events):
-        data = b"".join(struct.pack("<qqHHi", 0, 0, *event) for event in (*events, (0, 0, 0)))
-        name = self.files.setdefault(data, f"{len(self.files)}.bin")
-        self.commands.append(f"cat {name} > {self.device}")
+        self.events += [(round(self.time_ms * 1000), *event) for event in (*events, (0, 0, 0))]
         return self
 
     def position(self, x, y):
@@ -369,40 +367,35 @@ class TouchScreen:
         return self.write(*events)
 
     def wait(self, ms):
-        self.commands.append(f"sleep {ms / 1000}")
+        self.time_ms += ms
         return self
 
     def tap(self, x, y, ms=60):
         return self.down(x, y).wait(ms).up()
 
-    def swipe(self, path, ms, step_ms=12):
-        steps = max(int(ms / step_ms), 1)
+    def swipe(self, path, ms):
+        """A touch screen reports about 120 positions per second."""
+        steps = max(round(ms / 8.3), 1)
         for step in range(1, steps + 1):
-            self.wait(step_ms * 0.4)
-            self.move(*path(step / steps))
+            self.wait(ms / steps).move(*path(step / steps))
         return self
 
     def play(self):
         """Runs everything, and returns the real touches."""
-        folder = self.phone.output / "events"
-        folder.mkdir(exist_ok=True)
-        for data, name in self.files.items():
-            (folder / name).write_bytes(data)
-        (folder / "play.sh").write_text(f"cd {PHONE_FOLDER}\n" + "\n".join(self.commands) + "\n")
-        shell(f"rm -rf {PHONE_FOLDER}")
-        adb("push", str(folder), PHONE_FOLDER)
+        script = self.phone.output / "events.txt"
+        script.write_text("".join(f"{' '.join(map(str, event))}\n" for event in self.events))
+        adb("push", str(script), f"{PHONE_FOLDER}/events.txt")
 
         # In a terminal, for each line to be written immediately
         with open(self.phone.output / "real_touches.txt", "wb") as output:
             process = subprocess.Popen(["adb", "shell", "-tt", f"getevent -lt {self.device}"], stdout=output)
             try:
                 time.sleep(1)
-                shell(f"sh {PHONE_FOLDER}/play.sh", timeout=120)
+                shell(f"{PHONE_FOLDER}/touch_player {self.device} {PHONE_FOLDER}/events.txt", timeout=120)
                 time.sleep(0.5)
             finally:
                 process.terminate()
                 process.wait()
-        self.commands = []
         return read_real_touches((self.phone.output / "real_touches.txt").read_text(errors="replace"), *self.scale)
 
 
@@ -463,9 +456,12 @@ def expected_starts(touches):
 
 # --- Test ---
 
-def install(phone, app_apk, logger_apk):
+def install(phone, app_apk, tools):
     adb("install", "-r", app_apk, timeout=180)
-    adb("install", "-r", logger_apk)
+    adb("install", "-r", f"{tools}/touch_logger.apk")
+    shell(f"rm -rf {PHONE_FOLDER} && mkdir -p {PHONE_FOLDER}")
+    adb("push", f"{tools}/touch_player", f"{PHONE_FOLDER}/touch_player")
+    shell(f"chmod 755 {PHONE_FOLDER}/touch_player")
     shell(f"appops set {APP} SYSTEM_ALERT_WINDOW allow")
     if phone.sdk >= 33:
         shell(f"pm grant {APP} android.permission.POST_NOTIFICATIONS")
@@ -579,6 +575,7 @@ def run(phone, checks):
     phone.screenshot("5_recorded")
     real[BACK_INDEX].is_back = True
     real_without_back = [touch for touch in real if not touch.is_back]
+    (phone.output / "received_touches.txt").write_text(read_touch_log())
     received, back_count = read_logged_touches(read_touch_log())
 
     # Stop is the button before the last one
@@ -634,18 +631,22 @@ def run(phone, checks):
 
 
 def main():
-    app_apk, logger_apk, output = sys.argv[1], sys.argv[2], Path(sys.argv[3])
+    app_apk, tools, output = sys.argv[1], sys.argv[2], Path(sys.argv[3])
     output.mkdir(parents=True, exist_ok=True)
     phone = Phone(output)
     checks = Checks(phone)
     try:
-        install(phone, app_apk, logger_apk)
+        install(phone, app_apk, tools)
         run(phone, checks)
     except Exception as error:  # Everything is useful to understand what happened on the phone
         traceback.print_exc(file=sys.stdout)
         checks.errors.append(f"{type(error).__name__}: {error}")
         phone.screenshot("error")
-        print(phone.overlays(), shell("dumpsys window windows | grep -E 'Window #|ty=|[fF]rame=' | head -80", check=False))
+        print("Overlays:", phone.overlays())
+
+    if checks.errors:
+        print("\nWhat the application received, without the moves:")
+        print("\n".join(line for line in read_touch_log().splitlines() if not line.startswith("MOVE")))
 
     crashes = shell("logcat -d -b crash", check=False)
     checks.check(APP not in crashes, "Smart Klicker crashed")

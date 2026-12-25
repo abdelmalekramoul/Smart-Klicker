@@ -14,10 +14,11 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-# Builds the touch logger, without Gradle: build_touch_logger.sh <output.apk>
+# Builds the touch logger and the touch player for the virtual phone, without Gradle: build_tools.sh <output folder>
 set -euo pipefail
 
 sources="$(cd "$(dirname "$0")" && pwd)"
+mkdir -p "$1"
 output="$(realpath "$1")"
 tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
 platform="$(ls -d "$ANDROID_HOME"/platforms/android-* | sort -V | tail -n 1)/android.jar"
@@ -32,4 +33,7 @@ zip -q unsigned.apk classes.dex
 "$tools/zipalign" 4 unsigned.apk aligned.apk
 keytool -genkeypair -keystore key.jks -storetype PKCS12 -alias key -keyalg RSA -keysize 2048 -validity 100 \
   -storepass password -keypass password -dname "CN=Touch logger" 2> /dev/null
-"$tools/apksigner" sign --ks key.jks --ks-pass pass:password --out "$output" aligned.apk
+"$tools/apksigner" sign --ks key.jks --ks-pass pass:password --out "$output/touch_logger.apk" aligned.apk
+
+"$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android24-clang" \
+  -O2 -Wall -o "$output/touch_player" "$sources/touch_player.c"

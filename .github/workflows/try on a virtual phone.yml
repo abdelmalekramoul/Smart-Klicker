@@ -39,9 +39,9 @@ jobs:
           echo "Using the APKs of the run $run_id"
           gh run download "$run_id" --name apks --dir dist
 
-      - name: Build the touch logger
+      - name: Build the test tools
         run: |
-          .github/phone-test/build_touch_logger.sh touch-logger.apk
+          .github/phone-test/build_tools.sh phone-tools
           pip install --quiet pillow || true
 
       - name: Enable the hardware acceleration
@@ -59,7 +59,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
-          script: python3 .github/phone-test/phone_test.py dist/*universal.apk touch-logger.apk phone-output
+          script: python3 .github/phone-test/phone_test.py dist/*universal.apk phone-tools phone-output
 
       - uses: actions/upload-artifact@v4
         if: always()
