@@ -27,6 +27,7 @@ import com.smartklicker.app.core.display.config.DisplayConfigManager
 import com.smartklicker.app.core.dumb.domain.model.DumbAction
 import com.smartklicker.app.core.dumb.domain.model.DumbGestureFinger
 import com.smartklicker.app.core.dumb.domain.model.DumbGestureFingerMotion
+import com.smartklicker.app.core.ui.model.RecordedGesture
 import com.smartklicker.app.core.ui.model.RecordedGestureFinger
 import com.smartklicker.app.core.ui.model.RecordedGestureFingerMotion
 import com.smartklicker.app.feature.overlay.config.dumb.TEST_SCENARIO_ID
@@ -245,6 +246,46 @@ class EditedDumbActionsBuilderTest {
             ),
             motions,
         )
+    }
+
+    @Test
+    fun createNewDumbActionFrom_recordedClick_ignoresTheLastUsedValues() {
+        context.getDumbConfigPreferences().edit()
+            .putClickPressDurationConfig(150)
+            .putClickRepeatCountConfig(4)
+            .putClickRepeatDelayConfig(500)
+            .apply()
+
+        assertEquals(
+            DumbAction.DumbClick(
+                id = tempId(1),
+                scenarioId = TEST_SCENARIO_ID,
+                name = "Click",
+                position = Point(12, 35),
+                pressDurationMs = 83,
+                repeatCount = 1,
+                isRepeatInfinite = false,
+                repeatDelayMs = 0,
+            ),
+            builder.createNewDumbActionFrom(context, RecordedGesture.Click(PointF(12.4f, 34.6f), durationMs = 83)),
+        )
+    }
+
+    @Test
+    fun createNewDumbActionFrom_recordedGesture() {
+        val fingers = listOf(RecordedGestureFinger(pressedAtMs = 1_000, motions = RECORDED_TAP))
+
+        val action = builder.createNewDumbActionFrom(context, RecordedGesture.Gesture(fingers))
+
+        builder.startEdition(TEST_SCENARIO_ID)
+        assertEquals(builder.createNewDumbGesture(context, fingers), action)
+    }
+
+    @Test
+    fun createNewDumbPause_withDuration() {
+        context.getDumbConfigPreferences().edit().putPauseDurationConfig(2000).apply()
+
+        assertEquals(123L, builder.createNewDumbPause(context, durationMs = 123L).pauseDurationMs)
     }
 
     @Test

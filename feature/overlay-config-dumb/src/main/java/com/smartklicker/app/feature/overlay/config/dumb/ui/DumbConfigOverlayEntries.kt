@@ -38,6 +38,8 @@ import com.smartklicker.app.feature.overlay.config.dumb.ui.brief.DumbScenarioBri
 import com.smartklicker.app.feature.overlay.config.dumb.ui.brief.DumbScenarioBriefScreen
 import com.smartklicker.app.feature.overlay.config.dumb.ui.mainmenu.DumbMainMenuDestination
 import com.smartklicker.app.feature.overlay.config.dumb.ui.mainmenu.DumbMainMenuScreen
+import com.smartklicker.app.feature.overlay.config.dumb.ui.recorder.DumbScenarioRecorderDestination
+import com.smartklicker.app.feature.overlay.config.dumb.ui.recorder.DumbScenarioRecorderScreen
 import com.smartklicker.app.feature.overlay.config.dumb.ui.scenario.DumbScenarioDestination
 import com.smartklicker.app.feature.overlay.config.dumb.ui.scenario.DumbScenarioScreen
 
@@ -54,6 +56,9 @@ internal class DumbConfigOverlayEntries @Inject constructor(
         }
         entry<DumbScenarioBriefDestination> { destination ->
             DumbScenarioBriefScreen(backStack = backStack, destination = destination)
+        }
+        entry<DumbScenarioRecorderDestination> { destination ->
+            DumbScenarioRecorderScreen(backStack = backStack, destination = destination)
         }
         entry<DumbScenarioDestination> { destination ->
             DumbScenarioScreen(backStack = backStack, destination = destination)

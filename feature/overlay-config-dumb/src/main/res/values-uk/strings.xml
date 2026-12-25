@@ -23,6 +23,7 @@
       -->
     <string name="dialog_overlay_title_dumb_action_type">Вид дії</string>
     <string name="dialog_overlay_title_dumb_scenario_config">Сценарій</string>
+    <string name="dialog_overlay_title_touch_recorder">Запис дотиків</string>
 
     <!--
       - Menu item titles.
@@ -30,6 +31,8 @@
       -->
     <string name="menu_item_title_dumb_actions">Дії</string>
     <string name="menu_item_title_dumb_config">Налаштування</string>
+    <string name="button_text_touch_recorder_add">Додати</string>
+    <string name="button_text_touch_recorder_replace">Замінити</string>
 
     <!--
       - Descriptions for dumb actions.
@@ -63,6 +66,9 @@
       -->
     <string name="message_empty_dumb_action_list">Дії не створено!</string>
     <string name="message_dumb_brief_empty_action_list">Для виконання сценарію потрібна хоча б одна дія</string>
+    <string name="message_touch_recorder_existing_actions">У цьому сценарії вже є дії. Додати запис після них чи замінити їх?</string>
+    <string name="overlay_instructions_touch_recorder">Триває запис. Користуйтеся телефоном як зазвичай: застосунок реагує, коли ви піднімаєте палець. Натисніть «Стоп», коли закінчите.</string>
+    <string name="overlay_warning_touch_recorder_too_fast">Занадто швидко! Можливо, дотик пропущено. Дочекайтеся реакції застосунку, перш ніж торкатися знову.</string>
 
     <!--
       - Headers for lists showing actions.
@@ -109,6 +115,9 @@
     <string name="content_desc_add_action">Додати нову дію до сценарію</string>
     <string name="content_desc_show_actions">Показати або приховати створені дії</string>
     <string name="content_desc_open_action_list">Відкрити список дій</string>
+    <string name="content_desc_record_touches">Записати мої дотики на екрані</string>
+    <string name="content_desc_stop_touch_recording">Зупинити та зберегти запис</string>
+    <string name="content_desc_recorded_touches">Записано дотиків: %1$d</string>
 
     <!--
       - Message for when a secondary action list is empty.

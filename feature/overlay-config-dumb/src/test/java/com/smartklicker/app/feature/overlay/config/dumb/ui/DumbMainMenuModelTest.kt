@@ -21,6 +21,7 @@ import com.smartklicker.app.core.common.tutorial.domain.TutorialRepository
 import com.smartklicker.app.core.dumb.domain.model.DumbScenario
 import com.smartklicker.app.core.dumb.engine.DumbEngine
 import com.smartklicker.app.feature.overlay.config.dumb.domain.DumbEditionRepository
+import com.smartklicker.app.feature.overlay.config.dumb.testDumbScenario
 import com.smartklicker.app.feature.overlay.config.dumb.ui.mainmenu.DumbMainMenuModel
 import com.smartklicker.app.feature.overlay.config.dumb.ui.mainmenu.DumbMainMenuUiState
 
@@ -113,6 +114,17 @@ class DumbMainMenuModelTest {
         isRunning.value = true
 
         assertTrue(viewModel.uiState.value!!.isPlaying)
+    }
+
+    @Test
+    fun hasActions_followsTheScenario() {
+        assertFalse(viewModel.hasActions())
+
+        dumbScenario.value = testDumbScenario(actions = emptyList())
+        assertFalse(viewModel.hasActions())
+
+        dumbScenario.value = testDumbScenario(actions = listOf(mockk()))
+        assertTrue(viewModel.hasActions())
     }
 
     @Test

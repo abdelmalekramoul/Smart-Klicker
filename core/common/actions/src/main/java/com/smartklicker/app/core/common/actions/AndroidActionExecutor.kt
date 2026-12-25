@@ -72,6 +72,14 @@ interface AndroidActionExecutor : Dumpable {
     suspend fun dispatchBuiltGesture(gesture: BuiltGesture)
 
     /**
+     * Same as [dispatchBuiltGesture], but returns immediately when the system didn't execute the gesture instead of
+     * waiting before doing so: the next gesture must not be dispatched right away.
+     *
+     * @return false if the gesture was not executed until its end, as when the user touched the screen meanwhile.
+     */
+    suspend fun tryDispatchBuiltGesture(gesture: BuiltGesture): Boolean
+
+    /**
      * Verify the pointer left down on the screen by a gesture holding its first finger, if any, is still held.
      *
      * The system lifts it without notice when the user touches the screen. Once lost, [getHeldPointer] returns null.

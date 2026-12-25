@@ -59,8 +59,11 @@ import com.smartklicker.app.core.common.overlays.composable.OverlayMenuMoveButto
 import com.smartklicker.app.core.common.overlays.navigation.MenuDestination
 import com.smartklicker.app.core.common.overlays.navigation.OverlayBackStack
 import com.smartklicker.app.core.common.tutorial.domain.model.Tip
+import com.smartklicker.app.core.ui.navigation.AlertDialogButton
+import com.smartklicker.app.core.ui.navigation.AlertDialogDestination
 import com.smartklicker.app.feature.overlay.config.dumb.R
 import com.smartklicker.app.feature.overlay.config.dumb.ui.brief.DumbScenarioBriefDestination
+import com.smartklicker.app.feature.overlay.config.dumb.ui.recorder.DumbScenarioRecorderDestination
 import com.smartklicker.app.feature.overlay.config.dumb.ui.scenario.DumbScenarioDestination
 
 /**
@@ -90,6 +93,7 @@ internal fun DumbMainMenuScreen(
         uiState = uiState ?: DumbMainMenuUiState(isPlaying = false, isPlayButtonEnabled = false),
         onPlayPauseClicked = dropUnlessResumed { onPlayPauseClicked(context, backStack, viewModel) },
         onStopClicked = dropUnlessResumed { onStopClicked() },
+        onRecordClicked = dropUnlessResumed { recordScenario(backStack, viewModel) },
         onShowActionsClicked = dropUnlessResumed { showScenarioBrief(backStack, viewModel) },
         onConfigClicked = dropUnlessResumed { showScenarioConfig(backStack, viewModel) },
     )
@@ -104,6 +108,33 @@ private fun onPlayPauseClicked(context: Context, backStack: OverlayBackStack, vi
     }
 
     viewModel.toggleScenarioPlay()
+}
+
+private fun recordScenario(backStack: OverlayBackStack, viewModel: DumbMainMenuModel) {
+    fun startRecording(replaceActions: Boolean) {
+        viewModel.startScenarioEdition {
+            backStack.push(DumbScenarioRecorderDestination(replaceActions, onConfigSaved = viewModel::saveScenarioChanges))
+        }
+    }
+
+    if (!viewModel.hasActions()) {
+        startRecording(replaceActions = true)
+        return
+    }
+
+    backStack.push(
+        AlertDialogDestination(
+            title = R.string.dialog_overlay_title_touch_recorder,
+            message = R.string.message_touch_recorder_existing_actions,
+            confirmButton = AlertDialogButton(R.string.button_text_touch_recorder_add) {
+                startRecording(replaceActions = false)
+            },
+            dismissButton = AlertDialogButton(R.string.button_text_touch_recorder_replace) {
+                startRecording(replaceActions = true)
+            },
+            onBack = {},
+        )
+    )
 }
 
 private fun showScenarioBrief(backStack: OverlayBackStack, viewModel: DumbMainMenuModel) {
@@ -129,6 +160,7 @@ internal fun DumbMainMenu(
     uiState: DumbMainMenuUiState,
     onPlayPauseClicked: () -> Unit,
     onStopClicked: () -> Unit,
+    onRecordClicked: () -> Unit,
     onShowActionsClicked: () -> Unit,
     onConfigClicked: () -> Unit,
     modifier: Modifier = Modifier,
@@ -156,6 +188,11 @@ internal fun DumbMainMenu(
                         icon = R.drawable.ic_stop,
                         contentDescription = stringResource(R.string.content_desc_stop_clicker),
                         onClick = onStopClicked,
+                    )
+                    OverlayMenuButton(
+                        icon = R.drawable.ic_record_touches,
+                        contentDescription = stringResource(R.string.content_desc_record_touches),
+                        onClick = onRecordClicked,
                     )
                     OverlayMenuButton(
                         icon = R.drawable.ic_show_path,
@@ -193,6 +230,7 @@ private fun DumbMainMenuPreview() {
                     uiState = DumbMainMenuUiState(isPlaying = false, isPlayButtonEnabled = true),
                     onPlayPauseClicked = {},
                     onStopClicked = {},
+                    onRecordClicked = {},
                     onShowActionsClicked = {},
                     onConfigClicked = {},
                 )
@@ -203,6 +241,7 @@ private fun DumbMainMenuPreview() {
                     uiState = DumbMainMenuUiState(isPlaying = true, isPlayButtonEnabled = true),
                     onPlayPauseClicked = {},
                     onStopClicked = {},
+                    onRecordClicked = {},
                     onShowActionsClicked = {},
                     onConfigClicked = {},
                 )

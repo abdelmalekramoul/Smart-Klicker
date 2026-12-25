@@ -22,6 +22,7 @@ import androidx.lifecycle.viewModelScope
 import com.smartklicker.app.core.common.overlays.di.OverlayViewModel
 import com.smartklicker.app.core.common.tutorial.domain.TutorialRepository
 import com.smartklicker.app.core.common.tutorial.domain.model.Tip
+import com.smartklicker.app.core.dumb.domain.model.DumbScenario
 import com.smartklicker.app.core.dumb.engine.DumbEngine
 import com.smartklicker.app.feature.overlay.config.dumb.domain.DumbEditionRepository
 
@@ -29,7 +30,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -44,8 +44,7 @@ internal class DumbMainMenuModel @Inject constructor(
     tutorialRepository: TutorialRepository,
 ) : ViewModel() {
 
-    private val dumbScenarioDbId: StateFlow<Long?> = dumbEngine.dumbScenario
-        .map { it?.id?.databaseId }
+    private val dumbScenario: StateFlow<DumbScenario?> = dumbEngine.dumbScenario
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private val shouldShowStopWithVolumeDownTip: StateFlow<Boolean> = tutorialRepository
@@ -81,8 +80,12 @@ internal class DumbMainMenuModel @Inject constructor(
     fun shouldShowStopVolumeDownTutorialDialog(): Boolean =
         !dumbEngine.isRunning.value && shouldShowStopWithVolumeDownTip.value
 
+    /** @return true if the scenario already has actions, that a new recording could replace. */
+    fun hasActions(): Boolean =
+        dumbScenario.value?.dumbActions?.isNotEmpty() == true
+
     fun startScenarioEdition(onEditionStarted: () -> Unit) {
-        val scenarioDbId = dumbScenarioDbId.value ?: return
+        val scenarioDbId = dumbScenario.value?.id?.databaseId ?: return
 
         viewModelScope.launch(Dispatchers.IO) {
             if (dumbEditionRepository.startEdition(scenarioDbId)) {

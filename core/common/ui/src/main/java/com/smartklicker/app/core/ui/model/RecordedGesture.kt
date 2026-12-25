@@ -43,6 +43,13 @@ sealed class RecordedGestureFingerMotion {
     data object Release : RecordedGestureFingerMotion()
 }
 
+/** @return the time between the press of the first finger and the release of the last one, in milliseconds. */
+fun RecordedGesture.getTotalDurationMs(): Long =
+    when (this) {
+        is RecordedGesture.Click -> durationMs
+        is RecordedGesture.Gesture -> fingers.toGestureDescription().totalDurationMs
+    }
+
 /** Express any recorded gesture as its fingers, a click being a single finger pressed and released in place. */
 fun RecordedGesture.toRecordedFingers(): List<RecordedGestureFinger> =
     when (this) {

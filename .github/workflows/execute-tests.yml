@@ -21,7 +21,7 @@ jobs:
           distribution: 'zulu'
           java-version: '21'
       - name: Local unit tests with Gradle
-        run: ./gradlew testDebugUnitTest
+        run: ./gradlew testDebugUnitTest --continue
         env:
           JAVA_TOOL_OPTIONS: "-Djava.net.preferIPv4Stack=true"
       - name: Upload tests results

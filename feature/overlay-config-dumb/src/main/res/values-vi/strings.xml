@@ -19,8 +19,11 @@
 
     <string name="dialog_overlay_title_dumb_action_type">Loại hành động</string>
     <string name="dialog_overlay_title_dumb_scenario_config">Kịch bản</string>
+    <string name="dialog_overlay_title_touch_recorder">Ghi lại thao tác chạm</string>
     <string name="menu_item_title_dumb_actions">Hành động</string>
     <string name="menu_item_title_dumb_config">Cấu hình</string>
+    <string name="button_text_touch_recorder_add">Thêm</string>
+    <string name="button_text_touch_recorder_replace">Thay thế</string>
     <string name="item_desc_dumb_action_duration">Trong %1$s</string>
     <string name="item_desc_dumb_click">Nhấp vào đâu đó trên màn hình</string>
     <string name="item_desc_dumb_gesture">Thực hiện một cử chỉ phức tạp trên màn hình</string>
@@ -39,6 +42,9 @@
     <string name="message_empty_dumb_action_list">Không có hành động nào được tạo!</string>
     <string name="message_empty_secondary_dumb_action_list">Bạn cần ít nhất một hành động để chạy kịch bản</string>
     <string name="message_dumb_brief_empty_action_list">Bạn cần ít nhất một hành động để thực hiện một kịch bản</string>
+    <string name="message_touch_recorder_existing_actions">Kịch bản này đã có hành động. Thêm bản ghi vào sau hay thay thế chúng?</string>
+    <string name="overlay_instructions_touch_recorder">Đang ghi. Hãy dùng điện thoại như bình thường: ứng dụng phản hồi khi bạn nhấc ngón tay. Nhấn dừng khi hoàn tất.</string>
+    <string name="overlay_warning_touch_recorder_too_fast">Quá nhanh! Có thể thiếu một lần chạm. Hãy đợi ứng dụng phản hồi trước khi chạm lại.</string>
     <string name="list_header_copy_dumb_action_this">Hành động từ kịch bản này</string>
     <string name="list_header_copy_dumb_action_all">Hành động từ tất cả các kịch bản</string>
     <string name="search_view_hint_dumb_action_copy">Tìm kiếm theo tên hành động</string>
@@ -48,5 +54,8 @@
     <string name="content_desc_add_action">Thêm một hành động mới vào kịch bản</string>
     <string name="content_desc_show_actions">Hiển thị hoặc ẩn các hành động đã tạo</string>
     <string name="content_desc_open_action_list">Mở danh sách hành động</string>
+    <string name="content_desc_record_touches">Ghi lại thao tác chạm trên màn hình</string>
+    <string name="content_desc_stop_touch_recording">Dừng ghi và lưu lại</string>
+    <string name="content_desc_recorded_touches">Số lần chạm đã ghi: %1$d</string>
 
 </resources>

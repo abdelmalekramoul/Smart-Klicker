@@ -141,7 +141,7 @@ fun GestureRecorderScreenOverlay(
                 enter = slideInVertically { height -> -height },
                 exit = slideOutVertically { height -> -height },
             ) {
-                RecorderInstructions()
+                RecorderInstructions(stringResource(R.string.overlay_instructions_gesture_record))
             }
         }
     }
@@ -166,7 +166,7 @@ internal fun RecorderScreenBorder() {
 }
 
 @Composable
-private fun RecorderInstructions() {
+internal fun RecorderInstructions(text: String) {
     val blinkingAlpha by rememberInfiniteTransition(label = "RecordingBlink").animateFloat(
         initialValue = 1f,
         targetValue = RECORDING_ICON_MIN_ALPHA,
@@ -193,7 +193,7 @@ private fun RecorderInstructions() {
             modifier = Modifier.alpha(blinkingAlpha),
         )
         Text(
-            text = stringResource(R.string.overlay_instructions_gesture_record),
+            text = text,
             style = SmartKlickerTheme.overlay.text,
         )
     }

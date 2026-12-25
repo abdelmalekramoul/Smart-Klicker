@@ -23,6 +23,7 @@
       -->
     <string name="dialog_overlay_title_dumb_action_type">Action type</string>
     <string name="dialog_overlay_title_dumb_scenario_config">Scenario</string>
+    <string name="dialog_overlay_title_touch_recorder">Record my touches</string>
 
     <!--
       - Text for menu items.
@@ -30,6 +31,8 @@
       -->
     <string name="menu_item_title_dumb_actions">Actions</string>
     <string name="menu_item_title_dumb_config">Config</string>
+    <string name="button_text_touch_recorder_add">Add</string>
+    <string name="button_text_touch_recorder_replace">Replace</string>
 
     <!--
       - Text for items in a list or vertical layout.
@@ -66,6 +69,9 @@
       - Views handles any length here, so no limitations.
       -->
     <string name="message_dumb_brief_empty_action_list">You need at least one action to execute a scenario</string>
+    <string name="message_touch_recorder_existing_actions">This scenario already has actions. Add the recording after them, or replace them?</string>
+    <string name="overlay_instructions_touch_recorder">Recording. Use your phone normally: the app reacts when you lift your finger. Press stop when you are done.</string>
+    <string name="overlay_warning_touch_recorder_too_fast">Too fast! A touch may be missing. Wait for the app to react before touching again.</string>
 
     <!--
       - List header.
@@ -96,6 +102,9 @@
     <string name="content_desc_add_action">Add a new action to the scenario</string>
     <string name="content_desc_show_actions">Show or hide the actions created</string>
     <string name="content_desc_open_action_list">Open the list of actions</string>
+    <string name="content_desc_record_touches">Record my touches on the screen</string>
+    <string name="content_desc_stop_touch_recording">Stop the recording and save it</string>
+    <string name="content_desc_recorded_touches">Recorded touches: %1$d</string>
 
     <!--
       - The following strings should be kept the same in all languages.

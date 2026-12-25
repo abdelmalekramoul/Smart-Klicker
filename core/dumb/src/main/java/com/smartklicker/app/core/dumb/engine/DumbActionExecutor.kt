@@ -16,6 +16,8 @@
  */
 package com.smartklicker.app.core.dumb.engine
 
+import android.os.SystemClock
+
 import com.smartklicker.app.core.common.actions.AndroidActionExecutor
 import com.smartklicker.app.core.common.actions.gesture.builder.AndroidGestureBuilder
 import com.smartklicker.app.core.common.actions.model.ResolvedFinger
@@ -41,8 +43,19 @@ class DumbActionExecutor @Inject constructor(
 
     private var unblockWorkaroundEnabled: Boolean = false
 
+    /**
+     * How late the scenario is on its own timeline: dispatching a gesture and being notified of its end takes a few
+     * more milliseconds than the gesture itself. The next pause is shortened by this time, or it would add up over all
+     * the actions of the scenario.
+     */
+    private var lateMs: Long = 0L
+
     fun setUnblockWorkaround(isEnabled: Boolean) {
         unblockWorkaroundEnabled = isEnabled
+    }
+
+    fun onScenarioStarted() {
+        lateMs = 0L
     }
 
     suspend fun onScenarioLoopFinished() {
@@ -59,6 +72,26 @@ class DumbActionExecutor @Inject constructor(
             is DumbAction.DumbClick -> executeDumbClick(action)
             is DumbAction.DumbGesture -> executeDumbGesture(action)
             is DumbAction.DumbPause -> executeDumbPause(action)
+        }
+    }
+
+    /**
+     * Executes a click or a gesture once and with its exact values, right after the user made it.
+     *
+     * @return false if it was not executed until its end, as when the user touched the screen meanwhile. True for a
+     * pause, there is nothing to execute.
+     */
+    suspend fun executeRecordedAction(action: DumbAction): Boolean {
+        val gestureBuilder = AndroidGestureBuilder(random = null)
+        val fingers = when (action) {
+            is DumbAction.DumbClick -> listOfNotNull(action.toResolvedFinger(gestureBuilder))
+            is DumbAction.DumbGesture -> action.toResolvedFingers(gestureBuilder)
+            is DumbAction.DumbPause -> return true
+        }
+        val builtGesture = gestureBuilder.build(fingers, action.name) ?: return false
+
+        return withContext(Dispatchers.Main) {
+            androidExecutor.tryDispatchBuiltGesture(builtGesture)
         }
     }
 
@@ -80,17 +113,41 @@ class DumbActionExecutor @Inject constructor(
         resolveFingers: (AndroidGestureBuilder) -> List<ResolvedFinger>,
     ) {
         val gestureBuilder = AndroidGestureBuilder(if (randomize) random else null)
-        val builtGesture = gestureBuilder.build(resolveFingers(gestureBuilder), name) ?: return
+        val fingers = resolveFingers(gestureBuilder)
+        val builtGesture = gestureBuilder.build(fingers, name) ?: return
+        val gestureDurationMs = fingers.maxOf { finger -> finger.upMs }
 
         repeatable.repeat {
-            withContext(Dispatchers.Main) {
-                androidExecutor.dispatchBuiltGesture(builtGesture)
+            trackLateness(gestureDurationMs) {
+                withContext(Dispatchers.Main) {
+                    androidExecutor.dispatchBuiltGesture(builtGesture)
+                }
             }
         }
     }
 
     private suspend fun executeDumbPause(dumbPause: DumbAction.DumbPause) {
-        delay(dumbPause.pauseDurationMs.getPauseDurationMs(random).milliseconds)
+        val pauseDurationMs = dumbPause.pauseDurationMs.getPauseDurationMs(if (randomize) random else null)
+
+        trackLateness(pauseDurationMs) {
+            delay((pauseDurationMs - lateMs).coerceAtLeast(0L).milliseconds)
+        }
+    }
+
+    /**
+     * Executes something meant to last [expectedDurationMs], and updates [lateMs] with the time it really took.
+     *
+     * Limited to [LATENESS_MAX_MS]: past it, the system is having issues and catching up would skip the pauses meant
+     * to wait for the application.
+     */
+    private suspend fun trackLateness(expectedDurationMs: Long, block: suspend () -> Unit) {
+        val startMs = SystemClock.elapsedRealtime()
+        block()
+        val durationMs = SystemClock.elapsedRealtime() - startMs
+
+        lateMs = (lateMs + durationMs - expectedDurationMs).coerceIn(0L, LATENESS_MAX_MS)
     }
 }
+
+private const val LATENESS_MAX_MS = 100L
 

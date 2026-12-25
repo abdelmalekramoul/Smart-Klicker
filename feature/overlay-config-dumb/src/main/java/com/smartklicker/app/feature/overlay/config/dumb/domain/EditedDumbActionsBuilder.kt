@@ -28,6 +28,7 @@ import com.smartklicker.app.core.display.config.DisplayConfigManager
 import com.smartklicker.app.core.dumb.domain.model.DumbAction
 import com.smartklicker.app.core.dumb.domain.model.DumbGestureFinger
 import com.smartklicker.app.core.dumb.domain.model.DumbGestureFingerMotion
+import com.smartklicker.app.core.ui.model.RecordedGesture
 import com.smartklicker.app.core.ui.model.RecordedGestureFinger
 import com.smartklicker.app.core.ui.model.RecordedGestureFingerMotion
 
@@ -104,6 +105,28 @@ class EditedDumbActionsBuilder(
             },
         )
     }
+
+    /** Creates the action executing [recordedGesture] once, exactly as it was recorded. */
+    fun createNewDumbActionFrom(context: Context, recordedGesture: RecordedGesture): DumbAction =
+        when (recordedGesture) {
+            is RecordedGesture.Click ->
+                createNewDumbClick(
+                    context = context,
+                    position = Point(
+                        recordedGesture.position.x.roundToInt(),
+                        recordedGesture.position.y.roundToInt(),
+                    ),
+                ).copy(
+                    // The default values are the last ones chosen by the user
+                    pressDurationMs = recordedGesture.durationMs,
+                    repeatCount = 1,
+                    repeatDelayMs = 0L,
+                )
+            is RecordedGesture.Gesture -> createNewDumbGesture(context, recordedGesture.fingers)
+        }
+
+    fun createNewDumbPause(context: Context, durationMs: Long): DumbAction.DumbPause =
+        createNewDumbPause(context).copy(pauseDurationMs = durationMs)
 
     fun createNewDumbActionFrom(from: DumbAction): DumbAction =
         when (from) {

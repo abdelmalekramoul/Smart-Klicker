@@ -2,8 +2,11 @@
 <resources>
     <string name="dialog_overlay_title_dumb_action_type">アクションの種類</string>
     <string name="dialog_overlay_title_dumb_scenario_config">シナリオ</string>
+    <string name="dialog_overlay_title_touch_recorder">タッチを記録</string>
     <string name="menu_item_title_dumb_actions">アクション</string>
     <string name="menu_item_title_dumb_config">設定</string>
+    <string name="button_text_touch_recorder_add">追加</string>
+    <string name="button_text_touch_recorder_replace">置き換え</string>
     <string name="item_desc_dumb_action_duration">%1$s 間</string>
     <string name="item_desc_dumb_click">画面上の任意の位置をクリックします</string>
     <string name="item_desc_dumb_gesture">画面上で複雑なジェスチャーを実行します</string>
@@ -22,6 +25,9 @@
     <string name="message_empty_dumb_action_list">アクションがまだありません。</string>
     <string name="message_empty_secondary_dumb_action_list">シナリオを実行するにはアクションが 1 つ以上必要です</string>
     <string name="message_dumb_brief_empty_action_list">シナリオを実行するにはアクションが 1 つ以上必要です</string>
+    <string name="message_touch_recorder_existing_actions">このシナリオにはすでにアクションがあります。記録を後ろに追加しますか、それとも置き換えますか？</string>
+    <string name="overlay_instructions_touch_recorder">記録中です。いつもどおりに操作してください。指を離すとアプリが反応します。終わったら停止を押してください。</string>
+    <string name="overlay_warning_touch_recorder_too_fast">速すぎます！タッチが抜けている可能性があります。アプリが反応するまで待ってからタッチしてください。</string>
     <string name="list_header_copy_dumb_action_this">このシナリオのアクション</string>
     <string name="list_header_copy_dumb_action_all">すべてのシナリオのアクション</string>
     <string name="search_view_hint_dumb_action_copy">アクション名で検索</string>
@@ -31,4 +37,7 @@
     <string name="content_desc_add_action">シナリオに新しいアクションを追加します</string>
     <string name="content_desc_show_actions">作成したアクションの表示／非表示を切り替えます</string>
     <string name="content_desc_open_action_list">アクション一覧を開きます</string>
+    <string name="content_desc_record_touches">画面のタッチを記録する</string>
+    <string name="content_desc_stop_touch_recording">記録を停止して保存する</string>
+    <string name="content_desc_recorded_touches">記録したタッチ数: %1$d</string>
 </resources>

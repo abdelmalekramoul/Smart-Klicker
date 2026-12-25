@@ -116,9 +116,11 @@ jobs:
           path: dist/*.apk
           if-no-files-found: error
 
+  # Write [no release] in the message of a commit to only test and build it
   publish:
     name: Publish
     needs: [ tests, build ]
+    if: ${{ !contains(github.event.head_commit.message, '[no release]') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

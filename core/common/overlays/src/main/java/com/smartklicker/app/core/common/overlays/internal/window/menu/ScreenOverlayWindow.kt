@@ -16,6 +16,7 @@
  */
 package com.smartklicker.app.core.common.overlays.internal.window.menu
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.PixelFormat
 import android.util.Log
@@ -86,7 +87,7 @@ internal class ScreenOverlayWindow(
         if (rootView != null) return true
 
         // Its content is part of the menu: it follows its input state, and drops the touches during its animations
-        val root = OverlayRootLayout(context, menuHost::isInputEnabled).apply {
+        val root = ScreenOverlayRootLayout(context).apply {
             visibility = View.GONE
             setViewTreeLifecycleOwner(menuHost)
             setViewTreeSavedStateRegistryOwner(menuHost)
@@ -114,10 +115,15 @@ internal class ScreenOverlayWindow(
 
     /**
      * @param parent the composition context of the call site, providing its state and composition locals.
+     * @param touchListener receives the touches of the window while the layer is visible.
      * @return the new layer, hidden. Null if the window is not attached.
      */
     @MainThread
-    fun addLayer(parent: CompositionContext, content: @Composable () -> Unit): ScreenOverlayLayer? {
+    fun addLayer(
+        parent: CompositionContext,
+        touchListener: ScreenOverlayTouchListener,
+        content: @Composable () -> Unit,
+    ): ScreenOverlayLayer? {
         val root = rootView ?: return null
 
         val composeView = ComposeView(context).apply {
@@ -127,7 +133,7 @@ internal class ScreenOverlayWindow(
         }
         root.addView(composeView, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
 
-        return ScreenOverlayLayer(composeView, ::updateWindowVisibility).also(layers::add)
+        return ScreenOverlayLayer(composeView, touchListener, ::updateWindowState).also(layers::add)
     }
 
     @MainThread
@@ -136,7 +142,7 @@ internal class ScreenOverlayWindow(
 
         layer.composeView.disposeComposition()
         rootView?.removeView(layer.composeView)
-        updateWindowVisibility()
+        updateWindowState()
     }
 
     override fun isUnder(x: Int, y: Int): Boolean =
@@ -146,18 +152,42 @@ internal class ScreenOverlayWindow(
         rootView?.dispatchScreenTouchEvent(screenEvent)
     }
 
-    /** Touches go through the window while it displays nothing. */
-    private fun updateWindowVisibility() {
+    /** Touches go through the window while it displays nothing, or nothing touchable. */
+    private fun updateWindowState() {
         val root = rootView ?: return
 
         val shown = layers.any(ScreenOverlayLayer::isVisible)
-        val flags = if (shown) SCREEN_OVERLAY_SHOWN_FLAGS else SCREEN_OVERLAY_HIDDEN_FLAGS
+        val flags = when {
+            !shown -> SCREEN_OVERLAY_HIDDEN_FLAGS
+            layers.none { layer -> layer.isVisible && layer.isTouchable } -> SCREEN_OVERLAY_NOT_TOUCHABLE_FLAGS
+            else -> SCREEN_OVERLAY_SHOWN_FLAGS
+        }
         root.visibility = if (shown) View.VISIBLE else View.GONE
 
         if (layoutParams.flags == flags) return
-        Log.d(TAG, "Window ${if (shown) "shown" else "hidden"}")
+        Log.d(TAG, "Window ${if (shown) "shown" else "hidden"}, " +
+                "isTouchable=${flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE == 0}")
         layoutParams.flags = flags
         windowManager.updateViewLayout(root, layoutParams)
+    }
+
+    @SuppressLint("ViewConstructor") // Only created from code
+    private inner class ScreenOverlayRootLayout(
+        context: Context,
+    ) : OverlayRootLayout(context, menuHost::isInputEnabled) {
+
+        override fun dispatchAcceptedTouchEvent(event: MotionEvent): Boolean {
+            val isHandled = layers.any { layer -> layer.isVisible && layer.touchListener.onTouchEvent(event) }
+            if (!isHandled) return super.dispatchAcceptedTouchEvent(event)
+
+            // Otherwise, the moves are grouped by frame and the last one of each is guessed from the previous ones
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) requestUnbufferedDispatch(event)
+            return true
+        }
+
+        override fun onOutsideTouch(event: MotionEvent) {
+            layers.filter(ScreenOverlayLayer::isVisible).forEach { layer -> layer.touchListener.onOutsideTouch(event) }
+        }
     }
 
     /** Called from a binder thread: [layers] is not iterated, it can be modified meanwhile. */
@@ -176,12 +206,25 @@ internal class ScreenOverlayWindow(
     }
 }
 
+/** The touches of a layer, in screen coordinates. */
+internal interface ScreenOverlayTouchListener {
+
+    /** @return false to give the event to the content of the layers. */
+    fun onTouchEvent(event: MotionEvent): Boolean
+
+    /** A touch has reached the windows below, because no visible layer is touchable. */
+    fun onOutsideTouch(event: MotionEvent)
+}
+
 internal class ScreenOverlayLayer(
     val composeView: ComposeView,
-    private val onVisibilityChanged: () -> Unit,
+    val touchListener: ScreenOverlayTouchListener,
+    private val onStateChanged: () -> Unit,
 ) {
 
     var isVisible: Boolean = false
+        private set
+    var isTouchable: Boolean = true
         private set
 
     /** Not animated: once hidden, the touches must immediately reach the application below. */
@@ -191,7 +234,15 @@ internal class ScreenOverlayLayer(
 
         isVisible = visible
         composeView.visibility = if (visible) View.VISIBLE else View.GONE
-        onVisibilityChanged()
+        onStateChanged()
+    }
+
+    @MainThread
+    fun setTouchable(touchable: Boolean) {
+        if (isTouchable == touchable) return
+
+        isTouchable = touchable
+        onStateChanged()
     }
 }
 
@@ -202,5 +253,9 @@ private const val SCREEN_OVERLAY_SHOWN_FLAGS: Int =
 
 private const val SCREEN_OVERLAY_HIDDEN_FLAGS: Int =
     SCREEN_OVERLAY_SHOWN_FLAGS or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+
+/** The content is displayed, but the touches reach the windows below. Their first event is still watched. */
+private const val SCREEN_OVERLAY_NOT_TOUCHABLE_FLAGS: Int =
+    SCREEN_OVERLAY_HIDDEN_FLAGS or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
 
 private const val TAG = "ScreenOverlayWindow"

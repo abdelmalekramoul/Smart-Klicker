@@ -2,8 +2,11 @@
 <resources>
     <string name="dialog_overlay_title_dumb_action_type">操作类型</string>
     <string name="dialog_overlay_title_dumb_scenario_config">场景</string>
+    <string name="dialog_overlay_title_touch_recorder">录制我的触摸</string>
     <string name="menu_item_title_dumb_actions">操作</string>
     <string name="menu_item_title_dumb_config">配置</string>
+    <string name="button_text_touch_recorder_add">添加</string>
+    <string name="button_text_touch_recorder_replace">替换</string>
     <string name="item_desc_dumb_action_duration">持续 %1$s</string>
     <string name="item_desc_dumb_click">在屏幕上某处点击</string>
     <string name="item_desc_dumb_gesture">在屏幕上执行复杂手势</string>
@@ -22,6 +25,9 @@
     <string name="message_empty_dumb_action_list">尚未创建操作！</string>
     <string name="message_empty_secondary_dumb_action_list">至少需要一个操作方可运行场景</string>
     <string name="message_dumb_brief_empty_action_list">至少需要一个操作方可执行场景</string>
+    <string name="message_touch_recorder_existing_actions">此场景已有操作。要在其后添加录制内容，还是替换它们？</string>
+    <string name="overlay_instructions_touch_recorder">正在录制。请正常使用手机：抬起手指后应用会做出反应。完成后按停止。</string>
+    <string name="overlay_warning_touch_recorder_too_fast">太快了！可能漏掉了一次触摸。请等应用做出反应后再触摸。</string>
     <string name="list_header_copy_dumb_action_this">本场景的操作</string>
     <string name="list_header_copy_dumb_action_all">所有场景的操作</string>
     <string name="search_view_hint_dumb_action_copy">按操作名称搜索</string>
@@ -31,4 +37,7 @@
     <string name="content_desc_add_action">向场景添加新操作</string>
     <string name="content_desc_show_actions">显示或隐藏已创建的操作</string>
     <string name="content_desc_open_action_list">打开操作列表</string>
+    <string name="content_desc_record_touches">录制我在屏幕上的触摸</string>
+    <string name="content_desc_stop_touch_recording">停止录制并保存</string>
+    <string name="content_desc_recorded_touches">已录制的触摸：%1$d</string>
 </resources>

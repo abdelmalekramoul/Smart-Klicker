@@ -125,6 +125,15 @@ class OverlayRootLayoutTests {
     }
 
     @Test
+    fun `touch outside of the window is not for the content`() {
+        touch(MotionEvent.ACTION_DOWN)
+        assertTrue(touch(MotionEvent.ACTION_OUTSIDE))
+        touch(MotionEvent.ACTION_UP)
+
+        assertEquals(listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP), contentEvents)
+    }
+
+    @Test
     fun `back key synthesized by the gesture goes back on up`() {
         assertTrue(key(KeyEvent.ACTION_DOWN))
         assertEquals(0, backCount)

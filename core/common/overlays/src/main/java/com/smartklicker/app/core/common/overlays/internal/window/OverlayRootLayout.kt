@@ -30,6 +30,8 @@ import android.widget.FrameLayout
  * started to hide.
  *
  * Dropped touches are consumed: the window is touchable, they must not reach the content below it.
+ *
+ * The touches outside of the window are not for the content: they are only given to [onOutsideTouch].
  */
 @SuppressLint("ViewConstructor") // Only created from code
 internal open class OverlayRootLayout(
@@ -40,6 +42,11 @@ internal open class OverlayRootLayout(
     private var isGestureAccepted: Boolean = false
 
     final override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_OUTSIDE) {
+            onOutsideTouch(event)
+            return true
+        }
+
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             isGestureAccepted = isInputEnabled()
         } else if (isGestureAccepted && !isInputEnabled()) {
@@ -51,6 +58,9 @@ internal open class OverlayRootLayout(
 
         return if (isGestureAccepted) dispatchAcceptedTouchEvent(event) else true
     }
+
+    /** A touch outside of the window, if its flags allow to watch them. Not a touch of the content. */
+    protected open fun onOutsideTouch(event: MotionEvent): Unit = Unit
 
     /** The touch events of the accepted gestures. */
     protected open fun dispatchAcceptedTouchEvent(event: MotionEvent): Boolean =

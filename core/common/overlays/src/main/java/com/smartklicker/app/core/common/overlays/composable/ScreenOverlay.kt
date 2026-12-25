@@ -16,6 +16,8 @@
  */
 package com.smartklicker.app.core.common.overlays.composable
 
+import android.view.MotionEvent
+
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +26,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.ProvidedValue
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCompositionContext
@@ -38,6 +41,7 @@ import com.smartklicker.app.core.common.overlays.LocalOverlayMenuWindow
 import com.smartklicker.app.core.common.overlays.internal.keyevent.LocalOverlayKeyEventHandlers
 import com.smartklicker.app.core.common.overlays.internal.window.menu.LocalScreenOverlayWindow
 import com.smartklicker.app.core.common.overlays.internal.window.menu.ScreenOverlayLayer
+import com.smartklicker.app.core.common.overlays.internal.window.menu.ScreenOverlayTouchListener
 import com.smartklicker.app.core.common.overlays.internal.window.menu.rememberMenuVisibilityAlpha
 
 /**
@@ -52,10 +56,19 @@ import com.smartklicker.app.core.common.overlays.internal.window.menu.rememberMe
  * menu is hidden. Hoist the state worth keeping in the menu composable.
  *
  * @param visible false to hide the content immediately, letting the touches reach the application below.
+ * @param touchability allows to let the touches reach the application below while still displaying the content.
+ * @param onTouchEvent receives all the touch events of the screen instead of [content], as they are measured by the touch
+ *                     screen: they are neither filtered, grouped by frame nor resampled.
+ * @param onOutsideTouch called when a finger touches the application below because the [touchability] lets it through,
+ *                       with the event of the first finger. Android hides the position of the finger, but not its tool
+ *                       type nor its time.
  */
 @Composable
 fun ScreenOverlay(
     visible: Boolean = true,
+    touchability: ScreenOverlayTouchability = remember { ScreenOverlayTouchability() },
+    onTouchEvent: ((MotionEvent) -> Unit)? = null,
+    onOutsideTouch: (MotionEvent) -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     val window = LocalScreenOverlayWindow.current
@@ -74,26 +87,64 @@ fun ScreenOverlay(
     val currentEntryLocals by rememberUpdatedState(entryLocals)
     val currentContent by rememberUpdatedState(content)
     val currentVisible by rememberUpdatedState(visible)
+    val currentOnTouchEvent by rememberUpdatedState(onTouchEvent)
+    val currentOnOutsideTouch by rememberUpdatedState(onOutsideTouch)
     val currentAlpha by rememberUpdatedState(alpha)
 
     val layerHolder = remember { arrayOfNulls<ScreenOverlayLayer>(1) }
-    DisposableEffect(window, parentContext) {
-        val layer = window.addLayer(parentContext) {
+    DisposableEffect(window, parentContext, touchability) {
+        val layer = window.addLayer(
+            parent = parentContext,
+            touchListener = object : ScreenOverlayTouchListener {
+                override fun onTouchEvent(event: MotionEvent): Boolean {
+                    val listener = currentOnTouchEvent ?: return false
+                    listener(event)
+                    return true
+                }
+
+                override fun onOutsideTouch(event: MotionEvent) {
+                    currentOnOutsideTouch(event)
+                }
+            },
+        ) {
             CompositionLocalProvider(*currentEntryLocals) {
                 Box(modifier = Modifier.fillMaxSize().graphicsLayer { this.alpha = currentAlpha.value }) {
                     currentContent()
                 }
             }
         }
+        touchability.onChanged = { isTouchable -> layer?.setTouchable(isTouchable) }
+        layer?.setTouchable(touchability.isTouchable)
         layer?.setVisible(currentVisible)
         layerHolder[0] = layer
 
         onDispose {
             layerHolder[0] = null
+            touchability.onChanged = null
             layer?.let(window::removeLayer)
         }
     }
     SideEffect {
         layerHolder[0]?.setVisible(visible)
     }
+}
+
+/**
+ * Whether the touches are for a [ScreenOverlay] or for the application below it.
+ *
+ * Not a composition state: a change is requested to the system immediately instead of waiting for the next composition,
+ * for the callers that have to let a single touch go through the overlay.
+ */
+@Stable
+class ScreenOverlayTouchability {
+
+    internal var onChanged: ((isTouchable: Boolean) -> Unit)? = null
+
+    /** False to let the touches reach the application below. Must only be changed from the main thread. */
+    var isTouchable: Boolean = true
+        set(value) {
+            if (field == value) return
+            field = value
+            onChanged?.invoke(value)
+        }
 }

@@ -144,6 +144,7 @@ class DumbEngine @Inject constructor(
 
     private fun startScenarioExecutionJob(dumbScenario: DumbScenario): Job? =
         processingScope?.launch {
+            dumbActionExecutor.onScenarioStarted()
             dumbScenario.repeat {
                 dumbScenario.dumbActions.forEach { dumbAction ->
                     dumbActionExecutor.executeDumbAction(dumbAction, dumbScenario.randomize)

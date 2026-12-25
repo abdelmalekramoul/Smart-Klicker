@@ -23,6 +23,7 @@
       -->
     <string name="dialog_overlay_title_dumb_action_type">Type d\'action</string>
     <string name="dialog_overlay_title_dumb_scenario_config">Scénario</string>
+    <string name="dialog_overlay_title_touch_recorder">Enregistrer mes gestes</string>
 
     <!--
       - Text for menu items.
@@ -30,6 +31,8 @@
       -->
     <string name="menu_item_title_dumb_actions">Actions</string>
     <string name="menu_item_title_dumb_config">Config</string>
+    <string name="button_text_touch_recorder_add">Ajouter</string>
+    <string name="button_text_touch_recorder_replace">Remplacer</string>
 
     <!--
       - Text for items in a list or vertical layout.
@@ -68,6 +71,9 @@
       - Views handles any length here, so no limitations.
       -->
     <string name="message_dumb_brief_empty_action_list">Vous avez besoin d\'au moins une action
+    <string name="message_touch_recorder_existing_actions">Ce scénario a déjà des actions. Ajouter l’enregistrement à la suite, ou les remplacer ?</string>
+    <string name="overlay_instructions_touch_recorder">Enregistrement en cours. Utilisez votre téléphone normalement : l’application réagit quand vous levez le doigt. Appuyez sur stop pour terminer.</string>
+    <string name="overlay_warning_touch_recorder_too_fast">Trop rapide ! Un geste peut manquer. Attendez que l’application réagisse avant de toucher à nouveau.</string>
     pour exécuter un scénario</string>
 
     <!--
@@ -99,4 +105,7 @@
     <string name="content_desc_add_action">Ajouter une nouvelle action au scénario</string>
     <string name="content_desc_show_actions">Afficher ou masquer les actions</string>
     <string name="content_desc_open_action_list">Ouvrir la liste des actions</string>
+    <string name="content_desc_record_touches">Enregistrer mes gestes sur l’écran</string>
+    <string name="content_desc_stop_touch_recording">Arrêter l’enregistrement et le sauvegarder</string>
+    <string name="content_desc_recorded_touches">Gestes enregistrés : %1$d</string>
 </resources>

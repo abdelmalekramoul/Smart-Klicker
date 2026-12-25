@@ -23,6 +23,7 @@
       -->
     <string name="dialog_overlay_title_dumb_action_type">نوع الإجراء</string>
     <string name="dialog_overlay_title_dumb_scenario_config">سيناريو</string>
+    <string name="dialog_overlay_title_touch_recorder">تسجيل لمساتي</string>
 
     <!--
       - Text for menu items.
@@ -30,6 +31,8 @@
       -->
     <string name="menu_item_title_dumb_actions">الإجراءات</string>
     <string name="menu_item_title_dumb_config">التكوين</string>
+    <string name="button_text_touch_recorder_add">إضافة</string>
+    <string name="button_text_touch_recorder_replace">استبدال</string>
 
     <!--
       - Text for items in a list or vertical layout.
@@ -70,6 +73,9 @@
       - Views handles any length here, so no limitations.
       -->
     <string name="message_dumb_brief_empty_action_list">تحتاج إلى إجراء واحد على الأقل لتنفيذ السيناريو</string>
+    <string name="message_touch_recorder_existing_actions">يحتوي هذا السيناريو على إجراءات بالفعل. هل تريد إضافة التسجيل بعدها أم استبدالها؟</string>
+    <string name="overlay_instructions_touch_recorder">جارٍ التسجيل. استخدم هاتفك بشكل طبيعي: يستجيب التطبيق عندما ترفع إصبعك. اضغط على إيقاف عند الانتهاء.</string>
+    <string name="overlay_warning_touch_recorder_too_fast">سريع جدًا! قد تكون هناك لمسة ناقصة. انتظر استجابة التطبيق قبل اللمس مرة أخرى.</string>
 
     <!--
       - List header.
@@ -100,5 +106,8 @@
     <string name="content_desc_add_action">أضف إجراءً جديدًا إلى السيناريو</string>
     <string name="content_desc_show_actions">إظهار أو إخفاء الإجراءات التي تم إنشاؤها</string>
     <string name="content_desc_open_action_list">افتح قائمة الإجراءات</string>
+    <string name="content_desc_record_touches">تسجيل لمساتي على الشاشة</string>
+    <string name="content_desc_stop_touch_recording">إيقاف التسجيل وحفظه</string>
+    <string name="content_desc_recorded_touches">اللمسات المسجلة: %1$d</string>
 
 </resources>

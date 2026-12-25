@@ -23,6 +23,7 @@
       -->
     <string name="dialog_overlay_title_dumb_action_type">Tipo di azione</string>
     <string name="dialog_overlay_title_dumb_scenario_config">Scenario</string>
+    <string name="dialog_overlay_title_touch_recorder">Registra i miei tocchi</string>
 
     <!--
       - Text for menu items.
@@ -30,6 +31,8 @@
       -->
     <string name="menu_item_title_dumb_actions">Azioni</string>
     <string name="menu_item_title_dumb_config">Configurazione</string>
+    <string name="button_text_touch_recorder_add">Aggiungi</string>
+    <string name="button_text_touch_recorder_replace">Sostituisci</string>
 
     <!--
       - Text for items in a list or vertical layout.
@@ -67,6 +70,9 @@
       - Views handles any length here, so no limitations.
       -->
     <string name="message_dumb_brief_empty_action_list">Per eseguire uno scenario è necessaria almeno un\'azione</string>
+    <string name="message_touch_recorder_existing_actions">Questo scenario contiene già delle azioni. Aggiungere la registrazione dopo di esse o sostituirle?</string>
+    <string name="overlay_instructions_touch_recorder">Registrazione in corso. Usa il telefono normalmente: l’app reagisce quando sollevi il dito. Premi stop quando hai finito.</string>
+    <string name="overlay_warning_touch_recorder_too_fast">Troppo veloce! Potrebbe mancare un tocco. Attendi la reazione dell’app prima di toccare di nuovo.</string>
 
     <!--
       - List header.
@@ -97,4 +103,7 @@
     <string name="content_desc_add_action">Aggiungi una nuova azione allo scenario</string>
     <string name="content_desc_show_actions">Mostra o nascondi le azioni create</string>
     <string name="content_desc_open_action_list">Apri l\'elenco delle azioni</string>
+    <string name="content_desc_record_touches">Registra i miei tocchi sullo schermo</string>
+    <string name="content_desc_stop_touch_recording">Ferma la registrazione e salvala</string>
+    <string name="content_desc_recorded_touches">Tocchi registrati: %1$d</string>
 </resources>

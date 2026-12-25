@@ -23,6 +23,7 @@
       -->
     <string name="dialog_overlay_title_dumb_action_type">Тип действия</string>
     <string name="dialog_overlay_title_dumb_scenario_config">Сценарий</string>
+    <string name="dialog_overlay_title_touch_recorder">Запись касаний</string>
 
     <!--
       - Text for menu items.
@@ -30,6 +31,8 @@
       -->
     <string name="menu_item_title_dumb_actions">Действия</string>
     <string name="menu_item_title_dumb_config">Параметры</string>
+    <string name="button_text_touch_recorder_add">Добавить</string>
+    <string name="button_text_touch_recorder_replace">Заменить</string>
 
     <!--
       - Text for items in a list or vertical layout.
@@ -69,6 +72,9 @@
       - Views handles any length here, so no limitations.
       -->
     <string name="message_dumb_brief_empty_action_list">Чтобы использовать сценарий требуется 
+    <string name="message_touch_recorder_existing_actions">В этом сценарии уже есть действия. Добавить запись после них или заменить их?</string>
+    <string name="overlay_instructions_touch_recorder">Идёт запись. Пользуйтесь телефоном как обычно: приложение реагирует, когда вы поднимаете палец. Нажмите «Стоп», когда закончите.</string>
+    <string name="overlay_warning_touch_recorder_too_fast">Слишком быстро! Возможно, касание пропущено. Дождитесь реакции приложения, прежде чем касаться снова.</string>
         хотя бы одно действие</string>
 
     <!--
@@ -100,5 +106,8 @@
     <string name="content_desc_add_action">Добавить новое действие в текущий сценарий</string>
     <string name="content_desc_show_actions">Показать или скрыть созданные действия</string>
     <string name="content_desc_open_action_list">Открыть список действий</string>
+    <string name="content_desc_record_touches">Записать мои касания на экране</string>
+    <string name="content_desc_stop_touch_recording">Остановить и сохранить запись</string>
+    <string name="content_desc_recorded_touches">Записано касаний: %1$d</string>
 
 </resources>
