@@ -22,13 +22,13 @@ package com.smartklicker.app.core.ui.model
  *
  * @param startTimeMs when the first finger touched the screen, in the uptime base.
  * @param gesture what the fingers did, with its exact timings.
- * @param isPerformedBySystem true if the system has already executed the gesture, as for the back and home gestures
- *                            of the navigation bar. It must not be performed again on the application.
+ * @param isAlreadyPerformed true if the gesture already had its effect, as for the back and home gestures of the
+ *                           navigation bar. It must not be performed again on the application.
  */
 data class RecordedTouch(
     val startTimeMs: Long,
     val gesture: RecordedGesture,
-    val isPerformedBySystem: Boolean = false,
+    val isAlreadyPerformed: Boolean = false,
 ) {
 
     /** When the last finger left the screen, in the uptime base. */

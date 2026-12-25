@@ -50,10 +50,10 @@ import kotlin.time.Duration.Companion.milliseconds
 class RecordedTouchPerformerTest {
 
     @Test
-    fun tap_isPerformed_onceTheFingerIsLifted() = runTest {
+    fun tap_isPerformed_asSoonAsTheFingerIsLifted() = runTest {
         val phone = FakePhone(this)
 
-        phone.userDown()
+        phone.userDown(click(id = 1, durationMs = 80))
         wait(80)
         assertTrue(phone.injections.isEmpty())
         phone.userUp(click(id = 1, durationMs = 80))
@@ -61,8 +61,22 @@ class RecordedTouchPerformerTest {
 
         // The duration of a tap has no effect for the application
         assertEquals(listOf(click(id = 1, durationMs = 40)), phone.appActions)
+        assertEquals("The overlay was already open", 80L, phone.injections.single().timeMs)
         assertTrue(phone.performer.isUndisturbed())
-        assertTrue(phone.isOverlayTouchable)
+        assertTrue(phone.openPositions.isEmpty())
+    }
+
+    @Test
+    fun veryShortTap_waitsForTheOverlayToBeOpen() = runTest {
+        val phone = FakePhone(this)
+
+        phone.userDown(click(id = 1, durationMs = 5))
+        wait(5)
+        phone.userUp(click(id = 1, durationMs = 5))
+        advanceUntilIdle()
+
+        assertEquals(listOf(click(id = 1, durationMs = 5)), phone.appActions)
+        assertEquals(32L, phone.injections.single().timeMs)
     }
 
     @Test
@@ -76,7 +90,33 @@ class RecordedTouchPerformerTest {
     }
 
     @Test
-    fun overlay_catchesTheTouchesAgain_onceTheInjectedFingerIsOnTheApplication() = runTest {
+    fun overlay_isOpenOnlyWhereTheFingersArePressed() = runTest {
+        val phone = FakePhone(this)
+        val gesture = gesture(id = 1, fingerCount = 2, durationMs = 500)
+
+        phone.performer.onUserFingerPressed(Point(0, 0), isFirst = true)
+        wait(20)
+        assertEquals(setOf(Point(0, 0)), phone.openPositions)
+        phone.performer.onUserFingerPressed(Point(100, 0), isFirst = false)
+        wait(20)
+        assertEquals(setOf(Point(0, 0), Point(100, 0)), phone.openPositions)
+
+        phone.performer.onUserTouchEnded(listOf(gesture))
+        wait(100)
+        assertEquals(1, phone.injections.size)
+        assertEquals(
+            "All the injected fingers must reach the application",
+            setOf(Point(0, 0), Point(100, 0)),
+            phone.openPositions,
+        )
+        advanceUntilIdle()
+
+        assertEquals(listOf(gesture), phone.appActions)
+        assertTrue(phone.openPositions.isEmpty())
+    }
+
+    @Test
+    fun overlay_isClosed_onceTheInjectedFingerIsOnTheApplication() = runTest {
         val phone = FakePhone(this)
 
         phone.userTouch(click(id = 1, durationMs = 800))
@@ -84,31 +124,19 @@ class RecordedTouchPerformerTest {
 
         assertEquals(1, phone.injections.size)
         assertTrue(phone.appActions.isEmpty())
-        assertTrue(phone.isOverlayTouchable)
+        assertTrue(phone.openPositions.isEmpty())
     }
 
     @Test
-    fun overlay_letsAllTheFingersOfAGestureThrough() = runTest {
+    fun nothingToPerform_overlayIsClosed() = runTest {
         val phone = FakePhone(this)
 
-        phone.userTouch(gesture(id = 1, fingerCount = 2, durationMs = 500))
-        wait(100)
-        assertEquals(1, phone.injections.size)
-        assertFalse(phone.isOverlayTouchable)
+        phone.userDown(click(id = 1))
+        wait(30)
+        phone.userUp()
         advanceUntilIdle()
 
-        assertEquals(listOf(gesture(id = 1, fingerCount = 2, durationMs = 500)), phone.appActions)
-        assertTrue(phone.isOverlayTouchable)
-    }
-
-    @Test
-    fun nothingToPerform_overlayStaysTouchable() = runTest {
-        val phone = FakePhone(this)
-
-        phone.userTouch()
-        wait(33)
-
-        assertTrue(phone.isOverlayTouchable)
+        assertTrue(phone.openPositions.isEmpty())
         assertTrue(phone.injections.isEmpty())
     }
 
@@ -116,10 +144,11 @@ class RecordedTouchPerformerTest {
     fun nothingIsInjected_whileTheUserTouchesTheScreen() = runTest {
         val phone = FakePhone(this)
 
-        phone.userTouch(click(id = 1))
+        phone.userDown(click(id = 1))
+        phone.userUp(click(id = 1))
         // Before the system has applied the change of the overlay
         wait(10)
-        phone.userDown()
+        phone.userDown(click(id = 2))
         wait(1_000)
         assertTrue(phone.injections.isEmpty())
         phone.userUp(click(id = 2, durationMs = 1_000))
@@ -134,7 +163,7 @@ class RecordedTouchPerformerTest {
         val phone = FakePhone(this)
 
         phone.userTouch(click(id = 1))
-        wait(60)
+        wait(20)
         assertEquals(1, phone.injections.size)
         phone.userTouch(click(id = 2))
         advanceUntilIdle()
@@ -159,18 +188,18 @@ class RecordedTouchPerformerTest {
 
     @Test
     fun injectionCaughtByTheOverlay_isPerformedAgain_andTheNextOnesWaitLonger() = runTest {
-        val phone = FakePhone(this, overlayLatencyMs = 50)
+        val phone = FakePhone(this, overlayLatencyMs = 80)
 
         phone.userTouch(click(id = 1))
         advanceUntilIdle()
         assertEquals(listOf(click(id = 1)), phone.appActions)
-        assertEquals(2, phone.injections.size)
+        assertEquals(3, phone.injections.size)
 
         wait(1_000)
         phone.userTouch(click(id = 2))
         advanceUntilIdle()
         assertEquals(listOf(click(id = 1), click(id = 2)), phone.appActions)
-        assertEquals(3, phone.injections.size)
+        assertEquals(4, phone.injections.size)
         assertTrue(phone.performer.isUndisturbed())
     }
 
@@ -193,16 +222,18 @@ class RecordedTouchPerformerTest {
     }
 
     @Test
-    fun touchMissedByTheOverlay_warnsTheUser() = runTest {
-        val phone = FakePhone(this)
+    fun touchThroughTheOverlay_isATapAtThePreviousPosition() = runTest {
+        val phone = FakePhone(this, overlayLatencyMs = 30)
 
-        phone.userTouch(gesture(id = 1, fingerCount = 2, durationMs = 500))
-        wait(100)
-        phone.userTouch(click(id = 2))
+        phone.userTouch(click(id = 1))
+        // The overlay is not closed yet
+        wait(20)
+        phone.userDown(click(id = 1))
         advanceUntilIdle()
 
-        assertFalse(phone.performer.isUndisturbed())
-        assertTrue(phone.appActions.isEmpty())
+        assertEquals(listOf(Point(10, 20)), phone.touchesThroughOverlay)
+        assertEquals("The interrupted tap is performed again", listOf(click(id = 1)), phone.appActions)
+        assertTrue(phone.performer.isUndisturbed())
     }
 
     @Test
@@ -210,11 +241,11 @@ class RecordedTouchPerformerTest {
         val phone = FakePhone(this)
 
         phone.userTouch(click(id = 1))
-        wait(130)
-        phone.userTouch(click(id = 2))
+        wait(100)
+        phone.userTouch(click(id = 1))
         advanceUntilIdle()
 
-        assertEquals(listOf(click(id = 1), click(id = 2)), phone.appActions)
+        assertEquals(listOf(click(id = 1), click(id = 1)), phone.appActions)
         assertEquals(2, phone.injections.size)
         assertTrue(phone.injections[1].timeMs - phone.injections[0].timeMs < ANDROID_DOUBLE_TAP_TIMEOUT_MS)
         assertTrue(phone.performer.isUndisturbed())
@@ -233,6 +264,25 @@ class RecordedTouchPerformerTest {
 
         assertEquals(clicks, phone.appActions)
         assertEquals(clicks.size, phone.injections.size)
+        assertTrue(phone.touchesThroughOverlay.isEmpty())
+        assertTrue(phone.performer.isUndisturbed())
+    }
+
+    @Test
+    fun seriesQuickerThanTheApplication_isPerformedAtItsEnd() = runTest {
+        val phone = FakePhone(this)
+        val clicks = (1L..20L).map { id -> click(id) }
+
+        clicks.forEach { click ->
+            phone.userTouch(click)
+            wait(30)
+        }
+        // Only the first one was attempted
+        assertEquals(1, phone.injections.size)
+        advanceUntilIdle()
+
+        assertEquals(clicks, phone.appActions)
+        assertEquals(clicks.size + 1, phone.injections.size)
         assertTrue(phone.performer.isUndisturbed())
     }
 
@@ -246,8 +296,55 @@ class RecordedTouchPerformerTest {
         assertEquals(listOf(click(id = 1, durationMs = 300), click(id = 2, durationMs = 400)), phone.appActions)
     }
 
+    @Test
+    fun withoutPreciseOpening_overlayIsOpenOnlyForTheInjectedFinger() = runTest {
+        val phone = FakePhone(this, isOpeningPrecise = false)
+
+        phone.userDown(click(id = 1, durationMs = 800))
+        wait(800)
+        assertTrue(phone.openPositions.isEmpty())
+        phone.userUp(click(id = 1, durationMs = 800))
+        wait(32)
+        assertEquals(setOf(Point(10, 20)), phone.openPositions)
+        wait(20)
+        assertTrue(phone.openPositions.isEmpty())
+        advanceUntilIdle()
+
+        assertEquals(listOf(click(id = 1, durationMs = 800)), phone.appActions)
+    }
+
+    @Test
+    fun withoutPreciseOpening_touchThroughTheOverlayIsUnknown_andTheUserIsWarned() = runTest {
+        val phone = FakePhone(this, isOpeningPrecise = false)
+
+        phone.userTouch(gesture(id = 1, fingerCount = 2, durationMs = 500))
+        wait(100)
+        phone.userDown(click(id = 2))
+        advanceUntilIdle()
+
+        assertEquals(listOf<Point?>(null), phone.touchesThroughOverlay)
+        assertFalse(phone.performer.isUndisturbed())
+        assertTrue(phone.appActions.isEmpty())
+    }
+
+    @Test
+    fun withoutPreciseOpening_quickSeries_isRecordedAndPerformedCompletely() = runTest {
+        val phone = FakePhone(this, isOpeningPrecise = false)
+        val clicks = (1L..20L).map { id -> click(id) }
+
+        clicks.forEach { click ->
+            phone.userTouch(click)
+            wait(110)
+        }
+        advanceUntilIdle()
+
+        assertEquals(clicks, phone.appActions)
+        assertTrue(phone.touchesThroughOverlay.isEmpty())
+        assertTrue(phone.performer.isUndisturbed())
+    }
+
     private suspend fun FakePhone.userTouch(vararg actions: DumbAction) {
-        userDown()
+        userDown(actions.first())
         wait(USER_TAP_DURATION_MS)
         userUp(*actions)
     }
@@ -267,7 +364,7 @@ class RecordedTouchPerformerTest {
             repeatCount = 1,
             isRepeatInfinite = false,
             repeatDelayMs = 0L,
-            position = Point(10, 20),
+            position = Point(id.toInt() * 10, id.toInt() * 20),
             pressDurationMs = durationMs,
         )
 
@@ -296,57 +393,65 @@ class RecordedTouchPerformerTest {
 private class Injection(val timeMs: Long, val action: DumbAction)
 
 /**
- * The behavior of Android with the touches: they go to the overlay or to the application depending on the state of the
- * overlay when the finger is pressed, the overlay takes some time to change its state, and a touch of the user cancels
- * the injected ones.
+ * The behavior of Android with the touches: they go to the overlay or to the application depending on where the overlay
+ * is open when the finger is pressed, the overlay takes some time to open and close, and a touch of the user cancels the
+ * injected ones.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 private class FakePhone(
     private val scope: TestScope,
     private val overlayLatencyMs: Long = 16,
+    private val isOpeningPrecise: Boolean = true,
 ) {
 
     val performer = RecordedTouchPerformer(
         scope = scope,
         execute = ::inject,
-        setOverlayTouchable = ::setOverlayTouchable,
+        setOpenPositions = ::setOpenPositions,
+        isOpeningPrecise = isOpeningPrecise,
         uptimeMs = { scope.currentTime },
     )
 
     /** All the injected actions, and the ones received by the application until their end. */
     val injections: MutableList<Injection> = mutableListOf()
     val appActions: MutableList<DumbAction> = mutableListOf()
+    /** The position given by the performer for each touch of the user missed by the overlay. */
+    val touchesThroughOverlay: MutableList<Point?> = mutableListOf()
 
-    var isOverlayTouchable: Boolean = true
+    var openPositions: Set<Point> = emptySet()
         private set
 
     private val userTouchCount: MutableStateFlow<Int> = MutableStateFlow(0)
     private var isUserOnOverlay: Boolean = false
 
-    fun userDown() {
+    /** Press a finger where [action] starts. */
+    fun userDown(action: DumbAction) {
         userTouchCount.value++
-        isUserOnOverlay = isOverlayTouchable
-        if (isUserOnOverlay) performer.onUserTouchStarted()
-        else performer.onTouchThroughOverlay(isInjected = false)
+        isUserOnOverlay = isOverlayCatching(action)
+        if (isUserOnOverlay) performer.onUserFingerPressed(action.pressPosition(), isFirst = true)
+        else touchesThroughOverlay.add(performer.onUserTouchThroughOverlay())
     }
 
     fun userUp(vararg actions: DumbAction) {
         if (isUserOnOverlay) performer.onUserTouchEnded(actions.toList())
     }
 
-    private fun setOverlayTouchable(isTouchable: Boolean) {
+    private fun setOpenPositions(positions: Set<Point>) {
         scope.launch {
             delay(overlayLatencyMs.milliseconds)
-            isOverlayTouchable = isTouchable
+            openPositions = positions
         }
     }
+
+    private fun isOverlayCatching(action: DumbAction): Boolean =
+        if (isOpeningPrecise) action.pressPosition() !in openPositions else openPositions.isEmpty()
 
     private suspend fun inject(action: DumbAction): Boolean {
         injections.add(Injection(scope.currentTime, action))
 
-        val isCaught = isOverlayTouchable
+        val isCaught = isOverlayCatching(action)
         if (isCaught) assertTrue(performer.onInjectedTouchCaught())
-        else performer.onTouchThroughOverlay(isInjected = true)
+        else performer.onInjectedTouchThroughOverlay()
 
         val initialUserTouchCount = userTouchCount.value
         val interruption = withTimeoutOrNull(action.durationMs().milliseconds) {
@@ -357,6 +462,13 @@ private class FakePhone(
         if (!isCaught) appActions.add(action)
         return true
     }
+
+    private fun DumbAction.pressPosition(): Point =
+        when (this) {
+            is DumbAction.DumbClick -> position
+            is DumbAction.DumbGesture -> (fingers.first().motions.first() as DumbGestureFingerMotion.Press).position
+            is DumbAction.DumbPause -> error("Nothing is pressed")
+        }
 
     private fun DumbAction.durationMs(): Long =
         when (this) {

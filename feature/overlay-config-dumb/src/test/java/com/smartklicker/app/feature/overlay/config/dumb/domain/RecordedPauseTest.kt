@@ -57,7 +57,7 @@ class RecordedPauseTest {
     fun afterASystemGesture_isTheUntouchedTime() {
         assertEquals(
             750L,
-            getPauseDurationMsBetween(touch(0L, 250L, isPerformedBySystem = true), touch(1_000L, 50L)),
+            getPauseDurationMsBetween(touch(0L, 250L, isAlreadyPerformed = true), touch(1_000L, 50L)),
         )
     }
 
@@ -67,6 +67,6 @@ class RecordedPauseTest {
         assertEquals(0L, getPauseDurationMsBetween(touch(0L, 1_000L), touch(900L, 50L)))
     }
 
-    private fun touch(startTimeMs: Long, durationMs: Long, isPerformedBySystem: Boolean = false): RecordedTouch =
-        RecordedTouch(startTimeMs, RecordedGesture.Click(PointF(1f, 2f), durationMs), isPerformedBySystem)
+    private fun touch(startTimeMs: Long, durationMs: Long, isAlreadyPerformed: Boolean = false): RecordedTouch =
+        RecordedTouch(startTimeMs, RecordedGesture.Click(PointF(1f, 2f), durationMs), isAlreadyPerformed)
 }

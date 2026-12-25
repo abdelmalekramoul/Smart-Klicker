@@ -9,7 +9,7 @@ on:
       - 'documentation/**'
       - 'fastlane/**'
       - '.github/phone-test/**'
-      - '.github/workflows/try on a virtual phone.yml'
+      - '.github/workflows/try-on-a-virtual-phone.yml'
 
 # Two releases can't be built at the same time, only the latest changes are published
 concurrency:
@@ -117,6 +117,15 @@ jobs:
           name: apks
           path: dist/*.apk
           if-no-files-found: error
+
+  # The virtual phones of GitHub are sometimes too slow: the version is published even if this fails
+  phones:
+    name: Virtual phones
+    needs: build
+    uses: ./.github/workflows/try-on-a-virtual-phone.yml
+    permissions:
+      actions: read
+      contents: read
 
   # Write [no release] in the message of a commit to only test and build it
   publish:

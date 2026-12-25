@@ -159,7 +159,7 @@ class DumbScenarioRecorderViewModelTest {
 
     @Test
     fun systemGesture_isRecordedButNotExecutedAgain() {
-        record(click(startTimeMs = 0L).copy(isPerformedBySystem = true))
+        record(click(startTimeMs = 0L).copy(isAlreadyPerformed = true))
         testDispatcher.scheduler.advanceUntilIdle()
 
         coVerify(exactly = 0) { mockActionExecutor.executeRecordedAction(any()) }
@@ -174,16 +174,36 @@ class DumbScenarioRecorderViewModelTest {
         record(click(startTimeMs = 0L))
         record(click(startTimeMs = 1_000L), click(startTimeMs = 1_050L))
         record()
-        viewModel.onTouchThroughOverlay(isInjected = false)
         testDispatcher.scheduler.advanceUntilIdle()
 
-        assertEquals(DumbScenarioRecorderUiState(touchCount = 3, disturbedTouchCount = 1), viewModel.uiState.value)
+        assertEquals(DumbScenarioRecorderUiState(touchCount = 3, disturbedTouchCount = 0), viewModel.uiState.value)
+    }
+
+    @Test
+    fun touchThroughTheOverlay_isRecordedButNotExecutedAgain() {
+        viewModel.onFingerPressed(PointF(100.4f, 200.6f), isFirst = true)
+        viewModel.onTouchEnded(context, touches = emptyList())
+        viewModel.onTouchThroughOverlay(context, isInjected = false, pressTimeMs = 1_000L)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        coVerify(exactly = 0) { mockActionExecutor.executeRecordedAction(any()) }
+        viewModel.saveRecording(context, replaceActions = true)
+        savedActions!!.single().assertIsClick(Point(100, 201), 50L)
+    }
+
+    @Test
+    fun overlay_isOpenWhereTheFingerIsPressed() {
+        viewModel.onFingerPressed(PointF(100.4f, 200.6f), isFirst = true)
+        assertEquals(setOf(Point(100, 201)), viewModel.overlayPassThrough.positions)
+
+        viewModel.onTouchEnded(context, touches = emptyList())
+        assertTrue(viewModel.overlayPassThrough.positions.isEmpty())
     }
 
     private fun record(vararg touches: RecordedTouch) {
         // The time doesn't pass by itself: the end of a series of quick touches would never come
         ShadowSystemClock.advanceBy(Duration.ofSeconds(1))
-        viewModel.onTouchStarted()
+        viewModel.onFingerPressed(PointF(1f, 2f), isFirst = true)
         viewModel.onTouchEnded(context, touches.toList())
     }
 

@@ -16,9 +16,16 @@
  */
 package com.smartklicker.app.core.ui.composable.gesture
 
+import android.content.Context
+import android.graphics.Insets
+import android.graphics.PointF
+import android.os.Build
 import android.view.MotionEvent
 import android.view.ViewConfiguration
+import android.view.WindowInsets
+import android.view.WindowManager
 
+import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -44,7 +51,7 @@ import androidx.compose.ui.unit.dp
 
 import com.smartklicker.app.core.common.designsystem.theme.SmartKlickerTheme
 import com.smartklicker.app.core.common.overlays.composable.ScreenOverlay
-import com.smartklicker.app.core.common.overlays.composable.ScreenOverlayTouchability
+import com.smartklicker.app.core.common.overlays.composable.ScreenOverlayPassThrough
 import com.smartklicker.app.core.ui.internal.gesture.TouchRecorder
 import com.smartklicker.app.core.ui.model.RecordedTouch
 
@@ -54,29 +61,29 @@ import com.smartklicker.app.core.ui.model.RecordedTouch
  * and the path of the fingers is drawn.
  *
  * Android gives a touch to a single window: the application below doesn't receive the recorded ones. The caller can
- * inject them again on the application, using [touchability] for the time needed for the injected finger to go through
+ * inject them again on the application, using [passThrough] for the time needed for the injected fingers to go through
  * this overlay.
  *
  * Only usable in the content of a MenuDestination.
  *
- * @param touchability allows to let the touches reach the application below. They are not recorded.
+ * @param passThrough allows to let some touches reach the application below. They are not recorded.
  * @param message displayed at the top of the screen while [isMessageVisible] is true.
- * @param onTouchStarted called when the user puts a first finger on the screen.
+ * @param onFingerPressed called when the user puts a finger on the screen, with its screen position.
  * @param onTouchEnded called when the user has lifted all fingers, with what was recorded. Usually a single touch, and
  *                     nothing if it was cancelled by the system. Its positions are screen positions.
- * @param onTouchThroughOverlay called when [touchability] has let a first finger reach the application below.
- *                              isInjected is false if it is a finger of the user.
+ * @param onTouchThroughOverlay called when [passThrough] has let a first finger reach the application below, with
+ *                              the time of its press. isInjected is false if it is a finger of the user.
  * @param onInjectedTouchCaught called when an injected finger is caught by this overlay. Return true to ignore it,
  *                              false to record it as a touch of the user.
  */
 @Composable
 fun TouchRecorderScreenOverlay(
-    touchability: ScreenOverlayTouchability,
+    passThrough: ScreenOverlayPassThrough,
     message: String,
     isMessageVisible: Boolean,
-    onTouchStarted: () -> Unit,
+    onFingerPressed: (position: PointF, isFirst: Boolean) -> Unit,
     onTouchEnded: (touches: List<RecordedTouch>) -> Unit,
-    onTouchThroughOverlay: (isInjected: Boolean) -> Unit,
+    onTouchThroughOverlay: (isInjected: Boolean, pressTimeMs: Long) -> Unit,
     onInjectedTouchCaught: () -> Boolean,
 ) {
     // The content of the ScreenOverlay is lost when the menu is hidden: the states are hoisted here
@@ -92,19 +99,21 @@ fun TouchRecorderScreenOverlay(
     var isTouchIgnored by remember { mutableStateOf(false) }
 
     ScreenOverlay(
-        touchability = touchability,
+        passThrough = passThrough,
         onTouchEvent = { event ->
-            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-                isTouchIgnored = event.isInjected() && onInjectedTouchCaught()
-                if (!isTouchIgnored) onTouchStarted()
-            }
+            val isFirstFingerPressed = event.actionMasked == MotionEvent.ACTION_DOWN
+            if (isFirstFingerPressed) isTouchIgnored = event.isInjected() && onInjectedTouchCaught()
 
             if (!isTouchIgnored) {
+                if (isFirstFingerPressed || event.actionMasked == MotionEvent.ACTION_POINTER_DOWN) {
+                    val index = event.actionIndex
+                    onFingerPressed(PointF(event.getX(index), event.getY(index)), isFirstFingerPressed)
+                }
                 fingerPaths.onTouchEvent(event)
                 recorder.processEvent(event)?.let(onTouchEnded)
             }
         },
-        onOutsideTouch = { event -> onTouchThroughOverlay(event.isInjected()) },
+        onOutsideTouch = { event -> onTouchThroughOverlay(event.isInjected(), event.eventTime) },
     ) {
         Box(
             modifier = Modifier
@@ -112,6 +121,11 @@ fun TouchRecorderScreenOverlay(
                 .onSizeChanged { size ->
                     recorder.screenWidth = size.width
                     recorder.screenHeight = size.height
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        val systemGestureInsets = context.getSystemGestureInsets()
+                        recorder.backGestureLeftEdge = systemGestureInsets.left
+                        recorder.backGestureRightEdge = systemGestureInsets.right
+                    }
                 },
         ) {
             FingerPathsCanvas(fingerPaths)
@@ -180,6 +194,12 @@ private fun FingerPathsCanvas(fingerPaths: FingerPaths) {
  */
 private fun MotionEvent.isInjected(): Boolean =
     pointerCount > 0 && getToolType(0) == MotionEvent.TOOL_TYPE_UNKNOWN
+
+/** The window of the overlay itself doesn't receive any inset. */
+@RequiresApi(Build.VERSION_CODES.R)
+private fun Context.getSystemGestureInsets(): Insets =
+    getSystemService(WindowManager::class.java).maximumWindowMetrics.windowInsets
+        .getInsets(WindowInsets.Type.systemGestures())
 
 /** The maximum distance between the finger of the user and the recorded one. */
 private val POSITION_TOLERANCE = 3.dp

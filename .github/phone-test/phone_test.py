@@ -109,6 +109,10 @@ class Touch:
                f"from {tuple(round(v) for v in self.fingers[0].positions[0][1:])} " \
                f"to {tuple(round(v) for v in self.fingers[0].positions[-1][1:])}"
 
+    def describe_positions(self):
+        return " / ".join(
+            " ".join(f"{t - self.start:.0f}:{x:.0f},{y:.0f}" for t, x, y in finger.positions) for finger in self.fingers)
+
 
 def distance(a, b):
     return ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
@@ -323,7 +327,9 @@ class TouchScreen:
         self.phone = phone
         description = shell("getevent -lp")
         devices = re.split(r"add device \d+: ", description)[1:]
-        self.description = next(d for d in devices if "ABS_MT_POSITION_X" in d)
+        touch_screens = [d for d in devices if "ABS_MT_POSITION_X" in d]
+        # A virtual phone has one touch screen for each display it can have: the first one is not always listed first
+        self.description = next((d for d in touch_screens if "multi_touch_1\"" in d), touch_screens[0])
         self.device = self.description.split()[0]
         print("Touch screen:", self.description)
         self.max_x, self.max_y = (
@@ -438,6 +444,9 @@ class Checks:
             self.check(abs(start_error) <= start_tolerance, f"{name}: starts {start_error:+.0f} ms")
             self.check(abs(duration_error) <= duration_tolerance, f"{name}: duration {duration_error:+.0f} ms")
             self.check(distance_error <= distance_tolerance, f"{name}: {distance_error:.1f} px away")
+            if distance_error > distance_tolerance:
+                print("     expected:", a.describe_positions())
+                print("     got:", b.describe_positions())
 
 
 def expected_starts(touches):
@@ -528,9 +537,9 @@ def add_gestures(screen, phone, left, right):
     screen.swipe(lambda p: [(x(0.1 + 0.8 * (1 - (1 - p) ** 2)), height * (0.40 + 0.2 * p * p))], ms=900).up().wait(1800)
     # Double tap
     screen.tap(x(0.4), height * 0.35, ms=50).wait(120).tap(x(0.4), height * 0.35, ms=50).wait(900)
-    # Quick series
-    for _ in range(8):
-        screen.tap(x(0.7), height * 0.55, ms=50).wait(90)
+    # Quick series, a finger is never pressed twice exactly at the same place
+    for index in range(8):
+        screen.tap(x(0.7) + index * 7 % 10, height * 0.55 + index * 5 % 9, ms=50).wait(90)
     screen.wait(1500)
     # Pinch
     screen.down(x(0.45), height * 0.50).wait(20).down(x(0.55), height * 0.52, slot=1)
@@ -604,7 +613,8 @@ def run(phone, checks):
                    start_tolerance=60, duration_tolerance=22, distance_tolerance=RECORD_TOLERANCE_DP * phone.density + 2)
     back = scenario[BACK_INDEX]
     print(f"  Back gesture: {back.describe()}")
-    checks.check(abs(back.duration - SYSTEM_GESTURE_MS) <= 1 and back.fingers[0].length() > phone.width * 0.35,
+    is_complete = min(abs(back.duration - ms) for ms in (SYSTEM_GESTURE_MS, real[BACK_INDEX].duration)) <= 22
+    checks.check(is_complete and back.fingers[0].length() > phone.width * 0.35,
                  f"The back gesture is not complete in the scenario: {back.describe()}")
 
     print("\n--- Playing ---")

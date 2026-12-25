@@ -19,6 +19,7 @@ package com.smartklicker.app.core.common.overlays.internal.window.menu
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.PixelFormat
+import android.graphics.Point
 import android.util.Log
 import android.view.MotionEvent
 import android.view.View
@@ -79,6 +80,8 @@ internal class ScreenOverlayWindow(
     }
 
     private var rootView: OverlayRootLayout? = null
+    /** Null if this version of Android can't let the touches go through a part of the window: all or nothing. */
+    private var touchableRegion: WindowTouchableRegion? = null
     private val layers: MutableList<ScreenOverlayLayer> = mutableListOf()
 
     /** @return false if the window can't be added, as when the accessibility service is unbound or being torn down. */
@@ -99,6 +102,7 @@ internal class ScreenOverlayWindow(
 
         Log.d(TAG, "Window added")
         rootView = root
+        touchableRegion = WindowTouchableRegion.create(root)
         return true
     }
 
@@ -111,6 +115,7 @@ internal class ScreenOverlayWindow(
         layers.clear()
         windowManager.safeRemoveViewImmediate(root)
         rootView = null
+        touchableRegion = null
     }
 
     /**
@@ -152,20 +157,29 @@ internal class ScreenOverlayWindow(
         rootView?.dispatchScreenTouchEvent(screenEvent)
     }
 
-    /** Touches go through the window while it displays nothing, or nothing touchable. */
+    /** Touches go through the window while it displays nothing, or where its content lets them do so. */
     private fun updateWindowState() {
         val root = rootView ?: return
 
-        val shown = layers.any(ScreenOverlayLayer::isVisible)
-        val flags = when {
-            !shown -> SCREEN_OVERLAY_HIDDEN_FLAGS
-            layers.none { layer -> layer.isVisible && layer.isTouchable } -> SCREEN_OVERLAY_NOT_TOUCHABLE_FLAGS
-            else -> SCREEN_OVERLAY_SHOWN_FLAGS
+        val visibleLayers = layers.filter(ScreenOverlayLayer::isVisible)
+        // A layer without pass through keeps all the touches
+        val passThroughPositions = visibleLayers
+            .map { layer -> layer.passThroughPositions.orEmpty() }
+            .reduceOrNull { positions, otherPositions -> positions intersect otherPositions }
+            .orEmpty()
+        touchableRegion?.setHoles(passThroughPositions)
+
+        var flags = if (visibleLayers.isEmpty()) SCREEN_OVERLAY_HIDDEN_FLAGS else SCREEN_OVERLAY_SHOWN_FLAGS
+        if (visibleLayers.any { layer -> layer.passThroughPositions != null }) {
+            flags = flags or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
         }
-        root.visibility = if (shown) View.VISIBLE else View.GONE
+        if (touchableRegion == null && passThroughPositions.isNotEmpty()) {
+            flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        }
+        root.visibility = if (visibleLayers.isEmpty()) View.GONE else View.VISIBLE
 
         if (layoutParams.flags == flags) return
-        Log.d(TAG, "Window ${if (shown) "shown" else "hidden"}, " +
+        Log.d(TAG, "Window ${if (visibleLayers.isEmpty()) "hidden" else "shown"}, " +
                 "isTouchable=${flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE == 0}")
         layoutParams.flags = flags
         windowManager.updateViewLayout(root, layoutParams)
@@ -212,7 +226,7 @@ internal interface ScreenOverlayTouchListener {
     /** @return false to give the event to the content of the layers. */
     fun onTouchEvent(event: MotionEvent): Boolean
 
-    /** A touch has reached the windows below, because no visible layer is touchable. */
+    /** A touch has reached the windows below, because the visible layers let it go through them. */
     fun onOutsideTouch(event: MotionEvent)
 }
 
@@ -224,7 +238,8 @@ internal class ScreenOverlayLayer(
 
     var isVisible: Boolean = false
         private set
-    var isTouchable: Boolean = true
+    /** Where a finger must reach the windows below. Null if the layer never needs it. */
+    var passThroughPositions: Set<Point>? = null
         private set
 
     /** Not animated: once hidden, the touches must immediately reach the application below. */
@@ -238,10 +253,10 @@ internal class ScreenOverlayLayer(
     }
 
     @MainThread
-    fun setTouchable(touchable: Boolean) {
-        if (isTouchable == touchable) return
+    fun setPassThroughPositions(positions: Set<Point>?) {
+        if (passThroughPositions == positions) return
 
-        isTouchable = touchable
+        passThroughPositions = positions
         onStateChanged()
     }
 }
@@ -253,9 +268,5 @@ private const val SCREEN_OVERLAY_SHOWN_FLAGS: Int =
 
 private const val SCREEN_OVERLAY_HIDDEN_FLAGS: Int =
     SCREEN_OVERLAY_SHOWN_FLAGS or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-
-/** The content is displayed, but the touches reach the windows below. Their first event is still watched. */
-private const val SCREEN_OVERLAY_NOT_TOUCHABLE_FLAGS: Int =
-    SCREEN_OVERLAY_HIDDEN_FLAGS or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
 
 private const val TAG = "ScreenOverlayWindow"

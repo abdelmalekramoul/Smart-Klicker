@@ -288,7 +288,7 @@ class TouchRecorderTests {
 
         val touch = cancel(timeMs = 35L).single()
 
-        assertTrue(touch.isPerformedBySystem)
+        assertTrue(touch.isAlreadyPerformed)
         assertEquals(PointF(402f, 900f), touch.singleFinger().lastPosition())
     }
 
@@ -299,7 +299,7 @@ class TouchRecorderTests {
 
         val touch = cancel(timeMs = 35L).single()
 
-        assertTrue(touch.isPerformedBySystem)
+        assertTrue(touch.isAlreadyPerformed)
         assertEquals(PointF(500f, 1195f), touch.singleFinger().lastPosition())
     }
 
@@ -312,11 +312,75 @@ class TouchRecorderTests {
         // And the next one is not affected
         down(id = 0, x = 10f, y = 10f, timeMs = 100L)
         val touch = up(id = 0, timeMs = 150L).single()
-        assertFalse(touch.isPerformedBySystem)
+        assertFalse(touch.isAlreadyPerformed)
         assertEquals(RecordedGesture.Click(PointF(10f, 10f), 50L), touch.gesture)
     }
 
+    // --- Back gestures executed by the system without cancelling them ---
+
+    @Test
+    fun `complete back gesture is recorded as it is, and not performed again`() {
+        setBackGestureEdges(widthPx = 80)
+
+        down(id = 0, x = 2f, y = 900f, timeMs = 0L)
+        move(id = 0, x = 302f, y = 910f, timeMs = 100L)
+        val leftSwipe = up(id = 0, timeMs = 100L).single()
+        assertTrue(leftSwipe.isAlreadyPerformed)
+        assertEquals(PointF(302f, 910f), leftSwipe.singleFinger().lastPosition())
+
+        down(id = 0, x = 990f, y = 900f, timeMs = 1_000L)
+        move(id = 0, x = 700f, y = 910f, timeMs = 1_100L)
+        assertTrue(up(id = 0, timeMs = 1_100L).single().isAlreadyPerformed)
+    }
+
+    @Test
+    fun `other touches on the edges are performed`() {
+        setBackGestureEdges(widthPx = 80)
+
+        // Tap
+        down(id = 0, x = 2f, y = 900f, timeMs = 0L)
+        assertFalse(up(id = 0, timeMs = 50L).single().isAlreadyPerformed)
+
+        // Vertical scroll
+        down(id = 0, x = 2f, y = 900f, timeMs = 1_000L)
+        move(id = 0, x = 20f, y = 300f, timeMs = 1_100L)
+        assertFalse(up(id = 0, timeMs = 1_100L).single().isAlreadyPerformed)
+
+        // Drag after a long press
+        down(id = 0, x = 2f, y = 900f, timeMs = 2_000L)
+        move(id = 0, x = 302f, y = 900f, timeMs = 2_600L)
+        assertFalse(up(id = 0, timeMs = 2_600L).single().isAlreadyPerformed)
+
+        // Swipe with two fingers
+        down(id = 0, x = 2f, y = 900f, timeMs = 3_000L)
+        down(id = 1, x = 2f, y = 1_100f, timeMs = 3_010L)
+        move(id = 0, x = 302f, y = 900f, timeMs = 3_100L)
+        release(id = 0, timeMs = 3_100L)
+        assertFalse(up(id = 1, timeMs = 3_100L).single().isAlreadyPerformed)
+    }
+
+    @Test
+    fun `swipe away from the edges, or without back gesture, is performed`() {
+        down(id = 0, x = 2f, y = 900f, timeMs = 0L)
+        move(id = 0, x = 302f, y = 900f, timeMs = 100L)
+        assertFalse(up(id = 0, timeMs = 100L).single().isAlreadyPerformed)
+
+        down(id = 0, x = 999f, y = 900f, timeMs = 1_000L)
+        move(id = 0, x = 700f, y = 900f, timeMs = 1_100L)
+        assertFalse(up(id = 0, timeMs = 1_100L).single().isAlreadyPerformed)
+
+        setBackGestureEdges(widthPx = 80)
+        down(id = 0, x = 200f, y = 900f, timeMs = 2_000L)
+        move(id = 0, x = 500f, y = 900f, timeMs = 2_100L)
+        assertFalse(up(id = 0, timeMs = 2_100L).single().isAlreadyPerformed)
+    }
+
     // --- Utils ---
+
+    private fun setBackGestureEdges(widthPx: Int) {
+        recorder.backGestureLeftEdge = widthPx
+        recorder.backGestureRightEdge = widthPx
+    }
 
     private fun down(id: Int, x: Float, y: Float, timeMs: Long): List<RecordedTouch>? {
         pointers[id] = PointF(x, y)

@@ -20,6 +20,8 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Point
+import android.graphics.Region
 import android.os.Build
 import android.os.Looper
 import android.os.SystemClock
@@ -47,7 +49,7 @@ import androidx.test.core.app.ApplicationProvider
 
 import com.smartklicker.app.core.common.overlays.composable.OverlayKeyEventHandler
 import com.smartklicker.app.core.common.overlays.composable.ScreenOverlay
-import com.smartklicker.app.core.common.overlays.composable.ScreenOverlayTouchability
+import com.smartklicker.app.core.common.overlays.composable.ScreenOverlayPassThrough
 import com.smartklicker.app.core.common.overlays.internal.backstack.OverlayBackStackImpl
 import com.smartklicker.app.core.common.overlays.internal.backstack.OverlayEntry
 import com.smartklicker.app.core.common.overlays.navigation.AlertDestination
@@ -80,8 +82,10 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowChoreographer
 import org.robolectric.shadows.ShadowLog
+import org.robolectric.util.ReflectionHelpers
 
 import java.time.Duration
 
@@ -121,7 +125,7 @@ class OverlayWindowsIntegrationTests {
     private var dialogBackHandled: Int = 0
     private val menuKeyEvents: MutableList<KeyEvent> = mutableListOf()
     private var isScreenOverlayVisible: Boolean = true
-    private val screenOverlayTouchability: ScreenOverlayTouchability = ScreenOverlayTouchability()
+    private var screenOverlayPassThrough: ScreenOverlayPassThrough? = null
     /** The actions of the touch events given to the screen overlay, and the ones of the touches going through it. */
     private val screenOverlayTouches: MutableList<Int> = mutableListOf()
     private val screenOverlayOutsideTouches: MutableList<Int> = mutableListOf()
@@ -195,7 +199,7 @@ class OverlayWindowsIntegrationTests {
                 TestContent(destination)
                 ScreenOverlay(
                     visible = isScreenOverlayVisible,
-                    touchability = screenOverlayTouchability,
+                    passThrough = screenOverlayPassThrough,
                     onTouchEvent = { event -> screenOverlayTouches.add(event.actionMasked) },
                     onOutsideTouch = { event -> screenOverlayOutsideTouches.add(event.actionMasked) },
                 ) {
@@ -252,6 +256,10 @@ class OverlayWindowsIntegrationTests {
             .filter { it.visibility == View.VISIBLE && it.isLaidOut }
             .forEach { it.draw(frameCanvas) }
     }
+
+    private fun isScreenOverlayTouchableAt(x: Int, y: Int): Boolean =
+        ReflectionHelpers.getField<Region?>(addedViews.first().rootSurfaceControl, "mTouchableRegion")
+            ?.contains(x, y) ?: true
 
     private fun screenOverlayWindowHasFlag(flag: Int): Boolean =
         (addedViews.first().layoutParams as WindowManager.LayoutParams).flags and flag != 0
@@ -598,28 +606,61 @@ class OverlayWindowsIntegrationTests {
     }
 
     @Test
-    fun `screen overlay lets the touches through without waiting for a frame`() {
+    fun `screen overlay keeps all the touches by default`() {
+        backStack.push(SelectorMenu)
+        advanceBy(ANIMATIONS_MS)
+
+        assertFalse(screenOverlayWindowHasFlag(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE))
+        assertFalse(screenOverlayWindowHasFlag(WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH))
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE) // For the regions
+    fun `screen overlay lets some touches through without waiting for a frame`() {
+        val passThrough = ScreenOverlayPassThrough()
+        screenOverlayPassThrough = passThrough
+        assertTrue(passThrough.isPrecise)
+        backStack.push(SelectorMenu)
+        advanceBy(ANIMATIONS_MS)
+        assertTrue(screenOverlayWindowHasFlag(WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH))
+        assertTrue(isScreenOverlayTouchableAt(100, 50))
+
+        passThrough.positions = setOf(Point(100, 50))
+        assertFalse(isScreenOverlayTouchableAt(100, 50))
+        assertTrue(isScreenOverlayTouchableAt(110, 50))
+        assertFalse(screenOverlayWindowHasFlag(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE))
+
+        passThrough.positions = emptySet()
+        assertTrue(isScreenOverlayTouchableAt(100, 50))
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE) // For the regions
+    fun `screen overlay letting touches through before being displayed`() {
+        screenOverlayPassThrough = ScreenOverlayPassThrough().apply { positions = setOf(Point(100, 50)) }
+        backStack.push(SelectorMenu)
+        advanceBy(ANIMATIONS_MS)
+
+        assertFalse(isScreenOverlayTouchableAt(100, 50))
+    }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.S_V2])
+    fun `screen overlay on Android 12 lets all the touches through instead of some of them`() {
+        val passThrough = ScreenOverlayPassThrough()
+        screenOverlayPassThrough = passThrough
+        assertFalse(passThrough.isPrecise)
         backStack.push(SelectorMenu)
         advanceBy(ANIMATIONS_MS)
         assertFalse(screenOverlayWindowHasFlag(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE))
-        assertFalse(screenOverlayWindowHasFlag(WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH))
 
-        screenOverlayTouchability.isTouchable = false
+        passThrough.positions = setOf(Point(100, 50))
         assertTrue(screenOverlayWindowHasFlag(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE))
         assertTrue(screenOverlayWindowHasFlag(WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH))
         assertEquals("It must still be displayed", View.VISIBLE, addedViews.first().visibility)
 
-        screenOverlayTouchability.isTouchable = true
+        passThrough.positions = emptySet()
         assertFalse(screenOverlayWindowHasFlag(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE))
-    }
-
-    @Test
-    fun `screen overlay not touchable before being displayed`() {
-        screenOverlayTouchability.isTouchable = false
-        backStack.push(SelectorMenu)
-        advanceBy(ANIMATIONS_MS)
-
-        assertTrue(screenOverlayWindowHasFlag(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE))
     }
 
     @Test

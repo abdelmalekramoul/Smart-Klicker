@@ -111,15 +111,17 @@ internal fun DumbScenarioRecorderScreen(
     )
 
     TouchRecorderScreenOverlay(
-        touchability = viewModel.overlayTouchability,
+        passThrough = viewModel.overlayPassThrough,
         message = stringResource(
             if (uiState.disturbedTouchCount == 0) R.string.overlay_instructions_touch_recorder
             else R.string.overlay_warning_touch_recorder_too_fast
         ),
         isMessageVisible = rememberIsMessageVisible(uiState.disturbedTouchCount),
-        onTouchStarted = viewModel::onTouchStarted,
+        onFingerPressed = viewModel::onFingerPressed,
         onTouchEnded = { touches -> viewModel.onTouchEnded(context, touches) },
-        onTouchThroughOverlay = viewModel::onTouchThroughOverlay,
+        onTouchThroughOverlay = { isInjected, pressTimeMs ->
+            viewModel.onTouchThroughOverlay(context, isInjected, pressTimeMs)
+        },
         onInjectedTouchCaught = viewModel::onInjectedTouchCaught,
     )
 }

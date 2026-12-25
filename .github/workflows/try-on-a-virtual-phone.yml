@@ -8,7 +8,7 @@ on:
     branches: [ claude/project-thread-2bnr9a ]
     paths:
       - '.github/phone-test/**'
-      - '.github/workflows/try on a virtual phone.yml'
+      - '.github/workflows/try-on-a-virtual-phone.yml'
 
 permissions:
   actions: read

@@ -17,16 +17,19 @@
 package com.smartklicker.app.feature.overlay.config.dumb.ui.recorder
 
 import android.content.Context
+import android.graphics.Point
+import android.graphics.PointF
 import android.os.SystemClock
 import android.util.Log
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 
-import com.smartklicker.app.core.common.overlays.composable.ScreenOverlayTouchability
+import com.smartklicker.app.core.common.overlays.composable.ScreenOverlayPassThrough
 import com.smartklicker.app.core.common.overlays.di.OverlayViewModel
 import com.smartklicker.app.core.dumb.domain.model.DumbAction
 import com.smartklicker.app.core.dumb.engine.DumbActionExecutor
+import com.smartklicker.app.core.ui.model.RecordedGesture
 import com.smartklicker.app.core.ui.model.RecordedTouch
 import com.smartklicker.app.feature.overlay.config.dumb.domain.DumbEditionRepository
 import com.smartklicker.app.feature.overlay.config.dumb.domain.getPauseDurationMsBetween
@@ -38,6 +41,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
 import javax.inject.Inject
+import kotlin.math.roundToInt
 
 /** View model for the [DumbScenarioRecorderMenu]. */
 @OverlayViewModel
@@ -46,13 +50,14 @@ internal class DumbScenarioRecorderViewModel @Inject constructor(
     dumbActionExecutor: DumbActionExecutor,
 ) : ViewModel() {
 
-    /** Whether the overlay catches the touches of the user, or lets a recorded one reach the application below. */
-    val overlayTouchability: ScreenOverlayTouchability = ScreenOverlayTouchability()
+    /** The overlay catches the touches of the user, but must let the recorded ones reach the application below. */
+    val overlayPassThrough: ScreenOverlayPassThrough = ScreenOverlayPassThrough()
 
     private val touchPerformer = RecordedTouchPerformer(
         scope = viewModelScope,
         execute = dumbActionExecutor::executeRecordedAction,
-        setOverlayTouchable = { isTouchable -> overlayTouchability.isTouchable = isTouchable },
+        setOpenPositions = { positions -> overlayPassThrough.positions = positions },
+        isOpeningPrecise = overlayPassThrough.isPrecise,
         uptimeMs = SystemClock::uptimeMillis,
     )
 
@@ -66,8 +71,9 @@ internal class DumbScenarioRecorderViewModel @Inject constructor(
         DumbScenarioRecorderUiState(touchCount = actions.size, disturbedTouchCount = disturbedTouchCount)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, DumbScenarioRecorderUiState())
 
-    fun onTouchStarted() {
-        touchPerformer.onUserTouchStarted()
+    fun onFingerPressed(position: PointF, isFirst: Boolean) {
+        // Rounded as in the actions, this is where the finger will be injected
+        touchPerformer.onUserFingerPressed(Point(position.x.roundToInt(), position.y.roundToInt()), isFirst)
     }
 
     /**
@@ -75,6 +81,40 @@ internal class DumbScenarioRecorderViewModel @Inject constructor(
      * @param touches what the user did, from the first finger pressed to the last one lifted.
      */
     fun onTouchEnded(context: Context, touches: List<RecordedTouch>) {
+        val newActions = addToRecording(context, touches)
+        touchPerformer.onUserTouchEnded(
+            newActions.filterNot { it.touch.isAlreadyPerformed }.map { it.action }
+        )
+    }
+
+    /**
+     * @param context the Android Context, for the default names of the actions.
+     * @param isInjected true if it is a recorded touch being performed, false if it is a touch of the user.
+     * @param pressTimeMs when the finger was pressed, in the uptime base.
+     */
+    fun onTouchThroughOverlay(context: Context, isInjected: Boolean, pressTimeMs: Long) {
+        if (isInjected) {
+            touchPerformer.onInjectedTouchThroughOverlay()
+            return
+        }
+
+        val position = touchPerformer.onUserTouchThroughOverlay() ?: return
+        addToRecording(
+            context = context,
+            touches = listOf(
+                RecordedTouch(
+                    startTimeMs = pressTimeMs,
+                    gesture = RecordedGesture.Click(PointF(position), UNKNOWN_TAP_DURATION_MS),
+                    isAlreadyPerformed = true,
+                )
+            ),
+        )
+    }
+
+    fun onInjectedTouchCaught(): Boolean =
+        touchPerformer.onInjectedTouchCaught()
+
+    private fun addToRecording(context: Context, touches: List<RecordedTouch>): List<RecordedAction> {
         val newActions = touches.mapNotNull { touch ->
             val action = dumbEditionRepository.dumbActionBuilder.createNewDumbActionFrom(context, touch.gesture)
             if (action.isValid()) {
@@ -87,17 +127,8 @@ internal class DumbScenarioRecorderViewModel @Inject constructor(
         }
 
         recordedActions.value += newActions
-        touchPerformer.onUserTouchEnded(
-            newActions.filterNot { it.touch.isPerformedBySystem }.map { it.action }
-        )
+        return newActions
     }
-
-    fun onTouchThroughOverlay(isInjected: Boolean) {
-        touchPerformer.onTouchThroughOverlay(isInjected)
-    }
-
-    fun onInjectedTouchCaught(): Boolean =
-        touchPerformer.onInjectedTouchCaught()
 
     /**
      * Write the recording in the edited scenario, with a pause between the touches for as long as the user waited. The
@@ -130,6 +161,9 @@ internal class DumbScenarioRecorderViewModel @Inject constructor(
 }
 
 private data class RecordedAction(val touch: RecordedTouch, val action: DumbAction)
+
+/** A usual duration, for a tap of the user received by the application instead of the overlay. */
+private const val UNKNOWN_TAP_DURATION_MS = 50L
 
 /** Tag for logs. */
 private const val TAG = "DumbScenarioRecorderViewModel"

@@ -42,4 +42,4 @@ internal fun getPauseDurationMsBetween(previous: RecordedTouch, next: RecordedTo
 
 /** @return the time taken to perform the touch on the application, once finished by the user. */
 private fun RecordedTouch.getPerformDurationMs(): Long =
-    if (isPerformedBySystem) 0L else gesture.getTotalDurationMs()
+    if (isAlreadyPerformed) 0L else gesture.getTotalDurationMs()

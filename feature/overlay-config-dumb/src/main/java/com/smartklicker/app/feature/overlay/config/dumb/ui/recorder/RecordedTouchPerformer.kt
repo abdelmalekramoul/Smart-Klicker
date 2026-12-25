@@ -16,9 +16,11 @@
  */
 package com.smartklicker.app.feature.overlay.config.dumb.ui.recorder
 
+import android.graphics.Point
 import android.util.Log
 
 import com.smartklicker.app.core.dumb.domain.model.DumbAction
+import com.smartklicker.app.core.dumb.domain.model.DumbGestureFingerMotion
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -38,23 +40,29 @@ import kotlin.time.Duration.Companion.milliseconds
  *
  * Android gives a touch to a single window: the overlay has to catch the touches of the user to record them, so the
  * application never receives them. Each one is performed again for the application, once the user has lifted all
- * fingers. The overlay is not touchable, letting the touches of the user through without recording them, only for the
- * time needed for the injected finger to go through it. Once it is on the application, the rest of the injected gesture
- * belongs to the application, and the overlay catches the touches of the user again.
+ * fingers.
+ *
+ * For the injected fingers to reach the application, the overlay lets the ones pressed at some positions go through it.
+ * The system needs time to apply it, so the positions are opened as soon as the user presses a finger there: it stays on
+ * the overlay, and the touch can be performed as soon as it ends. They are closed once the injected finger is on the
+ * application, the rest of the gesture belongs to it. Everywhere else, the overlay always catches the touches of the
+ * user, whatever is being performed.
  *
  * Android cancels an injected gesture when the user touches the screen. So nothing is injected while the user has a
- * finger on the screen, and a click interrupted by the user is performed again.
+ * finger on the screen, and a tap interrupted by the user is performed again.
  *
  * Must only be used from the main thread, [scope] included.
  *
  * @param execute executes an action, and returns false if it was interrupted.
- * @param setOverlayTouchable called with false when the overlay must let the touches go through it.
+ * @param setOpenPositions called with the only screen positions where a finger must go through the overlay.
+ * @param isOpeningPrecise false if the whole overlay lets the fingers through as soon as there is an open position.
  * @param uptimeMs the current time.
  */
 internal class RecordedTouchPerformer(
     private val scope: CoroutineScope,
     private val execute: suspend (DumbAction) -> Boolean,
-    private val setOverlayTouchable: (Boolean) -> Unit,
+    private val setOpenPositions: (Set<Point>) -> Unit,
+    private val isOpeningPrecise: Boolean,
     private val uptimeMs: () -> Long,
 ) {
 
@@ -67,27 +75,41 @@ internal class RecordedTouchPerformer(
 
     /** The actions to perform, in order. */
     private val pendingActions: ArrayDeque<DumbAction> = ArrayDeque()
+    /** The action currently opening the overlay or being injected, until the overlay can be closed. */
+    private var performedAction: DumbAction? = null
     private var performJob: Job? = null
 
     private val isUserTouching: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    /** Where the fingers of the current touch of the user were pressed. */
+    private val userPressPositions: MutableSet<Point> = mutableSetOf()
+    private var lastUserPressPosition: Point? = null
     private var userTouchStartMs: Long = 0L
     private var userTouchEndMs: Long = NO_TIME
-    /** The number of touches recorded since the start. */
+    /** The number of touches of the user since the start. */
     private var userTouchCount: Int = 0
     /** The number of touches made in a row, each one right after the other. */
     private var quickTouchCount: Int = 0
+    /** True if the user was too quick for the application, until all the recorded actions are performed. */
+    private var isUserAhead: Boolean = false
 
     /** The window receiving the finger being injected, null if there is none. */
     private var injectionTarget: CompletableDeferred<InjectionTarget>? = null
+    /** The positions where the overlay is open, with the time at which it was requested. */
+    private var openPositions: Map<Point, Long> = emptyMap()
     /** Time for the system to apply a change of the overlay. It depends on the device. */
     private var overlayUpdateDelayMs: Long = OVERLAY_UPDATE_MIN_DELAY_MS
 
-    /** The user has put a first finger on the overlay. */
-    fun onUserTouchStarted() {
-        userTouchStartMs = uptimeMs()
-        userTouchCount++
-        quickTouchCount = if (userTouchStartMs - userTouchEndMs <= QUICK_TOUCH_MAX_GAP_MS) quickTouchCount + 1 else 1
-        isUserTouching.value = true
+    /** The user has put a finger on the overlay. */
+    fun onUserFingerPressed(position: Point, isFirst: Boolean) {
+        if (isFirst) {
+            onUserTouchStarted()
+            userPressPositions.clear()
+            isUserTouching.value = true
+        }
+
+        userPressPositions.add(position)
+        lastUserPressPosition = position
+        updateOpenPositions()
     }
 
     /**
@@ -97,32 +119,37 @@ internal class RecordedTouchPerformer(
      */
     fun onUserTouchEnded(actions: List<DumbAction>) {
         userTouchEndMs = uptimeMs()
+        userPressPositions.clear()
+        pendingActions.addAll(actions)
+        updateOpenPositions()
         isUserTouching.value = false
 
-        pendingActions.addAll(actions)
         if (performJob?.isActive == true) return
-        performJob = scope.launch {
-            var attemptCount = 0
-            while (pendingActions.isNotEmpty()) {
-                attemptCount++
-                val isDone = tryToPerform(pendingActions.first())
-                if (!isDone && attemptCount < ATTEMPTS_MAX_COUNT) continue
-
-                if (!isDone) Log.w(TAG, "Can't perform the recorded action, skipping it")
-                pendingActions.removeFirst()
-                attemptCount = 0
-            }
-        }
+        performJob = scope.launch { performPendingActions() }
     }
 
-    /** A finger has reached the application below while the overlay was not touchable. */
-    fun onTouchThroughOverlay(isInjected: Boolean) {
-        if (isInjected) {
-            injectionTarget?.complete(InjectionTarget.APPLICATION)
-        } else {
+    /** An injected finger has reached the application below. */
+    fun onInjectedTouchThroughOverlay() {
+        injectionTarget?.complete(InjectionTarget.APPLICATION)
+    }
+
+    /**
+     * A finger of the user has reached the application below, because it was pressed where the overlay is open. Android
+     * doesn't tell where, nor what the finger does next. But when the opening is precise, it can only be a quick tap at
+     * the same place as the previous one.
+     *
+     * @return the position of the tap. Null if it can't be known: the touch can't be recorded, and the user is warned.
+     */
+    fun onUserTouchThroughOverlay(): Point? {
+        onUserTouchStarted()
+        userTouchEndMs = userTouchStartMs
+
+        val position = lastUserPressPosition.takeIf { isOpeningPrecise }
+        if (position == null) {
             Log.w(TAG, "A touch of the user has not been recorded")
             _disturbedTouchCount.value++
         }
+        return position
     }
 
     /**
@@ -133,22 +160,73 @@ internal class RecordedTouchPerformer(
     fun onInjectedTouchCaught(): Boolean =
         injectionTarget?.complete(InjectionTarget.OVERLAY) != null
 
-    /** @return false if [action] must be performed again. */
-    private suspend fun tryToPerform(action: DumbAction): Boolean {
-        while (true) {
+    private fun onUserTouchStarted() {
+        userTouchStartMs = uptimeMs()
+        userTouchCount++
+        quickTouchCount = if (userTouchStartMs - userTouchEndMs <= QUICK_TOUCH_MAX_GAP_MS) quickTouchCount + 1 else 1
+    }
+
+    private suspend fun performPendingActions() {
+        var attemptCount = 0
+
+        while (pendingActions.isNotEmpty()) {
             waitForUserIdle()
 
-            val initialUserTouchCount = userTouchCount
-            setOverlayTouchable(false)
-            delay(overlayUpdateDelayMs.milliseconds)
-            if (userTouchCount == initialUserTouchCount) return inject(action)
+            val action = pendingActions.first()
+            performedAction = action
+            updateOpenPositions()
+            if (!waitForOpenOverlay(action)) {
+                performedAction = null
+                updateOpenPositions()
+                continue
+            }
 
-            // The user has touched the overlay before the system could apply the change
-            setOverlayTouchable(true)
+            attemptCount++
+            val result = inject(action)
+            performedAction = null
+            if (result == InjectionResult.INTERRUPTED) isUserAhead = true
+            if (result == InjectionResult.DONE || attemptCount >= ATTEMPTS_MAX_COUNT) {
+                if (result != InjectionResult.DONE) Log.w(TAG, "Can't perform the recorded action, skipping it")
+                pendingActions.removeFirst()
+                attemptCount = 0
+            }
+            updateOpenPositions()
+        }
+
+        isUserAhead = false
+    }
+
+    /**
+     * Wait for the user to lift all fingers. Each touch is performed as soon as possible, for the application to see a
+     * double tap when there is one. If the user is too quick for that, the application receives everything once the
+     * series of touches is over.
+     *
+     * Without precise opening, only the first two touches of a series are performed immediately: there isn't enough time
+     * between two touches to do it without missing the next one.
+     */
+    private suspend fun waitForUserIdle() {
+        while (true) {
+            isUserTouching.first { isTouching -> !isTouching }
+
+            val isSeries = isUserAhead || (!isOpeningPrecise && quickTouchCount > QUICK_TOUCH_PERFORMED_COUNT)
+            val idleDurationMs = if (isSeries) QUICK_TOUCH_MAX_GAP_MS else 0L
+            val remainingMs = userTouchEndMs + idleDurationMs - uptimeMs()
+            if (remainingMs <= 0L) return
+            delay(remainingMs.milliseconds)
         }
     }
 
-    private suspend fun inject(action: DumbAction): Boolean {
+    /** @return false if the user has touched the screen before the system could apply the change. */
+    private suspend fun waitForOpenOverlay(action: DumbAction): Boolean {
+        val initialUserTouchCount = userTouchCount
+        val openedAtMs = action.getPressPositions().maxOfOrNull { position -> openPositions.getValue(position) } ?: 0L
+        val remainingMs = openedAtMs + overlayUpdateDelayMs - uptimeMs()
+        if (remainingMs > 0L) delay(remainingMs.milliseconds)
+
+        return userTouchCount == initialUserTouchCount
+    }
+
+    private suspend fun inject(action: DumbAction): InjectionResult {
         val target = CompletableDeferred<InjectionTarget>()
         injectionTarget = target
 
@@ -165,52 +243,71 @@ internal class RecordedTouchPerformer(
                 }
 
                 if (reachedTarget == InjectionTarget.OVERLAY) {
-                    Log.d(TAG, "The overlay was still touchable after $overlayUpdateDelayMs ms")
+                    Log.d(TAG, "The overlay was still closed after $overlayUpdateDelayMs ms")
                     overlayUpdateDelayMs = (overlayUpdateDelayMs + OVERLAY_UPDATE_DELAY_STEP_MS)
                         .coerceAtMost(OVERLAY_UPDATE_MAX_DELAY_MS)
                     execution.cancel()
-                    return@coroutineScope false
+                    return@coroutineScope InjectionResult.CAUGHT
                 }
 
                 // The next fingers must reach the application too
-                if (injectedAction.hasSingleFinger()) setOverlayTouchable(true)
+                if (injectedAction.getPressPositions().size == 1) {
+                    performedAction = null
+                    updateOpenPositions()
+                }
 
                 val isExecuted = execution.await()
                 val isInterrupted = userTouchCount != initialUserTouchCount
                         && (!isExecuted || userTouchStartMs < startMs + injectedAction.getDurationMs())
-                if (!isInterrupted) return@coroutineScope true
+                if (!isInterrupted) return@coroutineScope InjectionResult.DONE
 
                 Log.d(TAG, "The recorded action has been interrupted by the user")
                 // A cancelled tap has no effect. A gesture or a long click may have already had one.
-                if (injectedAction.isTap()) return@coroutineScope false
+                if (injectedAction.isTap()) return@coroutineScope InjectionResult.INTERRUPTED
                 _disturbedTouchCount.value++
-                true
+                InjectionResult.DONE
             }
         } finally {
             injectionTarget = null
-            setOverlayTouchable(true)
         }
     }
 
     /**
-     * Wait for the user to lift all fingers. The first two touches of a quick series are performed as soon as possible
-     * for the application to see a double tap. Then, the overlay stays touchable until the end of the series, there
-     * isn't enough time between two touches to perform anything without missing the next one.
+     * Without precise opening, the overlay is only open for the time needed by an injected finger to go through it: the
+     * touches of the user are not recorded meanwhile.
      */
-    private suspend fun waitForUserIdle() {
-        while (true) {
-            isUserTouching.first { isTouching -> !isTouching }
-
-            val idleDurationMs = if (quickTouchCount > QUICK_TOUCH_PERFORMED_COUNT) QUICK_TOUCH_MAX_GAP_MS else 0L
-            val remainingMs = userTouchEndMs + idleDurationMs - uptimeMs()
-            if (remainingMs <= 0L) return
-
-            delay(remainingMs.milliseconds)
+    private fun updateOpenPositions() {
+        val positions = buildSet {
+            performedAction?.let { action -> addAll(action.getPressPositions()) }
+            if (isOpeningPrecise) {
+                pendingActions.forEachIndexed { index, action ->
+                    // The first one is already on the application
+                    val isInjected = index == 0 && injectionTarget?.isCompleted == true
+                    if (!isInjected) addAll(action.getPressPositions())
+                }
+                addAll(userPressPositions)
+            }
         }
+        if (positions == openPositions.keys) return
+
+        val nowMs = uptimeMs()
+        openPositions = positions.associateWith { position -> openPositions[position] ?: nowMs }
+        setOpenPositions(positions)
     }
 
     private enum class InjectionTarget { APPLICATION, OVERLAY }
+    private enum class InjectionResult { DONE, INTERRUPTED, CAUGHT }
 }
+
+/** Where the fingers are pressed on the screen. */
+private fun DumbAction.getPressPositions(): Set<Point> =
+    when (this) {
+        is DumbAction.DumbClick -> setOf(position)
+        is DumbAction.DumbGesture -> fingers.mapNotNullTo(mutableSetOf()) { finger ->
+            finger.motions.firstNotNullOfOrNull { motion -> (motion as? DumbGestureFingerMotion.Press)?.position }
+        }
+        is DumbAction.DumbPause -> emptySet()
+    }
 
 /** Longer clicks can be a long click, or be used to choose an intensity. */
 private fun DumbAction.isTap(): Boolean =
@@ -221,9 +318,6 @@ private fun DumbAction.withShortenedTap(): DumbAction =
     if (this is DumbAction.DumbClick && isTap())
         copy(pressDurationMs = pressDurationMs.coerceAtMost(TAP_PERFORMED_DURATION_MS))
     else this
-
-private fun DumbAction.hasSingleFinger(): Boolean =
-    this !is DumbAction.DumbGesture || fingers.size == 1
 
 private fun DumbAction.getDurationMs(): Long =
     when (this) {

@@ -45,6 +45,9 @@ internal class TouchRecorder(
     /** The size of the screen, to recognize the navigation gestures. */
     var screenWidth: Int = 0
     var screenHeight: Int = 0
+    /** Width of the left and right edges in which a swipe is the back gesture. 0 if it isn't used on this device. */
+    var backGestureLeftEdge: Int = 0
+    var backGestureRightEdge: Int = 0
 
     /** All the fingers of the current touch, in press order. */
     private val tracks: MutableList<FingerTrack> = mutableListOf()
@@ -73,7 +76,10 @@ internal class TouchRecorder(
             }
             MotionEvent.ACTION_UP -> {
                 addPositions(event)
-                return tracks.split().map { part -> part.toRecordedTouch() }.also { clear() }
+                val isAlreadyPerformed = isBackGesture()
+                return tracks.split()
+                    .map { part -> part.toRecordedTouch().copy(isAlreadyPerformed = isAlreadyPerformed) }
+                    .also { clear() }
             }
             MotionEvent.ACTION_CANCEL -> return listOfNotNull(toSystemGesture()).also { clear() }
         }
@@ -172,6 +178,23 @@ internal class TouchRecorder(
         )
 
     /**
+     * Since Android 15, the back gesture is not always cancelled for the recording when the system executes it: it is
+     * then recorded until its end, as any other swipe. The system decides that a touch is a back gesture as soon as
+     * the finger moves, even if the user gives up afterwards.
+     */
+    private fun isBackGesture(): Boolean {
+        val track = tracks.singleOrNull() ?: return false
+        val press = track.press
+        val isOnEdge = press.x < backGestureLeftEdge
+                || (backGestureRightEdge > 0 && press.x >= screenWidth - backGestureRightEdge)
+        if (!isOnEdge) return false
+
+        val firstMove = track.samples.firstOrNull { sample -> sample.distanceTo(press) > touchSlopPx } ?: return false
+        return firstMove.timeMs - press.timeMs <= BACK_GESTURE_MOVE_TIMEOUT_MS
+                && abs(firstMove.x - press.x) > abs(firstMove.y - press.y)
+    }
+
+    /**
      * The system takes over the navigation gestures as soon as it recognizes them: they are cancelled for the
      * recording, and executed. The end of the gesture is unknown, but its start is enough to tell what it is and to
      * record a complete one.
@@ -208,7 +231,7 @@ internal class TouchRecorder(
                     ),
                 ),
             ),
-            isPerformedBySystem = true,
+            isAlreadyPerformed = true,
         )
     }
 }
@@ -220,6 +243,8 @@ private val GESTURE_MAX_DURATION_MS: Long = GestureDescription.getMaxGestureDura
 /** A click press duration can't be null, use this value for the taps recorded within the same millisecond. */
 private const val CLICK_MIN_DURATION_MS = 1L
 
+/** Past this time, the system considers that a finger still at its press position is not doing a back gesture. */
+private const val BACK_GESTURE_MOVE_TIMEOUT_MS = 250L
 /** Part of the screen, from its edges, in which a navigation gesture starts. */
 private const val SCREEN_EDGE_RATIO = 0.1f
 /** Length of a recorded navigation gesture, long enough to always be recognized. */

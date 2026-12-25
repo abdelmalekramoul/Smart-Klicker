@@ -16,6 +16,7 @@
  */
 package com.smartklicker.app.core.common.overlays.composable
 
+import android.graphics.Point
 import android.view.MotionEvent
 
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
@@ -42,6 +43,7 @@ import com.smartklicker.app.core.common.overlays.internal.keyevent.LocalOverlayK
 import com.smartklicker.app.core.common.overlays.internal.window.menu.LocalScreenOverlayWindow
 import com.smartklicker.app.core.common.overlays.internal.window.menu.ScreenOverlayLayer
 import com.smartklicker.app.core.common.overlays.internal.window.menu.ScreenOverlayTouchListener
+import com.smartklicker.app.core.common.overlays.internal.window.menu.WindowTouchableRegion
 import com.smartklicker.app.core.common.overlays.internal.window.menu.rememberMenuVisibilityAlpha
 
 /**
@@ -56,17 +58,17 @@ import com.smartklicker.app.core.common.overlays.internal.window.menu.rememberMe
  * menu is hidden. Hoist the state worth keeping in the menu composable.
  *
  * @param visible false to hide the content immediately, letting the touches reach the application below.
- * @param touchability allows to let the touches reach the application below while still displaying the content.
+ * @param passThrough allows to let some touches reach the application below while still displaying the content.
  * @param onTouchEvent receives all the touch events of the screen instead of [content], as they are measured by the touch
  *                     screen: they are neither filtered, grouped by frame nor resampled.
- * @param onOutsideTouch called when a finger touches the application below because the [touchability] lets it through,
- *                       with the event of the first finger. Android hides the position of the finger, but not its tool
- *                       type nor its time.
+ * @param onOutsideTouch called when a finger touches the application below because the [passThrough] lets it do so, with
+ *                       the event of the first finger. Android hides the position of the finger, but not its tool type
+ *                       nor its time.
  */
 @Composable
 fun ScreenOverlay(
     visible: Boolean = true,
-    touchability: ScreenOverlayTouchability = remember { ScreenOverlayTouchability() },
+    passThrough: ScreenOverlayPassThrough? = null,
     onTouchEvent: ((MotionEvent) -> Unit)? = null,
     onOutsideTouch: (MotionEvent) -> Unit = {},
     content: @Composable () -> Unit,
@@ -92,7 +94,7 @@ fun ScreenOverlay(
     val currentAlpha by rememberUpdatedState(alpha)
 
     val layerHolder = remember { arrayOfNulls<ScreenOverlayLayer>(1) }
-    DisposableEffect(window, parentContext, touchability) {
+    DisposableEffect(window, parentContext, passThrough) {
         val layer = window.addLayer(
             parent = parentContext,
             touchListener = object : ScreenOverlayTouchListener {
@@ -113,14 +115,14 @@ fun ScreenOverlay(
                 }
             }
         }
-        touchability.onChanged = { isTouchable -> layer?.setTouchable(isTouchable) }
-        layer?.setTouchable(touchability.isTouchable)
+        passThrough?.onChanged = { positions -> layer?.setPassThroughPositions(positions) }
+        layer?.setPassThroughPositions(passThrough?.positions)
         layer?.setVisible(currentVisible)
         layerHolder[0] = layer
 
         onDispose {
             layerHolder[0] = null
-            touchability.onChanged = null
+            passThrough?.onChanged = null
             layer?.let(window::removeLayer)
         }
     }
@@ -130,18 +132,28 @@ fun ScreenOverlay(
 }
 
 /**
- * Whether the touches are for a [ScreenOverlay] or for the application below it.
+ * Lets the fingers pressed at some positions of a [ScreenOverlay] reach the application below it.
  *
- * Not a composition state: a change is requested to the system immediately instead of waiting for the next composition,
- * for the callers that have to let a single touch go through the overlay.
+ * Not a composition state: a change is requested to the system immediately instead of waiting for the next composition.
+ * The system still needs a few frames to apply it.
  */
 @Stable
-class ScreenOverlayTouchability {
+class ScreenOverlayPassThrough {
 
-    internal var onChanged: ((isTouchable: Boolean) -> Unit)? = null
+    internal var onChanged: ((positions: Set<Point>) -> Unit)? = null
 
-    /** False to let the touches reach the application below. Must only be changed from the main thread. */
-    var isTouchable: Boolean = true
+    /**
+     * False if this version of Android can't let a finger go through a part of a window: all of them do, wherever they
+     * are pressed, as long as there are some [positions].
+     */
+    val isPrecise: Boolean = WindowTouchableRegion.isSupported
+
+    /**
+     * The positions on the screen, to the nearest pixel. Only the press of the finger matters: a finger pressed on the
+     * overlay stays on it, and one pressed on the application is always for the application. Must only be changed from
+     * the main thread.
+     */
+    var positions: Set<Point> = emptySet()
         set(value) {
             if (field == value) return
             field = value
