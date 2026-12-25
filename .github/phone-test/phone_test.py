@@ -275,8 +275,16 @@ class Phone:
             time.sleep(1)
         raise AssertionError("Can't read the content of the screen")
 
-    def find(self, description, condition, timeout_s=30):
-        return wait_for(description, lambda: next((node for node in self.nodes() if condition(node)), None), timeout_s)
+    def find(self, description, condition, timeout_s=60):
+        def find_node():
+            nodes = self.nodes()
+            # The other applications can be too slow for the virtual phone: "... isn't responding"
+            wait_button = next((node for node in nodes if node["text"] == "Wait"), None)
+            if wait_button:
+                self.tap(wait_button["x"], wait_button["y"])
+            return next((node for node in nodes if condition(node)), None)
+
+        return wait_for(description, find_node, timeout_s)
 
     @staticmethod
     def tap(x, y):
@@ -289,7 +297,7 @@ class Phone:
         for block in re.split(r"\n  Window #\d+ ", content)[1:]:
             if f" {APP}" not in block.split("\n")[0] and f"package={APP} " not in block:
                 continue
-            if "ACCESSIBILITY_OVERLAY" not in block or "mHasSurface=true" not in block:
+            if not re.search(r"\bty=(ACCESSIBILITY_OVERLAY|2032)\b", block) or "mHasSurface=true" not in block:
                 continue
             if "isVisible=false" in block or "mViewVisibility=0x8" in block:
                 continue
@@ -465,7 +473,6 @@ def install(phone, app_apk, logger_apk):
     shell("cmd overlay enable com.android.internal.display.cutout.emulation.tall", check=False)
     shell("cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural", check=False)
     time.sleep(3)
-    # The other applications can be too slow for the virtual phone
     shell("settings put global hide_error_dialogs 1")
     shell("svc power stayon true")
     shell("wm dismiss-keyguard")
@@ -567,6 +574,7 @@ def run(phone, checks):
     screen = TouchScreen(phone)
     add_gestures(screen, phone, left, right)
     real = screen.play()
+    print(f"{len(real)} real touches")
     time.sleep(2)
     phone.screenshot("5_recorded")
     real[BACK_INDEX].is_back = True
