@@ -46,6 +46,7 @@ MAIN_MENU_BUTTONS = ["play", "stop", "record", "show", "config", "move"]
 # Same values as in Smart Klicker
 TAP_MAX_MS = 200
 PERFORMED_TAP_MS = 40
+SYSTEM_GESTURE_MS = 250
 RECORD_TOLERANCE_DP = 3
 
 
@@ -86,6 +87,7 @@ class Finger:
 class Touch:
     """Everything between the press of a first finger and the release of the last one."""
     fingers: list
+    is_back: bool = False
 
     @property
     def start(self):
@@ -444,10 +446,10 @@ def expected_starts(touches):
     """
     starts = [0]
     for previous, touch in zip(touches, touches[1:]):
-        pause = touch.start - previous.end
-        if pause >= previous.duration:
-            pause -= max(previous.duration - touch.duration, 0)
-        starts.append(starts[-1] + previous.duration + pause)
+        starts.append(starts[-1] + touch.start - previous.start)
+        # The system goes back immediately, there is nothing to wait for
+        if not previous.is_back and touch.start - previous.end >= previous.duration:
+            starts[-1] -= max(previous.duration - (0 if touch.is_back else touch.duration), 0)
     return starts
 
 
@@ -459,6 +461,12 @@ def install(phone, app_apk, logger_apk):
     shell(f"appops set {APP} SYSTEM_ALERT_WINDOW allow")
     if phone.sdk >= 33:
         shell(f"pm grant {APP} android.permission.POST_NOTIFICATIONS")
+    # The most difficult screen: a camera in it, and gestures for the navigation
+    shell("cmd overlay enable com.android.internal.display.cutout.emulation.tall", check=False)
+    shell("cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural", check=False)
+    time.sleep(3)
+    # The other applications can be too slow for the virtual phone
+    shell("settings put global hide_error_dialogs 1")
     shell("svc power stayon true")
     shell("wm dismiss-keyguard")
     shell("logcat -c", check=False)
@@ -485,7 +493,7 @@ def start_scenario(phone):
     save = max(buttons, key=lambda n: n["x"])
     phone.screenshot("2_creation")
     phone.tap(save["x"], save["y"])
-    start = phone.find("the created scenario", lambda n: n["content-desc"].startswith("Start "))
+    start = phone.find("the created scenario", lambda n: n["text"] == "No actions yet")
     wait_for("the accessibility service", is_service_connected)
     time.sleep(1)
     phone.tap(start["x"], start["y"])
@@ -494,6 +502,10 @@ def start_scenario(phone):
 
 def read_touch_log():
     return shell(f"cat /data/data/{LOGGER}/files/touches.txt", check=False)
+
+
+# Position of the back gesture in add_gestures
+BACK_INDEX = -2
 
 
 def add_gestures(screen, phone, left, right):
@@ -525,6 +537,10 @@ def add_gestures(screen, phone, left, right):
     # Drag and drop: long press, move, wait, release
     screen.down(x(0.2), height * 0.65).wait(600)
     screen.swipe(lambda p: [(x(0.2 + 0.6 * p), height * (0.65 - 0.25 * p))], ms=500).wait(300).up().wait(2200)
+    # Back gesture, from the edge which is not next to the menu
+    edge, direction = (phone.width - 2, -1) if right > phone.width / 2 else (2, 1)
+    screen.down(edge, height * 0.55)
+    screen.swipe(lambda p: [(edge + direction * phone.width * 0.4 * p, height * 0.55)], ms=200).up().wait(1000)
     screen.tap(x(0.5), height * 0.60, ms=80).wait(300)
 
 
@@ -553,7 +569,9 @@ def run(phone, checks):
     real = screen.play()
     time.sleep(2)
     phone.screenshot("5_recorded")
-    received, _ = read_logged_touches(read_touch_log())
+    real[BACK_INDEX].is_back = True
+    real_without_back = [touch for touch in real if not touch.is_back]
+    received, back_count = read_logged_touches(read_touch_log())
 
     # Stop is the button before the last one
     padding = (menu[3] - menu[1] - len(MAIN_MENU_BUTTONS) * MENU_BUTTON_DP * phone.density) / 2
@@ -563,7 +581,8 @@ def run(phone, checks):
     time.sleep(1.5)
 
     is_tap = lambda touch: touch.is_click(checks.slop) and touch.duration <= TAP_MAX_MS
-    checks.compare("Real touches, received by the application while recording", real, received,
+    checks.check(back_count == 1, f"While recording: went back {back_count} time(s) instead of 1")
+    checks.compare("Real touches, received by the application while recording", real_without_back, received,
                    starts=None, start_tolerance=0, duration_tolerance=30, distance_tolerance=8 * phone.density,
                    expected_duration=lambda touch: min(touch.duration, PERFORMED_TAP_MS) if is_tap(touch) else touch.duration)
 
@@ -572,8 +591,16 @@ def run(phone, checks):
             adb("pull", f"/data/data/{APP}/databases/{name}", str(phone.output / name))
     print("\nSaved scenario")
     scenario = read_scenario(phone.output / "dumb_database")
-    checks.compare("Real touches, in the scenario", real, scenario, expected_starts(real),
+    assert len(scenario) == len(real), f"{len(real)} real touches, but {len(scenario)} in the scenario"
+    starts = expected_starts(real)
+    checks.compare("Real touches, in the scenario", real_without_back,
+                   [touch for touch, real_touch in zip(scenario, real) if not real_touch.is_back],
+                   [start for start, real_touch in zip(starts, real) if not real_touch.is_back],
                    start_tolerance=60, duration_tolerance=22, distance_tolerance=RECORD_TOLERANCE_DP * phone.density + 2)
+    back = scenario[BACK_INDEX]
+    print(f"  Back gesture: {back.describe()}")
+    checks.check(abs(back.duration - SYSTEM_GESTURE_MS) <= 1 and back.fingers[0].length() > phone.width * 0.35,
+                 f"The back gesture is not complete in the scenario: {back.describe()}")
 
     print("\n--- Playing ---")
     log_length = len(read_touch_log())
@@ -585,9 +612,11 @@ def run(phone, checks):
         shell("input keyevent KEYCODE_BACK")
     time.sleep(scenario[-1].end / 1000 + 3)
     phone.screenshot("7_played")
-    played, _ = read_logged_touches(read_touch_log()[log_length:])
-    checks.compare("Scenario, received by the application while playing", scenario, played,
-                   [touch.start - scenario[0].start for touch in scenario],
+    played, back_count = read_logged_touches(read_touch_log()[log_length:])
+    checks.check(back_count == 1, f"While playing: went back {back_count} time(s) instead of 1")
+    expected = [touch for touch in scenario if touch is not back]
+    checks.compare("Scenario, received by the application while playing", expected, played,
+                   [touch.start - expected[0].start for touch in expected],
                    start_tolerance=60, duration_tolerance=30, distance_tolerance=8 * phone.density)
 
     print("\n--- Second recording ---")
