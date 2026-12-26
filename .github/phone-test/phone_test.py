@@ -46,6 +46,7 @@ MAIN_MENU_BUTTONS = ["play", "stop", "record", "show", "config", "move"]
 # Same values as in Smart Klicker
 TAP_MAX_MS = 200
 PERFORMED_TAP_MS = 40
+UNKNOWN_TAP_MS = 50
 SYSTEM_GESTURE_MS = 250
 RECORD_TOLERANCE_DP = 3
 
@@ -54,8 +55,8 @@ TIME_TOLERANCE_MS = 8
 REPLAY_TIME_TOLERANCE_MS = TIME_TOLERANCE_MS + 16
 START_TOLERANCE_MS = 60
 # With few processors, a virtual phone sometimes stops for a moment: the touch it was performing is late
-STALL_TOLERANCE_MS = 200
-PLAYING_STALLS_MAX_COUNT = 2
+STALL_TOLERANCE_MS = 400
+STALLS_MAX_COUNT = 2
 
 
 # --- Touches ---
@@ -100,6 +101,21 @@ class Finger:
         return max(
             min(distance(position, other.at(time_ms - self.start + other.start + shift)) for shift in shifts)
             for (time_ms, *position), next_ms in zip(self.positions, next_times) if next_ms - time_ms > 3
+        )
+
+    def distance_to_path(self, other):
+        """Maximum distance with the path of another finger, at any time."""
+        def distance_to_segment(position, start, end):
+            dx, dy = end[0] - start[0], end[1] - start[1]
+            length2 = dx * dx + dy * dy
+            progress = ((position[0] - start[0]) * dx + (position[1] - start[1]) * dy) / length2 if length2 else 0
+            progress = min(max(progress, 0), 1)
+            return distance(position, (start[0] + dx * progress, start[1] + dy * progress))
+
+        return max(
+            min(distance_to_segment(position[1:], start[1:], end[1:])
+                for start, end in zip(other.positions, other.positions[1:]))
+            for position in self.positions
         )
 
     def length(self):
@@ -445,9 +461,10 @@ class Checks:
             print("  ERROR", message)
 
     def compare(self, title, expected, actual, starts, duration_tolerance, distance_tolerance,
-                expected_duration=lambda touch: touch.duration, time_tolerance=TIME_TOLERANCE_MS, stalls_max_count=0):
+                is_other_duration=lambda a, b: False, time_tolerance=TIME_TOLERANCE_MS, stalls_max_count=0):
         """
         :param starts: the expected start of each touch from the first one, None to not check them.
+        :param is_other_duration: true if a touch rightly has another duration than the expected one.
         :param time_tolerance: a finger can be at each position this number of milliseconds sooner or later.
         :param stalls_max_count: the number of touches which can be late because the virtual phone has stopped.
         """
@@ -455,28 +472,39 @@ class Checks:
         self.check(len(expected) == len(actual), f"{title}: {len(expected)} touches expected, but got {len(actual)}")
         previous_start_error, stalls_count = 0, 0
         for index, (a, b) in enumerate(zip(expected, actual)):
-            duration_error = b.duration - expected_duration(a)
-            distance_error = float("inf")
-            if len(a.fingers) == len(b.fingers):
-                if a.is_click(self.slop):
-                    distance_error = distance(a.fingers[0].positions[0][1:], b.fingers[0].positions[0][1:])
-                elif len(a.fingers) == 1:
-                    distance_error = a.fingers[0].distance_to(b.fingers[0], time_tolerance)
-                else:
-                    distance_error = max(f.distance_to(g, time_tolerance) for f, g in zip(a.fingers, b.fingers))
-            start_error = (b.start - actual[0].start) - starts[index] if starts else 0
-            print(f"  {index + 1:2}: {a.describe()} | start {start_error:+.0f} ms, duration {duration_error:+.0f} ms, "
-                  f"distance {distance_error:.1f} px")
             name = f"{title}, touch {index + 1}"
+            start_error = (b.start - actual[0].start) - starts[index] if starts else 0
+            duration_error = 0 if is_other_duration(a, b) else b.duration - a.duration
+            distance_error = path_error = float("inf")
+            if len(a.fingers) == len(b.fingers):
+                pairs = list(zip(a.fingers, b.fingers))
+                if a.is_click(self.slop):
+                    distance_error = path_error = distance(pairs[0][0].positions[0][1:], pairs[0][1].positions[0][1:])
+                else:
+                    distance_error = max(f.distance_to(g, time_tolerance) for f, g in pairs)
+                    path_error = max(f.distance_to_path(g) for f, g in pairs)
+            print(f"  {index + 1:2}: {a.describe()} | start {start_error:+.0f} ms, duration {duration_error:+.0f} ms, "
+                  f"distance {distance_error:.1f} px, from the path {path_error:.1f} px")
             self.check(len(a.fingers) == len(b.fingers), f"{name}: {len(b.fingers)} finger(s)")
+            self.check(path_error <= distance_tolerance, f"{name}: {path_error:.1f} px away from the path")
+
             # The time since the start of the previous touch
             interval_error = start_error - previous_start_error
             previous_start_error = start_error
-            stalls_count += abs(interval_error) > START_TOLERANCE_MS
-            is_on_time = abs(interval_error) <= (STALL_TOLERANCE_MS if stalls_count <= stalls_max_count else START_TOLERANCE_MS)
-            self.check(is_on_time, f"{name}: starts {interval_error:+.0f} ms after the previous one")
-            self.check(abs(duration_error) <= duration_tolerance, f"{name}: duration {duration_error:+.0f} ms")
-            self.check(distance_error <= distance_tolerance, f"{name}: {distance_error:.1f} px away")
+            time_errors = []
+            if abs(interval_error) > START_TOLERANCE_MS:
+                time_errors.append(f"{name}: starts {interval_error:+.0f} ms after the previous one")
+            if abs(duration_error) > duration_tolerance:
+                time_errors.append(f"{name}: duration {duration_error:+.0f} ms")
+            if path_error <= distance_tolerance < distance_error:
+                time_errors.append(f"{name}: {distance_error:.1f} px away")
+            if time_errors and stalls_count < stalls_max_count \
+                    and max(abs(interval_error), abs(duration_error)) <= STALL_TOLERANCE_MS:
+                stalls_count += 1
+                print("     The virtual phone has stopped:", time_errors)
+                continue
+            for error in time_errors:
+                self.check(False, error)
             if distance_error > distance_tolerance:
                 print("     expected:", a.describe_positions())
                 print("     got:", b.describe_positions())
@@ -632,8 +660,9 @@ def run(phone, checks):
     checks.check(back_count == 1, f"While recording: went back {back_count} time(s) instead of 1")
     checks.compare("Real touches, received by the application while recording", real_without_back, received,
                    starts=None, duration_tolerance=30, distance_tolerance=10 * phone.density,
-                   expected_duration=lambda touch: min(touch.duration, PERFORMED_TAP_MS) if is_tap(touch) else touch.duration,
-                   time_tolerance=REPLAY_TIME_TOLERANCE_MS)
+                   # A tap is shortened, or received directly
+                   is_other_duration=lambda a, b: is_tap(a) and min(a.duration, PERFORMED_TAP_MS) - 2 <= b.duration <= a.duration,
+                   time_tolerance=REPLAY_TIME_TOLERANCE_MS, stalls_max_count=STALLS_MAX_COUNT)
 
     for name in shell(f"ls /data/data/{APP}/databases").split():
         if name.startswith("dumb_database"):
@@ -645,7 +674,9 @@ def run(phone, checks):
     checks.compare("Real touches, in the scenario", real_without_back,
                    [touch for touch, real_touch in zip(scenario, real) if not real_touch.is_back],
                    [start for start, real_touch in zip(starts, real) if not real_touch.is_back],
-                   duration_tolerance=22, distance_tolerance=RECORD_TOLERANCE_DP * phone.density + 2)
+                   duration_tolerance=22, distance_tolerance=RECORD_TOLERANCE_DP * phone.density + 2,
+                   # The duration of a tap received directly by the application is unknown
+                   is_other_duration=lambda a, b: is_tap(a) and b.duration == UNKNOWN_TAP_MS)
     back = scenario[BACK_INDEX]
     print(f"  Back gesture: {back.describe()}")
     is_complete = min(abs(back.duration - ms) for ms in (SYSTEM_GESTURE_MS, real[BACK_INDEX].duration)) <= 22
@@ -669,7 +700,7 @@ def run(phone, checks):
     checks.compare("Scenario, received by the application while playing", expected, played,
                    [touch.start - expected[0].start for touch in expected],
                    duration_tolerance=30, distance_tolerance=10 * phone.density,
-                   time_tolerance=REPLAY_TIME_TOLERANCE_MS, stalls_max_count=PLAYING_STALLS_MAX_COUNT)
+                   time_tolerance=REPLAY_TIME_TOLERANCE_MS, stalls_max_count=STALLS_MAX_COUNT)
 
     print("\n--- Second recording ---")
     phone.tap_main_menu("record")

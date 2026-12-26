@@ -200,6 +200,18 @@ class RecordedTouchPerformerTest {
     }
 
     @Test
+    fun injectionCaughtByTheOverlay_receivedAfterTheAnswerOfTheSystem_isPerformedAgain() = runTest {
+        val phone = FakePhone(this, overlayLatencyMs = 100)
+
+        phone.injectionEventDelayMs = 60
+        phone.userTouch(click(id = 1))
+        advanceUntilIdle()
+
+        assertEquals(listOf(click(id = 1)), phone.appActions)
+        assertTrue(phone.performer.isUndisturbed())
+    }
+
+    @Test
     fun overlayNeverLettingTheInjectionThrough_givesUp() = runTest {
         val phone = FakePhone(this, overlayLatencyMs = 10_000)
 
@@ -563,6 +575,8 @@ private class FakePhone(
 
     /** Time taken by the system to start an injection. */
     var injectionDelayMs: Long = 0
+    /** Time taken by the injected touches to be received by the application. */
+    var injectionEventDelayMs: Long = 0
     /** Time taken by the touches of the user to be received by the application, they cancel the injections before. */
     var userEventDelayMs: Long = 0
 
@@ -580,7 +594,7 @@ private class FakePhone(
 
         val isOnOverlay = overlayTouch != null
         val pressTimeMs = scope.currentTime
-        afterUserEventDelay {
+        after(userEventDelayMs) {
             if (isOnOverlay) performer.onUserFingerPressed(action.pressPosition(), isFirst = true, pressTimeMs)
             else touchesThroughOverlay.add(performer.onUserTouchThroughOverlay(pressTimeMs))
         }
@@ -592,13 +606,13 @@ private class FakePhone(
         overlayTouch = null
 
         val endTimeMs = scope.currentTime
-        afterUserEventDelay { performer.onUserTouchEnded(actions.toList(), endTimeMs) }
+        after(userEventDelayMs) { performer.onUserTouchEnded(actions.toList(), endTimeMs) }
     }
 
-    private fun afterUserEventDelay(notify: () -> Unit) {
-        if (userEventDelayMs == 0L) return notify()
+    private fun after(delayMs: Long, notify: () -> Unit) {
+        if (delayMs == 0L) return notify()
         scope.launch {
-            delay(userEventDelayMs.milliseconds)
+            delay(delayMs.milliseconds)
             notify()
         }
     }
@@ -627,8 +641,11 @@ private class FakePhone(
         injections.add(Injection(scope.currentTime, action))
 
         val isCaught = isOverlayCatching(action)
-        if (isCaught) assertTrue(performer.onInjectedTouchCaught())
-        else performer.onInjectedTouchThroughOverlay(pressTimeMs = scope.currentTime)
+        val pressTimeMs = scope.currentTime
+        after(injectionEventDelayMs) {
+            if (isCaught) assertTrue(performer.onInjectedTouchCaught())
+            else performer.onInjectedTouchThroughOverlay(pressTimeMs)
+        }
 
         val initialUserEventCount = userEventCount.value
         val interruption = withTimeoutOrNull(action.durationMs().milliseconds) {

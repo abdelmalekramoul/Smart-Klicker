@@ -116,8 +116,8 @@ private fun onPlayPauseClicked(
 ) {
     if (viewModel.shouldShowStopVolumeDownTutorialDialog()) {
         context.getTutorialNavigator().pushTip(backStack, Tip.STOP_WITH_VOLUME_DOWN) {
-            // The window of the tip would receive the first clicks: until its exit animation is completed, and until the
-            // system has removed it
+            // The window of the tip would receive the first clicks: until its exit animation is completed, then until
+            // the system has removed it
             lifecycleOwner.lifecycleScope.launch {
                 lifecycleOwner.withResumed {}
                 delay(WINDOW_REMOVAL_DELAY_MS.milliseconds)

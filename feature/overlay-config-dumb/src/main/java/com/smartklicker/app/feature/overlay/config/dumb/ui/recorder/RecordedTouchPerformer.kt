@@ -49,9 +49,9 @@ import kotlin.time.Duration.Companion.milliseconds
  * application, the rest of the gesture belongs to it. Everywhere else, the overlay always catches the touches of the
  * user, whatever is being performed.
  *
- * Android cancels an injected gesture when the user touches the screen, and cancels the touch of the user when a gesture
- * is injected. So nothing is injected while the user has a finger on the screen, or could be about to press one, and a
- * tap interrupted by the user is performed again.
+ * Android cancels an injected gesture when the user touches the screen, and the touch of the user when a gesture is
+ * injected. So nothing is injected while the user has a finger on the screen, or could be about to press one, and a tap
+ * interrupted by the user is performed again.
  *
  * Must only be used from the main thread, [scope] included.
  *
@@ -275,7 +275,6 @@ internal class RecordedTouchPerformer(
         userTouches.clear()
 
         val injectedAction = action.withShortenedTap()
-        val requestTimeMs = uptimeMs()
 
         try {
             return coroutineScope {
@@ -283,7 +282,7 @@ internal class RecordedTouchPerformer(
                 val reachedTarget = select {
                     target.onAwait { it }
                     execution.onAwait { null }
-                }
+                } ?: withTimeoutOrNull(TOUCH_NOTIFICATION_TIMEOUT_MS.milliseconds) { target.await() }
 
                 if (reachedTarget == InjectionTarget.OVERLAY) {
                     Log.d(TAG, "The overlay is still closed")
@@ -297,17 +296,15 @@ internal class RecordedTouchPerformer(
                     updateOpenPositions()
                 }
 
-                val isExecuted = execution.await()
-                if (!isExecuted && userTouches.isEmpty()) {
+                if (execution.await()) return@coroutineScope InjectionResult.DONE
+                if (userTouches.isEmpty()) {
                     // Interrupted by a touch of the user, not received yet
                     val initialUserTouchCount = userTouchCount.value
-                    withTimeoutOrNull(USER_TOUCH_NOTIFICATION_TIMEOUT_MS.milliseconds) {
+                    withTimeoutOrNull(TOUCH_NOTIFICATION_TIMEOUT_MS.milliseconds) {
                         userTouchCount.first { count -> count != initialUserTouchCount }
                     }
                 }
-                if (!isInterruptedByUser(injectedAction, requestTimeMs, isExecuted)) {
-                    return@coroutineScope InjectionResult.DONE
-                }
+                if (!isInterruptedByUser(injectedAction)) return@coroutineScope InjectionResult.DONE
 
                 Log.d(TAG, "The recorded action has been interrupted by the user")
                 // A cancelled tap has no effect. A gesture or a long click may have already had one.
@@ -321,22 +318,16 @@ internal class RecordedTouchPerformer(
     }
 
     /**
-     * A slow device can inject an action long after the request, between two touches of the user, or give its result long
-     * after the next touch: only the touches made during the action count.
-     *
-     * @param isExecuted the answer of the system. It can be that an action was completed, even if a touch of the user has
-     *                   cancelled it.
+     * The action was not completed according to the system. A slow device can also give no answer in time: it can inject
+     * the action long after the request, between two touches of the user. Only the touches made during the action count.
      */
-    private fun isInterruptedByUser(action: DumbAction, requestTimeMs: Long, isExecuted: Boolean): Boolean {
-        val pressTimeMs = injectionPressTimeMs
+    private fun isInterruptedByUser(action: DumbAction): Boolean {
         // It was cancelled before its start
-        if (pressTimeMs == null && !isExecuted) return userTouches.isNotEmpty()
-
-        val startMs = pressTimeMs ?: requestTimeMs
+        val startMs = injectionPressTimeMs ?: return userTouches.isNotEmpty()
         val endMs = startMs + action.getDurationMs()
+
         return userTouches.any { touch ->
-            if (touch.startMs >= startMs) touch.startMs < endMs
-            else !isExecuted && (touch.isEndUnknown || touch.endMs >= startMs)
+            touch.startMs < endMs && (touch.isEndUnknown || touch.endMs >= startMs)
         }
     }
 
@@ -410,8 +401,8 @@ private const val QUICK_TOUCH_MAX_GAP_MS = 300L
 private const val QUICK_TOUCH_PERFORMED_COUNT = 2
 /** Nobody can lift a finger and press it again in less time. */
 private const val USER_RELEASE_SAFE_DURATION_MS = 50L
-/** Longest time between the cancellation of an injection by a touch of the user, and the reception of this touch. */
-private const val USER_TOUCH_NOTIFICATION_TIMEOUT_MS = 200L
+/** Longest time between the answer of the system for an injection, and the reception of the touches made before it. */
+private const val TOUCH_NOTIFICATION_TIMEOUT_MS = 200L
 
 private const val TAP_MAX_DURATION_MS = 200L
 private const val TAP_PERFORMED_DURATION_MS = 40L
