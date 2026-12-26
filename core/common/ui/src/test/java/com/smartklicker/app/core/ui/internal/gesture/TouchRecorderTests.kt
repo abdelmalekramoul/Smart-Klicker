@@ -132,6 +132,17 @@ class TouchRecorderTests {
     }
 
     @Test
+    fun `finger not reported while it is still only leaves its position at its first move`() {
+        down(id = 0, x = 100f, y = 100f, timeMs = 0L)
+        for (step in 1..10) move(id = 0, x = 100f + step * 40f, y = 100f, timeMs = 600L + step * 10L)
+
+        assertEquals(
+            listOf(Press(PointF(100f, 100f)), Wait(602L), Move(PointF(500f, 100f), 98L), Release),
+            up(id = 0, timeMs = 705L).singleFinger().motions,
+        )
+    }
+
+    @Test
     fun `speed changes are kept on a straight path`() {
         down(id = 0, x = 0f, y = 0f, timeMs = 0L)
         for (step in 1..50) move(id = 0, x = step * 2f, y = 0f, timeMs = step * 10L)
@@ -293,6 +304,32 @@ class TouchRecorderTests {
     }
 
     @Test
+    fun `navigation gestures taken over before their first move is received are completed`() {
+        down(id = 0, x = 2f, y = 900f, timeMs = 0L)
+        val back = cancel(x = 60f, y = 905f, timeMs = 35L).single()
+        assertTrue(back.isAlreadyPerformed)
+        assertEquals(PointF(402f, 900f), back.singleFinger().lastPosition())
+
+        down(id = 0, x = 998f, y = 900f, timeMs = 1_000L)
+        val rightBack = cancel(x = 940f, y = 905f, timeMs = 1_035L).single()
+        assertEquals(PointF(598f, 900f), rightBack.singleFinger().lastPosition())
+
+        down(id = 0, x = 500f, y = 1995f, timeMs = 2_000L)
+        val home = cancel(x = 510f, y = 1900f, timeMs = 2_035L).single()
+        assertEquals(PointF(500f, 1195f), home.singleFinger().lastPosition())
+    }
+
+    @Test
+    fun `touch cancelled without a position keeps the last one received`() {
+        down(id = 0, x = 990f, y = 900f, timeMs = 0L)
+        assertEquals(emptyList<RecordedTouch>(), cancel(x = 0f, y = 0f, timeMs = 35L))
+
+        down(id = 0, x = 990f, y = 900f, timeMs = 1_000L)
+        move(id = 0, x = 940f, y = 905f, timeMs = 1_030L)
+        assertEquals(PointF(590f, 900f), cancel(x = 0f, y = 0f, timeMs = 1_035L).single().singleFinger().lastPosition())
+    }
+
+    @Test
     fun `home gesture taken over by the system is completed`() {
         down(id = 0, x = 500f, y = 1995f, timeMs = 0L)
         move(id = 0, x = 510f, y = 1900f, timeMs = 30L)
@@ -402,6 +439,12 @@ class TouchRecorderTests {
         val touches = recorder.processEvent(event(action, pointers.keys.indexOf(id), timeMs))
         pointers.remove(id)
         return touches
+    }
+
+    /** Cancel a touch with a single finger, at a position different from the last one received. */
+    private fun cancel(x: Float, y: Float, timeMs: Long): List<RecordedTouch> {
+        pointers[pointers.keys.single()] = PointF(x, y)
+        return cancel(timeMs)
     }
 
     private fun cancel(timeMs: Long): List<RecordedTouch> {

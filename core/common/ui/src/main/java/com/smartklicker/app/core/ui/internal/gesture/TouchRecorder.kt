@@ -81,7 +81,12 @@ internal class TouchRecorder(
                     .map { part -> part.toRecordedTouch().copy(isAlreadyPerformed = isAlreadyPerformed) }
                     .also { clear() }
             }
-            MotionEvent.ACTION_CANCEL -> return listOfNotNull(toSystemGesture()).also { clear() }
+            MotionEvent.ACTION_CANCEL -> {
+                // Android drops the last moves not received yet, but it gives their last position. The views can also
+                // be cancelled by the application itself, without any position.
+                if (event.x != 0f || event.y != 0f) addPositions(event)
+                return listOfNotNull(toSystemGesture()).also { clear() }
+            }
         }
 
         return null

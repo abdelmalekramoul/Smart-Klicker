@@ -50,6 +50,8 @@ SYSTEM_GESTURE_MS = 250
 RECORD_TOLERANCE_DP = 3
 
 TIME_TOLERANCE_MS = 8
+# Android moves the fingers of a performed gesture once per frame, and can start them one frame late
+REPLAY_TIME_TOLERANCE_MS = TIME_TOLERANCE_MS + 16
 
 
 # --- Touches ---
@@ -77,13 +79,13 @@ class Finger:
                 previous = position
         return previous[1:]
 
-    def distance_to(self, other):
+    def distance_to(self, other, time_tolerance):
         """
         Maximum distance with another finger, both starting at the same time. A virtual phone sometimes stops for a
         moment, then sends several positions at once: only the last one counts, and the other finger can be there a few
         milliseconds sooner or later.
         """
-        shifts = range(-TIME_TOLERANCE_MS, TIME_TOLERANCE_MS + 1)
+        shifts = range(-time_tolerance, time_tolerance + 1)
         next_times = [time_ms for time_ms, _, _ in self.positions[1:]] + [float("inf")]
         return max(
             min(distance(position, other.at(time_ms - self.start + other.start + shift)) for shift in shifts)
@@ -431,9 +433,10 @@ class Checks:
             print("  ERROR", message)
 
     def compare(self, title, expected, actual, starts, start_tolerance, duration_tolerance, distance_tolerance,
-                expected_duration=lambda touch: touch.duration):
+                expected_duration=lambda touch: touch.duration, time_tolerance=TIME_TOLERANCE_MS):
         """
         :param starts: the expected start of each touch from the first one, None to not check them.
+        :param time_tolerance: a finger can be at each position this number of milliseconds sooner or later.
         """
         print(f"\n{title}")
         self.check(len(expected) == len(actual), f"{title}: {len(expected)} touches expected, but got {len(actual)}")
@@ -444,9 +447,9 @@ class Checks:
                 if a.is_click(self.slop):
                     distance_error = distance(a.fingers[0].positions[0][1:], b.fingers[0].positions[0][1:])
                 elif len(a.fingers) == 1:
-                    distance_error = a.fingers[0].distance_to(b.fingers[0])
+                    distance_error = a.fingers[0].distance_to(b.fingers[0], time_tolerance)
                 else:
-                    distance_error = max(f.distance_to(g) for f, g in zip(a.fingers, b.fingers))
+                    distance_error = max(f.distance_to(g, time_tolerance) for f, g in zip(a.fingers, b.fingers))
             start_error = (b.start - actual[0].start) - starts[index] if starts else 0
             print(f"  {index + 1:2}: {a.describe()} | start {start_error:+.0f} ms, duration {duration_error:+.0f} ms, "
                   f"distance {distance_error:.1f} px")
@@ -609,7 +612,8 @@ def run(phone, checks):
     checks.check(back_count == 1, f"While recording: went back {back_count} time(s) instead of 1")
     checks.compare("Real touches, received by the application while recording", real_without_back, received,
                    starts=None, start_tolerance=0, duration_tolerance=30, distance_tolerance=10 * phone.density,
-                   expected_duration=lambda touch: min(touch.duration, PERFORMED_TAP_MS) if is_tap(touch) else touch.duration)
+                   expected_duration=lambda touch: min(touch.duration, PERFORMED_TAP_MS) if is_tap(touch) else touch.duration,
+                   time_tolerance=REPLAY_TIME_TOLERANCE_MS)
 
     for name in shell(f"ls /data/data/{APP}/databases").split():
         if name.startswith("dumb_database"):
@@ -643,7 +647,8 @@ def run(phone, checks):
     expected = [touch for touch in scenario if touch is not back]
     checks.compare("Scenario, received by the application while playing", expected, played,
                    [touch.start - expected[0].start for touch in expected],
-                   start_tolerance=60, duration_tolerance=30, distance_tolerance=10 * phone.density)
+                   start_tolerance=60, duration_tolerance=30, distance_tolerance=10 * phone.density,
+                   time_tolerance=REPLAY_TIME_TOLERANCE_MS)
 
     print("\n--- Second recording ---")
     phone.tap_main_menu("record")

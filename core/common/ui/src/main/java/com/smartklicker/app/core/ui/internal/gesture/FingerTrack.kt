@@ -46,10 +46,18 @@ internal class FingerTrack(press: FingerSample) {
     /**
      * Input resampling can deliver an event timestamped before the previous one: the time of a finger never goes back,
      * and only the last position of a millisecond is kept. The press is never replaced.
+     *
+     * A touch screen reports nothing while the finger is still: after a silence, the finger has only left its previous
+     * position just before [sample]. Without it, a long press followed by a drag would be a slow move from its start.
      */
     fun add(sample: FingerSample) {
         when {
-            sample.timeMs > last.timeMs -> _samples.add(sample)
+            sample.timeMs > last.timeMs -> {
+                if (sample.timeMs - last.timeMs > STILL_MIN_DURATION_MS && sample.distanceTo(last) > 0f) {
+                    _samples.add(last.copy(timeMs = sample.timeMs - REPORT_PERIOD_MS))
+                }
+                _samples.add(sample)
+            }
             sample.timeMs == last.timeMs && _samples.size > 1 -> _samples[_samples.lastIndex] = sample
         }
     }
@@ -207,3 +215,7 @@ internal fun FingerSample.toPointF(): PointF =
 private const val RELEASE_DELAY_MAX_MS = 20L
 /** A short motion is part of a movement, even if the finger doesn't go far. */
 private const val DRIFT_MIN_DURATION_MS = 100L
+/** The slowest touch screens report a moving finger more often than this. */
+private const val STILL_MIN_DURATION_MS = 50L
+/** Time taken by the first reported move after a silence, a usual period for a touch screen. */
+private const val REPORT_PERIOD_MS = 8L
