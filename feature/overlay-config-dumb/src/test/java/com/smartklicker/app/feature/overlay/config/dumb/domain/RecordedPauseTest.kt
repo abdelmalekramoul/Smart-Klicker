@@ -54,6 +54,12 @@ class RecordedPauseTest {
     }
 
     @Test
+    fun betweenTaps_isTheUntouchedTime_evenIfTheyAreNotPerformedInTheSameWay() {
+        assertEquals(120L, getPauseDurationMsBetween(touch(0L, 80L), touch(200L, 50L)))
+        assertEquals(120L, getPauseDurationMsBetween(touch(0L, 80L), touch(200L, 50L, isAlreadyPerformed = true)))
+    }
+
+    @Test
     fun afterASystemGesture_isTheUntouchedTime() {
         assertEquals(
             750L,

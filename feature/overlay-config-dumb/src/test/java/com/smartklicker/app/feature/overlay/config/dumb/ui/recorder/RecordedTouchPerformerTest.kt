@@ -101,7 +101,7 @@ class RecordedTouchPerformerTest {
         wait(20)
         assertEquals(setOf(Point(0, 0), Point(100, 0)), phone.openPositions)
 
-        phone.performer.onUserTouchEnded(listOf(gesture))
+        phone.performer.onUserTouchEnded(listOf(gesture), endTimeMs = currentTime)
         wait(100)
         assertEquals(1, phone.injections.size)
         assertEquals(
@@ -262,6 +262,107 @@ class RecordedTouchPerformerTest {
 
         assertEquals(listOf(click(id = 1), click(id = 2)), phone.appActions)
         assertEquals(2, phone.injections.size)
+    }
+
+    @Test
+    fun injectionDelayedAfterTheNextTouches_isNotPerformedAgain() = runTest {
+        val phone = FakePhone(this)
+
+        phone.injectionDelayMs = 500
+        phone.userTouch(click(id = 1))
+        wait(80)
+        phone.injectionDelayMs = 0
+        phone.userTouch(click(id = 2))
+        wait(80)
+        phone.userTouch(click(id = 3))
+        advanceUntilIdle()
+
+        assertEquals(listOf(click(id = 1), click(id = 2), click(id = 3)), phone.appActions)
+        assertEquals(3, phone.injections.size)
+        assertTrue(phone.performer.isUndisturbed())
+    }
+
+    @Test
+    fun touchReceivedAfterTheInterruptionOfTheTap_tapIsPerformedAgain() = runTest {
+        val phone = FakePhone(this, overlayLatencyMs = 30)
+
+        phone.userTouch(click(id = 1))
+        wait(20)
+        phone.userEventDelayMs = 100
+        // The overlay is not closed yet
+        phone.userDown(click(id = 1))
+        advanceUntilIdle()
+
+        assertEquals(listOf(Point(10, 20)), phone.touchesThroughOverlay)
+        assertEquals(listOf(click(id = 1)), phone.appActions)
+        assertEquals(2, phone.injections.size)
+    }
+
+    @Test
+    fun tapWhichCantBePerformedRightAfterItsEnd_waitsForTheEndOfTheSeries() = runTest {
+        // The answer for a tap comes when the user is about to press the next one
+        val phone = FakePhone(this, answerDelayMs = 150)
+        val clicks = (1L..5L).map { id -> click(id) }
+
+        clicks.forEach { click ->
+            phone.userTouch(click)
+            wait(90)
+        }
+        val seriesEndMs = currentTime - 90
+        advanceUntilIdle()
+
+        assertEquals(clicks, phone.appActions)
+        assertEquals(clicks.size, phone.injections.size)
+        assertTrue(phone.injections.all { (it.timeMs - USER_TAP_DURATION_MS) % 150 <= 50 || it.timeMs >= seriesEndMs + 300 })
+        assertTrue(phone.touchesCancelledByInjection.isEmpty())
+        assertTrue(phone.performer.isUndisturbed())
+    }
+
+    @Test
+    fun tapCancelledByAnInjection_isKnown_andPerformed() = runTest {
+        val phone = FakePhone(this)
+
+        phone.injectionDelayMs = 100
+        phone.userTouch(click(id = 1))
+        wait(90)
+        phone.injectionDelayMs = 0
+        // The injection starts 10 ms after this press
+        phone.userDown(click(id = 2))
+        wait(60)
+        phone.userUp(click(id = 2))
+        advanceUntilIdle()
+
+        assertEquals(listOf(Point(20, 40)), phone.touchesCancelledByInjection)
+        assertEquals(listOf(click(id = 1), click(id = 2)), phone.appActions)
+        assertEquals("The first one was not interrupted", 2, phone.injections.size)
+        assertFalse("The end of the tap is unknown", phone.performer.isUndisturbed())
+    }
+
+    @Test
+    fun tapCancelledByAnInjection_andInterruptingItWhenReleased_bothArePerformed() = runTest {
+        val phone = FakePhone(this)
+
+        phone.injectionDelayMs = 100
+        phone.userTouch(click(id = 1))
+        wait(90)
+        phone.injectionDelayMs = 0
+        phone.userDown(click(id = 2))
+        wait(30)
+        phone.userUp(click(id = 2))
+        advanceUntilIdle()
+
+        assertEquals(listOf(Point(20, 40)), phone.touchesCancelledByInjection)
+        assertEquals(listOf(click(id = 1), click(id = 2)), phone.appActions)
+        assertEquals(3, phone.injections.size)
+    }
+
+    @Test
+    fun touchCancelledByTheSystem_withoutInjection_isNotATap() = runTest {
+        val phone = FakePhone(this)
+
+        phone.userDown(click(id = 1))
+        assertEquals(null, phone.performer.onUserTouchCancelled())
+        assertTrue(phone.performer.isUndisturbed())
     }
 
     @Test
@@ -433,8 +534,8 @@ private class Injection(val timeMs: Long, val action: DumbAction)
 
 /**
  * The behavior of Android with the touches: they go to the overlay or to the application depending on where the overlay
- * is open when the finger is pressed, the overlay takes some time to open and close, and a touch of the user cancels the
- * injected ones.
+ * is open when the finger is pressed, the overlay takes some time to open and close, a touch of the user cancels the
+ * injected ones, and an injection cancels the touch of the user.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 private class FakePhone(
@@ -457,23 +558,57 @@ private class FakePhone(
     val appActions: MutableList<DumbAction> = mutableListOf()
     /** The position given by the performer for each touch of the user missed by the overlay. */
     val touchesThroughOverlay: MutableList<Point?> = mutableListOf()
+    /** The position given by the performer for each touch of the user cancelled by an injection. */
+    val touchesCancelledByInjection: MutableList<Point?> = mutableListOf()
+
+    /** Time taken by the system to start an injection. */
+    var injectionDelayMs: Long = 0
+    /** Time taken by the touches of the user to be received by the application, they cancel the injections before. */
+    var userEventDelayMs: Long = 0
 
     var openPositions: Set<Point> = emptySet()
         private set
 
-    private val userTouchCount: MutableStateFlow<Int> = MutableStateFlow(0)
-    private var isUserOnOverlay: Boolean = false
+    private val userEventCount: MutableStateFlow<Int> = MutableStateFlow(0)
+    /** The touch of the user currently received by the overlay. */
+    private var overlayTouch: DumbAction? = null
 
     /** Press a finger where [action] starts. */
     fun userDown(action: DumbAction) {
-        userTouchCount.value++
-        isUserOnOverlay = isOverlayCatching(action)
-        if (isUserOnOverlay) performer.onUserFingerPressed(action.pressPosition(), isFirst = true, pressTimeMs = scope.currentTime)
-        else touchesThroughOverlay.add(performer.onUserTouchThroughOverlay(pressTimeMs = scope.currentTime))
+        userEventCount.value++
+        overlayTouch = action.takeIf(::isOverlayCatching)
+
+        val isOnOverlay = overlayTouch != null
+        val pressTimeMs = scope.currentTime
+        afterUserEventDelay {
+            if (isOnOverlay) performer.onUserFingerPressed(action.pressPosition(), isFirst = true, pressTimeMs)
+            else touchesThroughOverlay.add(performer.onUserTouchThroughOverlay(pressTimeMs))
+        }
     }
 
     fun userUp(vararg actions: DumbAction) {
-        if (isUserOnOverlay) performer.onUserTouchEnded(actions.toList())
+        userEventCount.value++
+        if (overlayTouch == null) return
+        overlayTouch = null
+
+        val endTimeMs = scope.currentTime
+        afterUserEventDelay { performer.onUserTouchEnded(actions.toList(), endTimeMs) }
+    }
+
+    private fun afterUserEventDelay(notify: () -> Unit) {
+        if (userEventDelayMs == 0L) return notify()
+        scope.launch {
+            delay(userEventDelayMs.milliseconds)
+            notify()
+        }
+    }
+
+    private fun cancelUserTouch() {
+        val touch = overlayTouch ?: return
+        overlayTouch = null
+
+        touchesCancelledByInjection.add(performer.onUserTouchCancelled())
+        performer.onUserTouchEnded(listOf(touch), endTimeMs = scope.currentTime)
     }
 
     private fun setOpenPositions(positions: Set<Point>) {
@@ -487,15 +622,17 @@ private class FakePhone(
         if (isOpeningPrecise) action.pressPosition() !in openPositions else openPositions.isEmpty()
 
     private suspend fun inject(action: DumbAction): Boolean {
+        if (injectionDelayMs > 0L) delay(injectionDelayMs.milliseconds)
+        cancelUserTouch()
         injections.add(Injection(scope.currentTime, action))
 
         val isCaught = isOverlayCatching(action)
         if (isCaught) assertTrue(performer.onInjectedTouchCaught())
         else performer.onInjectedTouchThroughOverlay(pressTimeMs = scope.currentTime)
 
-        val initialUserTouchCount = userTouchCount.value
+        val initialUserEventCount = userEventCount.value
         val interruption = withTimeoutOrNull(action.durationMs().milliseconds) {
-            userTouchCount.first { count -> count != initialUserTouchCount }
+            userEventCount.first { count -> count != initialUserEventCount }
         }
         if (interruption != null) return false
 

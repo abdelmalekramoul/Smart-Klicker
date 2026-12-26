@@ -70,7 +70,9 @@ import com.smartklicker.app.feature.overlay.config.dumb.ui.brief.DumbScenarioBri
 import com.smartklicker.app.feature.overlay.config.dumb.ui.recorder.DumbScenarioRecorderDestination
 import com.smartklicker.app.feature.overlay.config.dumb.ui.scenario.DumbScenarioDestination
 
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * The menu displayed once a dumb scenario is started. It allows the user to play the scenario, as well as editing it.
@@ -114,8 +116,11 @@ private fun onPlayPauseClicked(
 ) {
     if (viewModel.shouldShowStopVolumeDownTutorialDialog()) {
         context.getTutorialNavigator().pushTip(backStack, Tip.STOP_WITH_VOLUME_DOWN) {
-            // Until its exit animation is completed, the window of the tip would receive the first clicks
+            // The window of the tip would receive the first clicks: until its exit animation is completed, and until the
+            // system has removed it
             lifecycleOwner.lifecycleScope.launch {
+                lifecycleOwner.withResumed {}
+                delay(WINDOW_REMOVAL_DELAY_MS.milliseconds)
                 lifecycleOwner.withResumed { viewModel.toggleScenarioPlay() }
             }
         }
@@ -265,5 +270,7 @@ private fun DumbMainMenuPreview() {
     }
 }
 
+/** Time given to the system to remove a closed window from the ones receiving the clicks, on a slow device. */
+private const val WINDOW_REMOVAL_DELAY_MS = 300L
 /** Same as the default LayoutTransition duration, used by the View based menus. */
 private const val RESIZE_DURATION_MS = 300

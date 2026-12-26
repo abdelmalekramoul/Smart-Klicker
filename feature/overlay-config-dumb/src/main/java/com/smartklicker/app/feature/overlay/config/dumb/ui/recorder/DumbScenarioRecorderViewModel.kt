@@ -83,12 +83,23 @@ internal class DumbScenarioRecorderViewModel @Inject constructor(
 
     /**
      * @param context the Android Context, for the default names of the actions.
-     * @param touches what the user did, from the first finger pressed to the last one lifted.
+     * @param touches what the user did, from the first finger pressed to the last one lifted. Empty if the touch was
+     *                cancelled by the system.
+     * @param pressTimeMs when the first finger was pressed, in the uptime base.
+     * @param endTimeMs when the last finger was lifted, in the uptime base.
      */
-    fun onTouchEnded(context: Context, touches: List<RecordedTouch>) {
-        val newActions = addToRecording(context, touches)
+    fun onTouchEnded(context: Context, touches: List<RecordedTouch>, pressTimeMs: Long, endTimeMs: Long) {
+        val newActions = addToRecording(
+            context = context,
+            touches = touches.ifEmpty {
+                listOfNotNull(
+                    touchPerformer.onUserTouchCancelled()?.let { position -> unknownTap(position, pressTimeMs) }
+                )
+            },
+        )
         touchPerformer.onUserTouchEnded(
-            newActions.filterNot { it.touch.isAlreadyPerformed }.map { it.action }
+            actions = newActions.filterNot { it.touch.isAlreadyPerformed }.map { it.action },
+            endTimeMs = endTimeMs,
         )
     }
 
@@ -106,13 +117,7 @@ internal class DumbScenarioRecorderViewModel @Inject constructor(
         val position = touchPerformer.onUserTouchThroughOverlay(pressTimeMs) ?: return
         addToRecording(
             context = context,
-            touches = listOf(
-                RecordedTouch(
-                    startTimeMs = pressTimeMs,
-                    gesture = RecordedGesture.Click(PointF(position), UNKNOWN_TAP_DURATION_MS),
-                    isAlreadyPerformed = true,
-                )
-            ),
+            touches = listOf(unknownTap(position, pressTimeMs).copy(isAlreadyPerformed = true)),
         )
     }
 
@@ -165,9 +170,16 @@ internal class DumbScenarioRecorderViewModel @Inject constructor(
     }
 }
 
+/** A tap whose end was not received. */
+private fun unknownTap(position: Point, pressTimeMs: Long): RecordedTouch =
+    RecordedTouch(
+        startTimeMs = pressTimeMs,
+        gesture = RecordedGesture.Click(PointF(position), UNKNOWN_TAP_DURATION_MS),
+    )
+
 private data class RecordedAction(val touch: RecordedTouch, val action: DumbAction)
 
-/** A usual duration, for a tap of the user received by the application instead of the overlay. */
+/** A usual duration for a tap. */
 private const val UNKNOWN_TAP_DURATION_MS = 50L
 
 /** Tag for logs. */

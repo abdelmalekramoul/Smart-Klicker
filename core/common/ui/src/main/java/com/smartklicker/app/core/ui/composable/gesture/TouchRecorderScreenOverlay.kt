@@ -70,7 +70,8 @@ import com.smartklicker.app.core.ui.model.RecordedTouch
  * @param message displayed at the top of the screen while [isMessageVisible] is true.
  * @param onFingerPressed called when the user puts a finger on the screen, with its screen position and its time.
  * @param onTouchEnded called when the user has lifted all fingers, with what was recorded. Usually a single touch, and
- *                     nothing if it was cancelled by the system. Its positions are screen positions.
+ *                     nothing if it was cancelled by the system. Its positions are screen positions. The times are the
+ *                     ones of the first press and of the last release.
  * @param onTouchThroughOverlay called when [passThrough] has let a first finger reach the application below, with
  *                              the time of its press. isInjected is false if it is a finger of the user.
  * @param onInjectedTouchCaught called when an injected finger is caught by this overlay. Return true to ignore it,
@@ -82,7 +83,7 @@ fun TouchRecorderScreenOverlay(
     message: String,
     isMessageVisible: Boolean,
     onFingerPressed: (position: PointF, isFirst: Boolean, pressTimeMs: Long) -> Unit,
-    onTouchEnded: (touches: List<RecordedTouch>) -> Unit,
+    onTouchEnded: (touches: List<RecordedTouch>, pressTimeMs: Long, endTimeMs: Long) -> Unit,
     onTouchThroughOverlay: (isInjected: Boolean, pressTimeMs: Long) -> Unit,
     onInjectedTouchCaught: () -> Boolean,
 ) {
@@ -110,7 +111,7 @@ fun TouchRecorderScreenOverlay(
                     onFingerPressed(PointF(event.getX(index), event.getY(index)), isFirstFingerPressed, event.eventTime)
                 }
                 fingerPaths.onTouchEvent(event)
-                recorder.processEvent(event)?.let(onTouchEnded)
+                recorder.processEvent(event)?.let { touches -> onTouchEnded(touches, event.downTime, event.eventTime) }
             }
         },
         onOutsideTouch = { event -> onTouchThroughOverlay(event.isInjected(), event.eventTime) },

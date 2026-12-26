@@ -208,6 +208,9 @@ internal class TouchRecorder(
      */
     private fun toSystemGesture(): RecordedTouch? {
         val track = tracks.singleOrNull() ?: return null
+        // The system recognizes them a bit before the distance at which a touch is no longer a click
+        if (track.staysWithin(touchSlopPx / 2f)) return null
+
         val dx = track.last.x - track.press.x
         val dy = track.last.y - track.press.y
         val isHorizontal = abs(dx) > abs(dy)

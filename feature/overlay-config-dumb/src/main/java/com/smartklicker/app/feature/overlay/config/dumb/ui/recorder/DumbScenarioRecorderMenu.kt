@@ -118,7 +118,9 @@ internal fun DumbScenarioRecorderScreen(
         ),
         isMessageVisible = rememberIsMessageVisible(uiState.disturbedTouchCount),
         onFingerPressed = viewModel::onFingerPressed,
-        onTouchEnded = { touches -> viewModel.onTouchEnded(context, touches) },
+        onTouchEnded = { touches, pressTimeMs, endTimeMs ->
+            viewModel.onTouchEnded(context, touches, pressTimeMs, endTimeMs)
+        },
         onTouchThroughOverlay = { isInjected, pressTimeMs ->
             viewModel.onTouchThroughOverlay(context, isInjected, pressTimeMs)
         },

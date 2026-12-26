@@ -25,7 +25,7 @@ import com.smartklicker.app.core.ui.model.getTotalDurationMs
  * It is the time spent by the user without touching the screen, with one exception: while recording, the application
  * only receives a gesture once the user has finished it. After a long press or a long swipe, the user first waits for
  * the application to receive it, for as long as the gesture. The scenario doesn't have this delay, it must not wait for
- * it.
+ * it. Nobody notices the delay of a tap.
  *
  * @param previous the touch made just before [next].
  * @return the time in milliseconds between the end of [previous] and the start of [next], 0 if there is none.
@@ -35,7 +35,7 @@ internal fun getPauseDurationMsBetween(previous: RecordedTouch, next: RecordedTo
     val previousPerformMs = previous.getPerformDurationMs()
 
     // The user didn't wait for the end of the gesture
-    if (untouchedMs < previousPerformMs) return untouchedMs.coerceAtLeast(0L)
+    if (previousPerformMs <= UNNOTICED_DELAY_MS || untouchedMs < previousPerformMs) return untouchedMs.coerceAtLeast(0L)
 
     return untouchedMs - (previousPerformMs - next.getPerformDurationMs()).coerceAtLeast(0L)
 }
@@ -43,3 +43,5 @@ internal fun getPauseDurationMsBetween(previous: RecordedTouch, next: RecordedTo
 /** @return the time taken to perform the touch on the application, once finished by the user. */
 private fun RecordedTouch.getPerformDurationMs(): Long =
     if (isAlreadyPerformed) 0L else gesture.getTotalDurationMs()
+
+private const val UNNOTICED_DELAY_MS = 200L

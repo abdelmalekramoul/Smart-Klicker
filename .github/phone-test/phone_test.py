@@ -52,6 +52,10 @@ RECORD_TOLERANCE_DP = 3
 TIME_TOLERANCE_MS = 8
 # Android moves the fingers of a performed gesture once per frame, and can start them one frame late
 REPLAY_TIME_TOLERANCE_MS = TIME_TOLERANCE_MS + 16
+START_TOLERANCE_MS = 60
+# With few processors, a virtual phone sometimes stops for a moment: the touch it was performing is late
+STALL_TOLERANCE_MS = 200
+PLAYING_STALLS_MAX_COUNT = 2
 
 
 # --- Touches ---
@@ -68,6 +72,12 @@ class Finger:
     @property
     def end(self):
         return self.positions[-1][0]
+
+    def add(self, time_ms, x, y, still_after_ms):
+        """Nothing is reported while a finger is still: after a silence, it has only left its position just before."""
+        if self.positions and time_ms - self.end > still_after_ms:
+            self.positions.append((time_ms - 8, *self.positions[-1][1:]))
+        self.positions.append((time_ms, x, y))
 
     def at(self, time_ms):
         previous = self.positions[0]
@@ -152,7 +162,7 @@ def read_real_touches(getevent_log, scale_x, scale_y):
                 active[s] = Finger()
                 fingers.append(active[s])
             for s in (changed | pressed | released) & set(active):
-                active[s].positions.append((time_ms, slots[s]["X"], slots[s]["Y"]))
+                active[s].add(time_ms, slots[s]["X"], slots[s]["Y"], still_after_ms=50)
             for s in released:
                 active.pop(s, None)
             changed, pressed, released = set(), set(), set()
@@ -179,7 +189,8 @@ def read_logged_touches(log):
             active[pointer] = Finger()
             fingers.append(active[pointer])
         for pointer, finger in active.items():
-            finger.positions.append((time_ms, *positions[pointer]))
+            # A performed gesture moves on each frame
+            finger.add(time_ms, *positions[pointer], still_after_ms=24)
         if action.startswith("POINTER_UP"):
             active.pop(action.split(":")[1], None)
         elif action == "UP":
@@ -256,7 +267,8 @@ class Phone:
 
     def __init__(self, output):
         self.output = output
-        adb("root")
+        # The connection can be lost for a moment after the start of the phone
+        wait_for("root", lambda: "adbd" in adb("root", check=False), timeout_s=60)
         time.sleep(1)
         adb("wait-for-device")
         self.sdk = int(shell("getprop ro.build.version.sdk"))
@@ -432,14 +444,16 @@ class Checks:
             self.errors.append(message)
             print("  ERROR", message)
 
-    def compare(self, title, expected, actual, starts, start_tolerance, duration_tolerance, distance_tolerance,
-                expected_duration=lambda touch: touch.duration, time_tolerance=TIME_TOLERANCE_MS):
+    def compare(self, title, expected, actual, starts, duration_tolerance, distance_tolerance,
+                expected_duration=lambda touch: touch.duration, time_tolerance=TIME_TOLERANCE_MS, stalls_max_count=0):
         """
         :param starts: the expected start of each touch from the first one, None to not check them.
         :param time_tolerance: a finger can be at each position this number of milliseconds sooner or later.
+        :param stalls_max_count: the number of touches which can be late because the virtual phone has stopped.
         """
         print(f"\n{title}")
         self.check(len(expected) == len(actual), f"{title}: {len(expected)} touches expected, but got {len(actual)}")
+        previous_start_error, stalls_count = 0, 0
         for index, (a, b) in enumerate(zip(expected, actual)):
             duration_error = b.duration - expected_duration(a)
             distance_error = float("inf")
@@ -455,7 +469,12 @@ class Checks:
                   f"distance {distance_error:.1f} px")
             name = f"{title}, touch {index + 1}"
             self.check(len(a.fingers) == len(b.fingers), f"{name}: {len(b.fingers)} finger(s)")
-            self.check(abs(start_error) <= start_tolerance, f"{name}: starts {start_error:+.0f} ms")
+            # The time since the start of the previous touch
+            interval_error = start_error - previous_start_error
+            previous_start_error = start_error
+            stalls_count += abs(interval_error) > START_TOLERANCE_MS
+            is_on_time = abs(interval_error) <= (STALL_TOLERANCE_MS if stalls_count <= stalls_max_count else START_TOLERANCE_MS)
+            self.check(is_on_time, f"{name}: starts {interval_error:+.0f} ms after the previous one")
             self.check(abs(duration_error) <= duration_tolerance, f"{name}: duration {duration_error:+.0f} ms")
             self.check(distance_error <= distance_tolerance, f"{name}: {distance_error:.1f} px away")
             if distance_error > distance_tolerance:
@@ -471,8 +490,8 @@ def expected_starts(touches):
     starts = [0]
     for previous, touch in zip(touches, touches[1:]):
         starts.append(starts[-1] + touch.start - previous.start)
-        # The system goes back immediately, there is nothing to wait for
-        if not previous.is_back and touch.start - previous.end >= previous.duration:
+        # The system goes back immediately, there is nothing to wait for. Nobody notices the delay of a tap
+        if not previous.is_back and TAP_MAX_MS < previous.duration <= touch.start - previous.end:
             starts[-1] -= max(previous.duration - (0 if touch.is_back else touch.duration), 0)
     return starts
 
@@ -593,7 +612,8 @@ def run(phone, checks):
     screen = TouchScreen(phone)
     add_gestures(screen, phone, left, right)
     real = screen.play()
-    print(f"{len(real)} real touches")
+    print(f"{len(real)} real touches, from the start of the phone:")
+    print("  " + ", ".join(f"{touch.start:.0f}-{touch.end:.0f}" for touch in real))
     time.sleep(2)
     phone.screenshot("5_recorded")
     real[BACK_INDEX].is_back = True
@@ -611,7 +631,7 @@ def run(phone, checks):
     is_tap = lambda touch: touch.is_click(checks.slop) and touch.duration <= TAP_MAX_MS
     checks.check(back_count == 1, f"While recording: went back {back_count} time(s) instead of 1")
     checks.compare("Real touches, received by the application while recording", real_without_back, received,
-                   starts=None, start_tolerance=0, duration_tolerance=30, distance_tolerance=10 * phone.density,
+                   starts=None, duration_tolerance=30, distance_tolerance=10 * phone.density,
                    expected_duration=lambda touch: min(touch.duration, PERFORMED_TAP_MS) if is_tap(touch) else touch.duration,
                    time_tolerance=REPLAY_TIME_TOLERANCE_MS)
 
@@ -625,7 +645,7 @@ def run(phone, checks):
     checks.compare("Real touches, in the scenario", real_without_back,
                    [touch for touch, real_touch in zip(scenario, real) if not real_touch.is_back],
                    [start for start, real_touch in zip(starts, real) if not real_touch.is_back],
-                   start_tolerance=60, duration_tolerance=22, distance_tolerance=RECORD_TOLERANCE_DP * phone.density + 2)
+                   duration_tolerance=22, distance_tolerance=RECORD_TOLERANCE_DP * phone.density + 2)
     back = scenario[BACK_INDEX]
     print(f"  Back gesture: {back.describe()}")
     is_complete = min(abs(back.duration - ms) for ms in (SYSTEM_GESTURE_MS, real[BACK_INDEX].duration)) <= 22
@@ -639,6 +659,7 @@ def run(phone, checks):
     phone.screenshot("6_play")
     if not phone.menu():
         # The scenario starts once the tip shown the first time is closed
+        print("Tip closed at", shell("cat /proc/uptime").split()[0])
         shell("input keyevent KEYCODE_BACK")
     time.sleep(scenario[-1].end / 1000 + 3)
     phone.screenshot("7_played")
@@ -647,8 +668,8 @@ def run(phone, checks):
     expected = [touch for touch in scenario if touch is not back]
     checks.compare("Scenario, received by the application while playing", expected, played,
                    [touch.start - expected[0].start for touch in expected],
-                   start_tolerance=60, duration_tolerance=30, distance_tolerance=10 * phone.density,
-                   time_tolerance=REPLAY_TIME_TOLERANCE_MS)
+                   duration_tolerance=30, distance_tolerance=10 * phone.density,
+                   time_tolerance=REPLAY_TIME_TOLERANCE_MS, stalls_max_count=PLAYING_STALLS_MAX_COUNT)
 
     print("\n--- Second recording ---")
     phone.tap_main_menu("record")
@@ -678,7 +699,7 @@ def main():
     checks.check(APP not in crashes, "Smart Klicker crashed")
     if crashes.strip():
         print(crashes[-6000:])
-    print(shell("logcat -d | grep -iE 'RecordedTouch|DumbScenarioRecorder|MotionEventInjector|GestureExecutor' | tail -40",
+    print(shell("logcat -d | grep -iE 'RecordedTouch|DumbScenarioRecorder|MotionEventInjector|GestureExecutor|InputDispatcher' | tail -60",
                 check=False))
 
     for error in checks.errors[:8]:

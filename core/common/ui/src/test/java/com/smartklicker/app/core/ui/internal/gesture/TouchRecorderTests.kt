@@ -346,6 +346,10 @@ class TouchRecorderTests {
         move(id = 0, x = 560f, y = 905f, timeMs = 30L)
         assertEquals(emptyList<RecordedTouch>(), cancel(timeMs = 35L))
 
+        // A tap close to the edge is not a navigation gesture
+        down(id = 0, x = 20f, y = 900f, timeMs = 50L)
+        assertEquals(emptyList<RecordedTouch>(), cancel(x = 21f, y = 900f, timeMs = 60L))
+
         // And the next one is not affected
         down(id = 0, x = 10f, y = 10f, timeMs = 100L)
         val touch = up(id = 0, timeMs = 150L).single()

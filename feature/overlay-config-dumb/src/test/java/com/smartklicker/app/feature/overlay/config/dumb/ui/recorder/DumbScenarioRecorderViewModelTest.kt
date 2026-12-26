@@ -42,6 +42,7 @@ import io.mockk.verify
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -183,7 +184,7 @@ class DumbScenarioRecorderViewModelTest {
     @Test
     fun touchThroughTheOverlay_isRecordedButNotExecutedAgain() {
         viewModel.onFingerPressed(PointF(100.4f, 200.6f), isFirst = true, pressTimeMs = SystemClock.uptimeMillis())
-        viewModel.onTouchEnded(context, touches = emptyList())
+        viewModel.onTouchEnded(context, touches = emptyList(), pressTimeMs = 0L, endTimeMs = 0L)
         viewModel.onTouchThroughOverlay(context, isInjected = false, pressTimeMs = 1_000L)
         testDispatcher.scheduler.advanceUntilIdle()
 
@@ -193,11 +194,27 @@ class DumbScenarioRecorderViewModelTest {
     }
 
     @Test
+    fun touchCancelledByAnInjection_isRecordedAsATap() {
+        coEvery { mockActionExecutor.executeRecordedAction(any()) } coAnswers { awaitCancellation() }
+        record(click(startTimeMs = 10_000L))
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.onFingerPressed(PointF(300f, 400f), isFirst = true, pressTimeMs = 11_050L)
+        viewModel.onTouchEnded(context, touches = emptyList(), pressTimeMs = 11_050L, endTimeMs = 11_060L)
+        viewModel.saveRecording(context, replaceActions = true)
+
+        val actions = savedActions!!
+        assertEquals(3, actions.size)
+        assertEquals(1_000L, (actions[1] as DumbAction.DumbPause).pauseDurationMs)
+        actions[2].assertIsClick(Point(300, 400), 50L)
+    }
+
+    @Test
     fun overlay_isOpenWhereTheFingerIsPressed() {
         viewModel.onFingerPressed(PointF(100.4f, 200.6f), isFirst = true, pressTimeMs = SystemClock.uptimeMillis())
         assertEquals(setOf(Point(100, 201)), viewModel.overlayPassThrough.positions)
 
-        viewModel.onTouchEnded(context, touches = emptyList())
+        viewModel.onTouchEnded(context, touches = emptyList(), pressTimeMs = 0L, endTimeMs = 0L)
         assertTrue(viewModel.overlayPassThrough.positions.isEmpty())
     }
 
@@ -205,7 +222,12 @@ class DumbScenarioRecorderViewModelTest {
         // The time doesn't pass by itself: the end of a series of quick touches would never come
         ShadowSystemClock.advanceBy(Duration.ofSeconds(1))
         viewModel.onFingerPressed(PointF(1f, 2f), isFirst = true, pressTimeMs = SystemClock.uptimeMillis())
-        viewModel.onTouchEnded(context, touches.toList())
+        viewModel.onTouchEnded(
+            context = context,
+            touches = touches.toList(),
+            pressTimeMs = SystemClock.uptimeMillis(),
+            endTimeMs = SystemClock.uptimeMillis(),
+        )
     }
 
     private fun click(startTimeMs: Long, x: Float = 1f, y: Float = 2f, durationMs: Long = 50L): RecordedTouch =
